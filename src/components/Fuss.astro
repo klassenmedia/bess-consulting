@@ -1,0 +1,51 @@
+---
+import { url } from '../lib/url';
+import { INDEXIERBAR, SITE } from '../lib/site';
+import artikel from '../content/articles.json';
+---
+
+<footer class="fuss">
+  <div class="shell">
+    <div class="fuss-raster">
+      <div class="fuss-buero">
+        <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" loading="lazy" />
+        <p>{SITE.zusatz}. Energieaudits, Quickchecks und Begleitung bis zur Umsetzung.</p>
+      </div>
+      <nav aria-label="Leistungen">
+        <strong>Leistungen</strong>
+        <a href={url('/#quickcheck')}>Energie-Quickcheck</a>
+        <a href={url('/#energieaudit')}>Energieaudit nach DIN EN 16247-1</a>
+        <a href={url('/#begleitung')}>Audit mit 48 Monaten Begleitung</a>
+        <a href={url('/industriestrompreis/')}>Industriestrompreis prüfen</a>
+      </nav>
+      <nav aria-label="Wissen">
+        <strong>Wissen</strong>
+        {artikel.map((a) => <a href={url(`/blog/${a.slug}/`)}>{a.title}</a>)}
+      </nav>
+      <div>
+        <strong>Kontakt</strong>
+        <address>
+          {SITE.inhaber}<br />
+          {SITE.strasse}<br />
+          {SITE.plz} {SITE.ort}
+        </address>
+        <a href={`tel:${SITE.telefon}`}>{SITE.telefonAnzeige}</a>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </div>
+    </div>
+    <div class="fuss-zeile">
+      <span>© 2026 BESS Consulting</span>
+      <div>
+        <a href={url('/impressum/')}>Impressum</a>
+        <a href={url('/datenschutzerklaerung/')}>Datenschutz</a>
+      </div>
+    </div>
+    {
+      !INDEXIERBAR && (
+        <p class="preview-badge">
+          Konzeptentwurf · Stand 04.12.2026 · Inhalte und Rechtstexte vor Veröffentlichung freigeben.
+        </p>
+      )
+    }
+  </div>
+</footer>

@@ -1,70 +1,36 @@
 ---
-import { url } from '../lib/url';
-import artikel from '../content/articles.json';
+import Base from '../layouts/Base.astro';
 import Energiefluss from '../components/Energiefluss.astro';
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/500.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow-semi-condensed/600.css';
-import '@fontsource/barlow-semi-condensed/700.css';
-import '../styles/global.css';
+import Lastgang from '../components/Lastgang.astro';
+import Stichprobe from '../components/Stichprobe.astro';
+import Termin from '../components/Termin.astro';
+import artikel from '../content/articles.json';
+import { url } from '../lib/url';
+import { SITE } from '../lib/site';
+import { buero, person, website, seite, fragen, leistung } from '../lib/schema';
 
-const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
-const siteUrl = 'https://bess-consulting.de/';
+const titel = 'Energieaudit nach DIN EN 16247-1 ab 4.800 € | BESS Consulting';
+const beschreibung =
+  'Energieaudit nach DIN EN 16247-1 ab 4.800 €: Pflicht nach EDL-G erfüllen, Maßnahmen mit Kapitalwert bewertet, auf Wunsch 48 Monate Begleitung. Über 50 Audits.';
+const STAND = '04.12.2026';
+const BAFA_MERKBLATT = 'https://www.bafa.de/SharedDocs/Downloads/DE/Energie/ea_merkblatt.pdf?__blob=publicationFile&v=10';
 
-const entity = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: 'BESS Consulting',
-  url: siteUrl,
-  logo: siteUrl + 'assets/bess-logo.webp',
-  telephone: '+4972579251838',
-  email: 'w.brauer@bess-consulting.de',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Rudolf-Diesel-Straße 14/1',
-    postalCode: '76356',
-    addressLocality: 'Weingarten (Baden)',
-    addressCountry: 'DE',
-  },
-  founder: { '@type': 'Person', name: 'Waldemar Brauer' },
-  description: 'Energieaudit nach DIN EN 16247-1, Energie-Quickchecks und Umsetzungsbegleitung. Ingenieurbüro für nachhaltige Unternehmenslösungen.',
-};
-
-const results = [
-  {
-    title: 'Eine Übersicht Ihres Energieeinsatzes',
-    copy: 'Verbräuche, Energieträger und wesentliche Anlagen im Zusammenhang betrachten. Damit sichtbar wird, wo eine vertiefte Analyse ansetzt.',
-  },
-  {
-    title: 'Eine Bewertung möglicher Maßnahmen',
-    copy: 'Effizienzmaßnahmen nach technischem Potenzial, Investitionsbedarf und erwartetem Nutzen einordnen. Mit offengelegten Annahmen.',
-  },
-  {
-    title: 'Jemanden, der dranbleibt',
-    copy: 'Rückfragen zum Bericht beantworten wir bis drei Monate nach der Abschlussbesprechung. Wer länger Begleitung möchte, bucht sie als Paket über 48 Monate dazu.',
-  },
+const kenndaten = [
+  { wert: '50', einheit: '+', text: 'Energieaudits nach DIN EN 16247-1 durchgeführt' },
+  { wert: '90', einheit: '+', text: 'Projekte in Deutschland, Österreich, der Schweiz und Nordmazedonien' },
+  { wert: '13', einheit: '+ Jahre', text: 'Praxis in Energieeffizienz, davon über zehn mit ISO 50001' },
+  { wert: '48', einheit: 'Monate', text: 'Begleitung nach dem Audit, als Paket buchbar' },
 ];
 
 const angebote = [
   {
-    name: 'Energie-Quickcheck',
-    price: 'auf Anfrage',
-    priceNote: 'zzgl. USt. und Reisekosten · In Baden-Württemberg über EnergizeBW förderfähig, bei der Antragstellung unterstützen wir kostenlos',
-    lead: 'Online-Abstimmung, ein Tag Begehung, danach ein Maßnahmen- und Investitionsplan mit Rangfolge. Für Betriebe, die Kosten senken wollen – nicht für die Pflicht.',
-    points: [
-      'Mindestens 20.000 € Einsparpotenzial pro Jahr als Zielgröße',
-      'Quick-Wins zuerst: nicht- und geringinvestive Maßnahmen',
-      'Investitionsbedarf, Amortisation und Renditekennzahlen je Maßnahme',
-    ],
-    cta: 'Quickcheck besprechen',
-    featured: false,
-  },
-  {
+    anker: 'energieaudit',
     name: 'Energieaudit nach DIN EN 16247-1',
+    zweck: 'Erfüllt die Auditpflicht nach § 8 EDL-G',
     price: 'ab 4.800 €',
-    priceNote: 'zzgl. USt. und Reisekosten · Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten erstellen wir ein individuelles Angebot.',
-    lead: 'Das vollständige Audit nach DIN EN 16247-1, Ausgabe November 2022: Begehung, Analyse, Bericht und Abschlussbesprechung. Erfüllt die Pflicht nach EDL-G.',
+    priceNote:
+      'Ein Standort bis 5 GWh: 4.800 €. Von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten erhalten Sie ein individuelles Angebot. Zzgl. USt. und Reisekosten.',
+    lead: 'Das vollständige Audit nach DIN EN 16247-1, Ausgabe November 2022: Datenaufnahme, Begehung, Analyse, Bericht und Abschlussbesprechung.',
     points: [
       'Mindestens 90 Prozent des Gesamtverbrauchs untersucht',
       'Bewertung nach Kapitalwertmethode gemäß BAFA-Vorgabe',
@@ -75,47 +41,69 @@ const angebote = [
     featured: false,
   },
   {
-    name: 'Audit + 48 Monate Begleitung',
+    anker: 'begleitung',
+    name: 'Energieaudit mit 48 Monaten Begleitung',
+    zweck: 'Für Betriebe, die die Maßnahmen umsetzen wollen',
     price: '8.500 €',
-    priceNote: 'zzgl. USt. und Reisekosten · Eine Förderung kann den Eigenanteil senken. Was für Sie infrage kommt, prüfen wir vor der Beauftragung.',
-    lead: 'Das vollständige Energieaudit – und danach vier Jahre erreichbar bleiben: für Rückfragen zur Umsetzung, zu Förderungen und zur nächsten Prüfung.',
+    priceNote:
+      'Zzgl. USt. und Reisekosten. Eine Förderung kann den Eigenanteil senken. Was für Sie infrage kommt, prüfen wir vor der Beauftragung.',
+    lead: 'Das vollständige Energieaudit und danach vier Jahre ein fester Ansprechpartner: für Fragen zur Umsetzung, zu Förderungen und zur nächsten Prüfung.',
     points: [
       'Bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr',
       'Erstellung von bis zu zwei Förderanträgen',
       'Jährliche Fortschreibung Ihres Umsetzungsplans nach § 9 EnEfG',
     ],
-    cta: 'Audit mit Begleitung besprechen',
+    cta: 'Begleitung besprechen',
     featured: true,
   },
-];
-const multiSite = [
   {
-    schritt: '01',
-    titel: 'Alle Standorte erfassen',
-    copy: 'Der gesamte Energieverbrauch über sämtliche Standorte wird aufgenommen – das ist die Bezugsgröße für alles Weitere.',
-  },
-  {
-    schritt: '02',
-    titel: 'Kleine Standorte ausgrenzen',
-    copy: 'Standorte, die zusammen unter zehn Prozent des Gesamtverbrauchs liegen, werden nicht begangen. Ihr Verbrauch bleibt im Bericht ausgewiesen.',
-  },
-  {
-    schritt: '03',
-    titel: 'Vergleichbares clustern',
-    copy: 'Ähnliche Standorte werden gruppiert. Untersucht wird die Wurzel aus der Anzahl je Cluster, aufgerundet auf die nächste ganze Zahl. Bei drei Standorten sind das zwei, bei neun drei.',
-  },
-  {
-    schritt: '04',
-    titel: 'Besondere einzeln prüfen',
-    copy: 'Standorte, die sich nicht einordnen lassen, werden separat betrachtet – dort steckt oft das größte Potenzial.',
+    anker: 'quickcheck',
+    name: 'Energie-Quickcheck',
+    zweck: 'Für Betriebe, die ihre Energiekosten senken wollen',
+    price: 'auf Anfrage',
+    priceNote:
+      'Zzgl. USt. und Reisekosten. In Baden-Württemberg über EnergizeBW förderfähig, bei der Antragstellung unterstützen wir kostenlos.',
+    lead: 'Online-Abstimmung, ein Tag Begehung, danach ein Maßnahmen- und Investitionsplan mit Rangfolge. Der Quickcheck ist freiwillig, die Auditpflicht erfüllt das Energieaudit.',
+    points: [
+      'Mindestens 20.000 € Einsparpotenzial pro Jahr als Zielgröße',
+      'Quick-Wins zuerst: nicht- und geringinvestive Maßnahmen',
+      'Investitionsbedarf, Amortisation und Renditekennzahlen je Maßnahme',
+    ],
+    cta: 'Quickcheck besprechen',
+    featured: false,
   },
 ];
 
 const branchen = [
-  { name: 'Lackierereien', copy: 'Trockenkabinen, Abluft, Druckluft.' },
-  { name: 'Kfz-Werkstätten', copy: 'Hebebühnen, Druckluft, Hallenwärme.' },
-  { name: 'Metallbau & CNC', copy: 'Kühlwasser, Werkzeugmaschinen, Absaugung.' },
-  { name: 'Lebensmittelverarbeitung', copy: 'Kälte, Hygienewärme, Betriebszeiten.' },
+  { name: 'Industrie und Produktion', copy: 'Druckluft, Prozesswärme, Antriebe' },
+  { name: 'Lebensmittelbetriebe', copy: 'Kälte, Dampf, Reinigungsprozesse' },
+  { name: 'Gesundheitseinrichtungen', copy: 'Lüftung, Wärme, Dauerbetrieb' },
+  { name: 'Kommunale Unternehmen', copy: 'Liegenschaften, Netze, Fuhrpark' },
+  { name: 'Immobilien', copy: 'Heizung, Kühlung, Gebäudeautomation' },
+  { name: 'Bäderbetriebe', copy: 'Beckenwasser, Lüftung, Wärmerückgewinnung' },
+];
+
+const liefergegenstaende = [
+  {
+    name: 'Auditbericht nach DIN EN 16247-1',
+    copy: 'Energieeinsatz nach Energieträgern, Standorten und wesentlichen Verbrauchern, mit offengelegten Annahmen.',
+  },
+  {
+    name: 'Maßnahmenliste mit Rangfolge',
+    copy: 'Je Maßnahme Investition, jährliche Einsparung, Nutzungsdauer und Kapitalwert nach DIN EN 17463.',
+  },
+  {
+    name: 'Angaben für die Erklärung an das BAFA',
+    copy: 'Aufbereitet für die elektronische Eingabemaske nach § 8c EDL-G, fällig zwei Monate nach dem Audit.',
+  },
+  {
+    name: 'Datengrundlage zum Weiterarbeiten',
+    copy: 'Sie erhalten die Auswertung selbst, wie es § 8a Absatz 2 EDL-G vorsieht, und führen sie fort.',
+  },
+  {
+    name: 'Grundlage für den Umsetzungsplan',
+    copy: 'Die Maßnahmenliste ist so aufgebaut, dass Ihr Umsetzungsplan nach § 9 EnEfG daraus entsteht.',
+  },
 ];
 
 const fields = [
@@ -125,38 +113,65 @@ const fields = [
   { name: 'Antriebe & Beleuchtung', copy: 'Motoren, Regelung und Beleuchtung in den Hallen.' },
 ];
 
+const nachweise = [
+  { name: 'Abschluss', copy: 'M.Sc. Regenerative Energien und Energieeffizienz, zuvor Maschinenbau mit Fachrichtung Energie- und Anlagentechnik' },
+  { name: 'Weiterbildung', copy: 'European EnergyManager (EUREM), Energiemanagementbeauftragter, zertifizierter Abwärmeberater' },
+  { name: 'Registrierung', copy: 'Energieeffizienz-Experte für Förderprogramme des Bundes' },
+  { name: 'Erfahrung', copy: 'Über 13 Jahre Praxis, über 90 Projekte, über 50 Energieaudits nach DIN EN 16247-1' },
+  { name: 'Veröffentlichung', copy: '„Gesetzliche Anforderungen an die Abwärmenutzung nachhaltig und gewinnbringend umsetzen“, Fachbeitrag in „Praxis Energiemanagement“, TÜV Media' },
+];
+
 const steps = [
   {
-    title: 'Den richtigen Rahmen setzen',
-    copy: 'Wir besprechen Ihren Anlass, die relevanten Standorte und Ihre Datenlage. Daraus entsteht ein passender Leistungsumfang.',
+    title: 'Rahmen klären',
+    copy: 'Wir besprechen Ihren Anlass, die Standorte und Ihre Datenlage. Daraus entsteht ein Angebot mit festem Leistungsumfang.',
   },
   {
-    title: 'Daten mit der Praxis verbinden',
-    copy: 'Verbrauchsübersichten und die Begehung vor Ort helfen, Anlagen und Abläufe im Zusammenhang zu verstehen.',
+    title: 'Daten und Begehung',
+    copy: 'Verbrauchsdaten, Lastgänge und Anlagenlisten werten wir vorab aus. Bei der Begehung gleichen wir sie mit dem Betrieb ab.',
   },
   {
-    title: 'Potenziale wirtschaftlich einordnen',
-    copy: 'Wir analysieren mögliche Maßnahmen und betrachten Investition, Nutzen und zugrunde liegende Annahmen.',
+    title: 'Maßnahmen bewerten',
+    copy: 'Jede Maßnahme erhält Investition, Einsparung und Kapitalwert. Die Annahmen dahinter legen wir offen.',
   },
   {
-    title: 'Dranbleiben, bis es wirkt',
-    copy: 'Sie erhalten den Auditbericht und die Datengrundlage, dazu die Angaben für Ihre Meldung an das BAFA. Rückfragen zum Bericht klären wir in den drei Monaten danach.',
+    title: 'Bericht und Übergabe',
+    copy: 'Sie erhalten den Auditbericht und die Datengrundlage, dazu die Angaben für Ihre Erklärung an das BAFA. Rückfragen zum Bericht klären wir in den drei Monaten danach.',
   },
 ];
 
-// Die ersten sechs stehen offen sichtbar, der Rest liegt hinter dem Umschalter.
+const multiSite = [
+  {
+    titel: 'Alle Standorte erfassen',
+    copy: 'Der gesamte Energieverbrauch über sämtliche Standorte wird aufgenommen. Er ist die Bezugsgröße für alles Weitere.',
+  },
+  {
+    titel: 'Kleine Standorte ausgrenzen',
+    copy: 'Standorte, die zusammen unter zehn Prozent des Gesamtverbrauchs liegen, bleiben ohne Begehung. Ihr Verbrauch steht weiter im Bericht.',
+  },
+  {
+    titel: 'Vergleichbares clustern',
+    copy: 'Ähnliche Standorte bilden einen Cluster. Untersucht wird die Wurzel aus der Anzahl, aufgerundet: bei vier Standorten zwei, bei neun drei.',
+  },
+  {
+    titel: 'Besondere einzeln prüfen',
+    copy: 'Standorte ohne Vergleich werden einzeln betrachtet. Dort liegt oft das größte Potenzial.',
+  },
+];
+
+// Die ersten sechs stehen offen sichtbar, der Rest klappt auf Wunsch auf.
 const faqsPrimary = [
   {
     q: 'Was kostet ein Energieaudit?',
-    a: 'Der Aufwand hängt unter anderem von Standorten, Anlagen, Datenlage und Leistungsumfang ab. Nach einer ersten Abstimmung lässt sich ein individuelles Angebot erstellen.',
+    a: 'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 Gigawattstunden Gesamtenergieverbrauch 4.800 Euro, von 5 bis 20 Gigawattstunden 5.800 Euro, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Begleitung kostet 8.500 Euro.',
   },
   {
     q: 'Sind wir zu einem Energieaudit verpflichtet?',
-    a: `Das muss anhand Ihres Unternehmensstatus, Energieverbrauchs und vorhandener Managementsysteme geprüft werden. EDL-G und EnEfG haben unterschiedliche Anforderungen. Hinzu kommt: Für beide Gesetze liegt ein Regierungsentwurf vor (Kabinett 24. Juni 2026, erste Lesung im Bundestag 24. September 2026). Die Schlussabstimmung steht noch aus. Nach dem Entwurf soll die Auditpflicht künftig unabhängig von der Unternehmensgröße ab rund 2,77 Gigawattstunden gelten, die Pflicht zum Energiemanagementsystem erst ab rund 23,6 Gigawattstunden. <a href="${url('/blog/energieauditpflicht-enefg/')}">Zur Einordnung der Pflichten</a>.`,
+    a: `Das hängt von Unternehmensstatus, Energieverbrauch und vorhandenen Managementsystemen ab. Nach geltendem Recht verpflichtet das EDL-G alle Unternehmen, die kein KMU sind, mindestens alle vier Jahre zu einem Energieaudit. Das EnEfG verlangt bei mehr als 7,5 Gigawattstunden Gesamtendenergieverbrauch ein Energie- oder Umweltmanagementsystem und bei mehr als 2,5 Gigawattstunden Umsetzungspläne. Für beide Gesetze liegt ein Regierungsentwurf vor (Kabinett 24. Juni 2026, erste Lesung im Bundestag 24. September 2026, Anhörung im Wirtschaftsausschuss 5. Oktober 2026). Die Schlussabstimmung steht aus. Nach dem Entwurf soll die Auditpflicht künftig unabhängig von der Unternehmensgröße bei mehr als 2,77 Gigawattstunden gelten, die Pflicht zum Energiemanagementsystem erst bei mehr als 23,6 Gigawattstunden. Stand: 4. Dezember 2026. <a href="${url('/blog/energieauditpflicht-enefg/')}">Zur Einordnung der Pflichten</a>.`,
   },
   {
     q: 'Ab welcher Unternehmensgröße gilt die Auditpflicht?',
-    a: 'Das EDL-G erfasst nach § 1 Nummer 4 Unternehmen, die keine KMU im Sinne der EU-Empfehlung 2003/361/EG sind. KMU ist, wer weniger als 250 Personen beschäftigt und dabei entweder höchstens 50 Millionen Euro Umsatz oder höchstens 43 Millionen Euro Bilanzsumme erreicht. Wichtig: Verbundene Unternehmen zählen vollständig mit, Partnerunternehmen anteilig entsprechend der Beteiligungsquote – eine kleine GmbH im Konzern kann den KMU-Status verlieren.',
+    a: 'Das EDL-G erfasst nach § 1 Nummer 4 Unternehmen, die keine KMU im Sinne der EU-Empfehlung 2003/361/EG sind. KMU ist, wer weniger als 250 Personen beschäftigt und dabei entweder höchstens 50 Millionen Euro Umsatz oder höchstens 43 Millionen Euro Bilanzsumme erreicht. Verbundene Unternehmen zählen vollständig mit, Partnerunternehmen anteilig entsprechend der Beteiligungsquote. Eine kleine GmbH im Konzern kann deshalb den KMU-Status verlieren.',
   },
   {
     q: 'Was passiert, wenn wir die Frist verstreichen lassen?',
@@ -168,7 +183,7 @@ const faqsPrimary = [
   },
   {
     q: 'Was erhalten wir am Ende des Audits?',
-    a: 'Die Ergebnisse werden in einem Auditbericht zusammengeführt. Dazu gehören die Untersuchung des Energieeinsatzes und die Bewertung möglicher Maßnahmen. In der Abschlussbesprechung gehen wir die Erkenntnisse gemeinsam durch. Den genauen Leistungsumfang legen wir im Angebot fest.',
+    a: 'Den Auditbericht nach DIN EN 16247-1, eine Maßnahmenliste mit Investition, Einsparung und Kapitalwert je Maßnahme, die Angaben für Ihre Erklärung an das BAFA und die Datengrundlage der Auswertung. In der Abschlussbesprechung gehen wir die Ergebnisse gemeinsam durch.',
   },
 ];
 
@@ -179,27 +194,27 @@ const faqsRest = [
   },
   {
     q: 'Nach welchen Regeln wird das Audit durchgeführt?',
-    a: 'Maßgeblich ist § 8a EDL-G. Er verlangt ein Audit nach DIN EN 16247-1 in der Ausgabe November 2022, gestützt auf belegbare Betriebsdaten, und eine Bewertung mindestens nach der Kapitalwertmethode. Häufig missverstanden wird die 90-Prozent-Regel: Der Gesamtenergieverbrauch ist immer vollständig zu erfassen – die 90 Prozent betreffen nur die Tiefe der Detailanalyse. Welche zehn Prozent Sie herausnehmen, entscheiden Sie.',
+    a: 'Maßgeblich ist § 8a EDL-G. Er verlangt ein Audit nach DIN EN 16247-1 in der Ausgabe November 2022, gestützt auf belegbare Betriebsdaten, und eine Bewertung mindestens nach der Kapitalwertmethode. Häufig missverstanden wird die 90-Prozent-Regel: Der Gesamtenergieverbrauch ist immer vollständig zu erfassen, die 90 Prozent betreffen nur die Tiefe der Detailanalyse. Welche zehn Prozent Sie herausnehmen, entscheiden Sie.',
   },
   {
     q: 'Zählen unsere Auslandsstandorte mit?',
-    a: 'Für die Frage, ob Sie verpflichtet sind, ja: Beteiligungen und verbundene Unternehmen zählen mit, unabhängig davon, ob sie in Deutschland, der EU oder einem Drittland sitzen. Für die Durchführung des Audits selbst nein – dort werden nur die Standorte in Deutschland untersucht. Diese Unterscheidung wird oft übersehen.',
+    a: 'Für die Frage, ob Sie verpflichtet sind, ja: Beteiligungen und verbundene Unternehmen zählen mit, unabhängig davon, ob sie in Deutschland, der EU oder einem Drittland sitzen. Das Audit selbst untersucht nur die Standorte in Deutschland. Diese Unterscheidung wird oft übersehen.',
   },
   {
     q: 'Werden alte, nie umgesetzte Maßnahmen wieder aufgegriffen?',
-    a: 'Ja, das ist sogar vorgeschrieben. Maßnahmen aus früheren Audits, die nicht umgesetzt wurden, gehören erneut in die Übersicht, werden hervorgehoben, bei Bedarf neu gerechnet und mit den aktuellen Förderprogrammen abgeglichen. Genau hier liegt oft ungenutztes Potenzial.',
+    a: 'Ja, das ist vorgeschrieben. Maßnahmen aus früheren Audits, die nicht umgesetzt wurden, gehören erneut in die Übersicht, werden hervorgehoben, bei Bedarf neu gerechnet und mit den aktuellen Förderprogrammen abgeglichen. Genau hier liegt oft ungenutztes Potenzial.',
   },
   {
     q: 'Gehört der Fuhrpark auch dazu?',
-    a: 'Ja. Der Gesamtenergieverbrauch umfasst alle Energieträger und alle Standorte einschließlich der Beförderung – auch Verkaufs-, Verwaltungs- und Lagerräume. Fuhrpark und Nebenflächen werden häufig vergessen, gehören aber in die Bilanz. Bei vielen vergleichbaren Fahrzeugen genügt die Untersuchung einer repräsentativen Auswahl.',
+    a: 'Ja. Der Gesamtenergieverbrauch umfasst alle Energieträger und alle Standorte einschließlich der Beförderung, auch Verkaufs-, Verwaltungs- und Lagerräume. Fuhrpark und Nebenflächen werden häufig vergessen, gehören aber in die Bilanz. Bei vielen vergleichbaren Fahrzeugen genügt die Untersuchung einer repräsentativen Auswahl.',
   },
   {
     q: 'Wann gilt eine Maßnahme als wirtschaftlich?',
-    a: 'Das ist in § 9 EnEfG definiert: Eine Maßnahme gilt als wirtschaftlich, wenn sich bei der Betrachtung nach DIN EN 17463 nach höchstens der Hälfte der Nutzungsdauer ein positiver Kapitalwert ergibt – begrenzt auf Maßnahmen mit einer Nutzungsdauer von maximal fünfzehn Jahren. Für die Nutzungsdauer sind die Abschreibungstabellen des Bundesfinanzministeriums maßgeblich. Bewusst nicht maßgeblich ist die einfache Amortisationszeit: Sie blendet die Lebensdauer der Investition aus und gilt nach dem BAFA-Leitfaden als ungeeignetes Kriterium.',
+    a: 'Das ist in § 9 EnEfG definiert: Eine Maßnahme gilt als wirtschaftlich, wenn sich bei der Betrachtung nach DIN EN 17463 nach höchstens der Hälfte der Nutzungsdauer ein positiver Kapitalwert ergibt, begrenzt auf Maßnahmen mit einer Nutzungsdauer von maximal fünfzehn Jahren. Für die Nutzungsdauer sind die Abschreibungstabellen des Bundesfinanzministeriums maßgeblich. Die einfache Amortisationszeit blendet die Lebensdauer der Investition aus und gilt nach dem BAFA-Leitfaden als ungeeignetes Kriterium.',
   },
   {
     q: 'Wer bestätigt unseren Umsetzungsplan?',
-    a: 'Unternehmen oberhalb von 2,5 Gigawattstunden müssen Umsetzungspläne erstellen, veröffentlichen und sich Vollständigkeit und Richtigkeit vor der Veröffentlichung bestätigen lassen – durch Zertifizierer, Umweltgutachter oder zugelassene Energieauditoren. Die Bestätigung muss von einem unabhängigen Dritten kommen: Wer die Maßnahmen bewertet hat, darf sie nicht selbst bestätigen. Für Ihr eigenes Audit brauchen Sie also jemand anderen – umgekehrt übernimmt Waldemar Brauer diese Prüfung für Audits, die nicht von ihm stammen.',
+    a: 'Unternehmen oberhalb von 2,5 Gigawattstunden müssen Umsetzungspläne erstellen, veröffentlichen und sich Vollständigkeit und Richtigkeit vor der Veröffentlichung bestätigen lassen: durch Zertifizierer, Umweltgutachter oder zugelassene Energieauditoren. Die Bestätigung muss von einem unabhängigen Dritten kommen. Wer die Maßnahmen bewertet hat, darf sie nicht selbst bestätigen. Für Ihr eigenes Audit brauchen Sie also jemand anderen. Umgekehrt übernimmt Waldemar Brauer diese Prüfung für Audits, die nicht von ihm stammen.',
   },
   {
     q: 'Müssen wir das Audit beim BAFA melden?',
@@ -207,15 +222,15 @@ const faqsRest = [
   },
   {
     q: 'Bekommen wir die Daten oder nur den Bericht?',
-    a: 'Beides. § 8a Absatz 2 EDL-G verlangt, dass die verwendeten Daten so übergeben werden, dass Sie sie für historische Analysen und die Rückverfolgung der Entwicklung aufbewahren können. Sie erhalten die Auswertungsgrundlage, nicht nur ein abgeschlossenes PDF.',
+    a: 'Beides. § 8a Absatz 2 EDL-G verlangt, dass die verwendeten Daten so übergeben werden, dass Sie sie für historische Analysen und die Rückverfolgung der Entwicklung aufbewahren können. Sie erhalten die Auswertungsgrundlage und den Bericht.',
   },
   {
     q: 'Gibt es Fördermöglichkeiten?',
-    a: 'Für Pflichtaudits nach EDL-G gibt es laut BAFA keine Förderung – die Durchführung ist gesetzlich vorgeschrieben. Eine Ausnahme nennt das BAFA für Unternehmen mit höchstens 500.000 Kilowattstunden Jahresverbrauch: Dort kommt eine Förderung über die Richtlinie Energieberatung für Nichtwohngebäude, Anlagen und Systeme in Betracht. Für freiwillige Beratungsleistungen gelten eigene Programme. Was für Sie infrage kommt, klären wir vor der Beauftragung – eine pauschale Zusage lässt sich daraus nicht ableiten.',
+    a: 'Für Pflichtaudits nach EDL-G gibt es laut BAFA keine Förderung, weil die Durchführung gesetzlich vorgeschrieben ist. Eine Ausnahme nennt das BAFA für Unternehmen mit höchstens 500.000 Kilowattstunden Jahresverbrauch: Dort ist eine Förderung über die Richtlinie Energieberatung für Nichtwohngebäude, Anlagen und Systeme möglich. Für freiwillige Beratungsleistungen gelten eigene Programme. Was für Sie infrage kommt, klären wir vor der Beauftragung. Eine pauschale Zusage lässt sich daraus nicht ableiten.',
   },
   {
     q: 'Betreut BESS Consulting unseren Standort?',
-    a: 'Das Ingenieurbüro sitzt in Weingarten (Baden) bei Karlsruhe, arbeitet aber überregional. Über 90 Projekte wurden in Deutschland, Österreich, der Schweiz und Mazedonien begleitet. Nennen Sie uns Ihren Standort und Ihr Anliegen, dann klären wir die Zusammenarbeit konkret.',
+    a: 'Das Ingenieurbüro sitzt in Weingarten (Baden) bei Karlsruhe und arbeitet überregional. Über 90 Projekte wurden in Deutschland, Österreich, der Schweiz und Nordmazedonien begleitet. Nennen Sie uns Ihren Standort und Ihr Anliegen, dann klären wir die Zusammenarbeit konkret.',
   },
   {
     q: 'Findet das Audit bei uns vor Ort statt?',
@@ -223,7 +238,7 @@ const faqsRest = [
   },
   {
     q: 'Müssen wir wirklich jeden Standort auditieren?',
-    a: 'In der Regel nicht. Das vom BAFA beschriebene Multi-Site-Verfahren erlaubt es, vergleichbare Standorte zu Clustern zusammenzufassen und daraus eine Stichprobe zu untersuchen – die Wurzel aus der Anzahl der Standorte je Cluster, aufgerundet auf die nächste ganze Zahl. Standorte, die zusammen unter zehn Prozent des Gesamtverbrauchs liegen, bleiben unberücksichtigt; nicht vergleichbare Standorte werden einzeln betrachtet. Im BAFA-Beispiel reduziert das zwölf Standorte auf sechs zu untersuchende. Wichtig: Das Verfahren setzt vergleichbare Standorte voraus und ist bei Produktionsstätten und Krankenhäusern meist nicht anwendbar. Der Gesamtenergieverbrauch bleibt in jedem Fall vollständig zu erfassen.',
+    a: 'In der Regel nicht. Das Multi-Site-Verfahren des BAFA erlaubt es, vergleichbare Standorte zu Clustern zusammenzufassen und daraus eine Stichprobe zu untersuchen: die Quadratwurzel aus der Anzahl der Standorte je Cluster, aufgerundet auf die nächste ganze Zahl. Aus neun vergleichbaren Filialen werden so drei Begehungen, aus vier werden zwei. Standorte, die zusammen unter zehn Prozent des Gesamtverbrauchs liegen, bleiben unberücksichtigt; nicht vergleichbare Standorte werden einzeln betrachtet. Das Verfahren setzt vergleichbare Standorte voraus und ist bei Produktionsstätten und Krankenhäusern meist nicht anwendbar. Der Gesamtenergieverbrauch bleibt in jedem Fall vollständig zu erfassen. Fundstelle: BAFA-Merkblatt für Energieaudits, Stand 16.09.2026, Abschnitt 3.3.1.',
   },
   {
     q: 'Können wir mehrere Standorte einbeziehen?',
@@ -231,7 +246,7 @@ const faqsRest = [
   },
   {
     q: 'Zählt nur unser Stromverbrauch?',
-    a: 'Für die Einordnung reicht der Blick auf Strom allein nicht aus. Erfassen Sie auch die weiteren eingesetzten Energieträger und klären Sie, welche Standorte und Einheiten zu betrachten sind.',
+    a: 'Für die Einordnung zählen alle eingesetzten Energieträger: Strom, Gas, Fernwärme, Heizöl und Kraftstoffe. Klären Sie außerdem, welche Standorte und Einheiten zu betrachten sind.',
   },
   {
     q: 'Was tun, wenn Verbrauchsdaten fehlen?',
@@ -243,11 +258,11 @@ const faqsRest = [
   },
   {
     q: 'Ist eine bestimmte Einsparung garantiert?',
-    a: 'Für den Energie-Quickcheck ja: Bei Energiekosten ab 200.000 Euro pro Jahr garantieren wir mindestens 20.000 Euro rechnerisches Einsparpotenzial aus nicht- oder geringinvestiven Maßnahmen mit einer Amortisation unter einem Jahr. Andernfalls verzichten wir auf das Honorar. Eine Garantie auf die tatsächlich erzielte Einsparung wäre dagegen nicht belastbar – die hängt von Umsetzung, Betriebszeiten, Energiepreisen und Nutzung ab.',
+    a: 'Für den Energie-Quickcheck ja: Bei Energiekosten ab 200.000 Euro pro Jahr garantieren wir mindestens 20.000 Euro rechnerisches Einsparpotenzial aus nicht- oder geringinvestiven Maßnahmen mit einer Amortisation unter einem Jahr. Andernfalls verzichten wir auf das Honorar. Die tatsächlich erzielte Einsparung hängt von Umsetzung, Betriebszeiten, Energiepreisen und Nutzung ab und lässt sich deshalb nicht belastbar garantieren.',
   },
   {
     q: 'Profitieren wir automatisch vom Industriestrompreis?',
-    a: `Nein. Die Regelung richtet sich an bestimmte energieintensive Branchen. Ein Energieaudit allein begründet keinen Anspruch. <a href="${url('/blog/industriestrompreis-2026/')}">Was die 5-Cent-Marke bedeutet</a>.`,
+    a: `Nein. Berechtigt sind Abnahmestellen aus 91 Wirtschaftszweigen der Teilliste 1 des Anhangs I der Klima-, Umwelt- und Energiebeihilfeleitlinien. Die Entlastung wird auf Antrag beim BAFA gewährt, einen Rechtsanspruch gibt es nicht. Ob Ihr Wirtschaftszweig dabei ist und wie hoch die Entlastung ausfällt, zeigt unser <a href="${url('/industriestrompreis/')}">Rechner zum Industriestrompreis</a>.`,
   },
   {
     q: 'Wie bereiten wir die Beauftragung vor?',
@@ -255,450 +270,496 @@ const faqsRest = [
   },
 ];
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [...faqsPrimary, ...faqsRest].map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
-  })),
-};
+const schema = (abs: (pfad: string) => string) => [
+  buero(abs),
+  person(abs),
+  website(abs),
+  ...seite(abs, { pfad: '/', titel, beschreibung, geaendert: '2026-12-04' }),
+  leistung(abs, {
+    pfad: '/',
+    anker: 'energieaudit',
+    name: 'Energieaudit nach DIN EN 16247-1',
+    art: 'Energieaudit',
+    beschreibung:
+      'Vollständiges Energieaudit nach DIN EN 16247-1, Ausgabe November 2022, zur Erfüllung der Auditpflicht nach § 8 EDL-G: Datenaufnahme, Begehung, Analyse, Bericht und Abschlussbesprechung. Ein Standort bis 5 GWh: 4.800 Euro, von 5 bis 20 GWh: 5.800 Euro, zuzüglich Umsatzsteuer und Reisekosten.',
+    preis: { ab: true, betrag: 4800 },
+  }),
+  leistung(abs, {
+    pfad: '/',
+    anker: 'begleitung',
+    name: 'Energieaudit mit 48 Monaten Begleitung',
+    art: 'Energieaudit mit Umsetzungsbegleitung',
+    beschreibung:
+      'Energieaudit nach DIN EN 16247-1 und anschließend vier Jahre Begleitung: bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge, jährliche Fortschreibung des Umsetzungsplans nach § 9 EnEfG.',
+    preis: { betrag: 8500 },
+  }),
+  leistung(abs, {
+    pfad: '/',
+    anker: 'quickcheck',
+    name: 'Energie-Quickcheck',
+    art: 'Energieberatung',
+    beschreibung:
+      'Freiwillige Kurzanalyse mit einem Tag Begehung und einem Maßnahmen- und Investitionsplan. Bei Energiekosten ab 200.000 Euro pro Jahr mit Einsparpotenzialgarantie: mindestens 20.000 Euro rechnerisches Einsparpotenzial pro Jahr, andernfalls entfällt das Honorar.',
+  }),
+  fragen(abs, '/', [...faqsPrimary, ...faqsRest]),
+];
 ---
 
-<!doctype html>
-<html lang="de">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="robots" content={indexable ? 'index,follow' : 'noindex,follow'} />
-    {indexable && <link rel="canonical" href={siteUrl} />}
-    <title>Energieaudit nach DIN EN 16247-1 | BESS Consulting</title>
-    <meta
-      name="description"
-      content="Energieaudit nach DIN EN 16247-1, Energie-Quickcheck mit Einsparpotenzialgarantie und Umsetzungsbegleitung. Über 50 Audits, über 90 Projekte in DACH und Nordmazedonien."
-    />
-    <meta property="og:title" content="Nicht noch ein Bericht. Sondern das Ergebnis. | BESS Consulting" />
-    <meta
-      property="og:description"
-      content="Die Mehrheit aller Audit-Empfehlungen wird nie umgesetzt. Waldemar Brauer bleibt an Bord, bis die Einsparung in Ihrer Bilanz steht."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="de_DE" />
-    <meta name="theme-color" content="#0e2a33" />
-    <script type="application/ld+json" set:html={JSON.stringify(entity)} />
-    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-    <script src={url('/site.js')} defer></script>
-  </head>
-
-  <body>
-    <a class="skip" href="#main">Zum Inhalt</a>
-
-    <header class="site-nav">
-      <div class="shell nav">
-        <a href={url('/')} aria-label="BESS Consulting, zur Startseite">
-          <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" />
-        </a>
-        <button class="menu-button" type="button" aria-expanded="false" aria-controls="navlinks">Menü</button>
-        <nav class="navlinks" id="navlinks" aria-label="Hauptnavigation">
-          <a href="#angebote">Angebote</a>
-          <a href="#ablauf">Ablauf</a>
-          <a href="#standorte">Standorte</a>
-          <a href="#waldemar">Waldemar Brauer</a>
-          <a href={url('/blog/')}>Wissen</a>
-          <a class="btn btn-primary" href="#termin">Termin buchen</a>
-        </nav>
+<Base {titel} {beschreibung} pfad="/" kopf="start" {schema}>
+  <!-- Hero: eine Botschaft, rechts der Anlass als Prüfstrecke -->
+  <section class="hero">
+    <div class="shell hero-layout">
+      <div>
+        <h1 class="ist-lang">
+          Energieaudit nach DIN EN 16247-1: Pflicht erfüllt, Maßnahmen <span class="hl">entscheidungsreif</span>
+        </h1>
+        <p class="antwort hero-copy">
+          BESS Consulting führt Energieaudits nach DIN EN 16247-1 für Unternehmen durch, die das EDL-G dazu
+          verpflichtet. Sie erhalten den Auditbericht, die Angaben für Ihre Erklärung an das BAFA und eine
+          Maßnahmenliste mit Investition, Einsparung und Kapitalwert.
+          <b>Ein Standort bis 5 GWh kostet 4.800 € zzgl. USt. und Reisekosten.</b>
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#termin">Erstgespräch vereinbaren</a>
+          <a class="textlink" href="#angebote">Leistungen und Preise ansehen</a>
+        </div>
+        <p class="hero-note">
+          Waldemar Brauer, M.Sc. · European EnergyManager · Energieeffizienz-Experte für Förderprogramme des Bundes
+        </p>
+        <p class="hero-wege">
+          <a class="textlink" href="#quickcheck">Kosten senken ohne Auditpflicht: Energie-Quickcheck</a>
+          <a class="textlink" href={url('/industriestrompreis/')}>Stromintensive Produktion: Industriestrompreis prüfen</a>
+        </p>
       </div>
-    </header>
 
-    <main id="main">
-      <!-- Hero: Botschaft links, realer Anlass rechts statt Deko-Mockup -->
-      <section class="hero">
-        <div class="shell hero-layout">
-          <div>
-            <h1>Energieaudit, bis die Maßnahmen <span class="hl">laufen</span></h1>
-            <p class="lead hero-copy">
-              Die Mehrheit aller Audit-Empfehlungen wird nie umgesetzt. Der Bericht landet
-              in der Schublade, die Kosten bleiben. Beim Energieaudit sind Rückfragen
-              drei Monate inklusive, mit dem Begleitpaket bleiben wir 48 Monate ansprechbar.
-            </p>
-            <p class="hero-source">
-              Markterhebung des Instituts für Energieeffizienz in der Produktion (EEP) der
-              Universität Stuttgart mit Fraunhofer IPA, Befragung von 3.270 Energieauditoren,
-              2016: Die Umsetzungsquote der vorgeschlagenen Maßnahmen liegt deutlich unter
-              einem Drittel.
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="#kontakt">Erstgespräch vereinbaren</a>
-              <a class="textlink" href="#angebote">Die drei Angebote ansehen</a>
+      <aside class="duty-card" aria-labelledby="duty-title">
+        <h2 class="duty-title" id="duty-title">Betrifft die Pflicht Ihren Betrieb?</h2>
+        <p class="duty-lead">Drei Angaben genügen für eine erste Einordnung.</p>
+
+        <ol class="duty-check">
+          <li>
+            <div class="duty-check-head">
+              <span class="duty-step" aria-hidden="true">1</span>
+              <strong>Wie groß ist Ihr Unternehmen?</strong>
             </div>
-            <p class="hero-note">Energieaudit nach DIN EN 16247-1 und Umsetzungsbegleitung · Waldemar Brauer, M.Sc. · European EnergyManager · Energieeffizienz-Experte für Förderprogramme des Bundes</p>
-          </div>
-
-          <aside class="duty-card" aria-labelledby="duty-title">
-            <div class="duty-head">
-              <span>Anlass klären</span>
-              <span>EDL-G / EnEfG</span>
+            <div class="duty-values">
+              <span class="duty-value"><b>250</b>Beschäftigte</span>
+              <span class="duty-op" aria-hidden="true">oder</span>
+              <span class="duty-value"><b>50 Mio. €</b>Umsatz</span>
+              <span class="duty-op" aria-hidden="true">+</span>
+              <span class="duty-value"><b>43 Mio. €</b>Bilanzsumme</span>
             </div>
-            <h2 class="duty-title" id="duty-title">Betrifft die Pflicht Ihren Betrieb?</h2>
-            <p class="duty-lead">
-              Drei Angaben genügen für eine erste Einordnung.
+            <p class="duty-note">
+              Ab 250 Beschäftigten greift das EDL-G. Darunter nur, wenn beide Finanzwerte überschritten sind.
+              Verbundene Unternehmen zählen mit.
             </p>
+          </li>
 
-            <ol class="duty-check">
-              <li>
-                <div class="duty-check-head">
-                  <span class="duty-step" aria-hidden="true">1</span>
-                  <strong>Wie groß ist Ihr Unternehmen?</strong>
-                </div>
-                <div class="duty-values">
-                  <span class="duty-value"><b>250</b>Beschäftigte</span>
-                  <span class="duty-op" aria-hidden="true">oder</span>
-                  <span class="duty-value"><b>50 Mio. €</b>Umsatz</span>
-                  <span class="duty-op" aria-hidden="true">+</span>
-                  <span class="duty-value"><b>43 Mio. €</b>Bilanzsumme</span>
-                </div>
-                <p class="duty-note">Ab 250 Beschäftigten greift das EDL-G. Darunter nur, wenn beide Finanzwerte überschritten sind. Verbundene Unternehmen zählen mit.</p>
-              </li>
+          <li>
+            <div class="duty-check-head">
+              <span class="duty-step" aria-hidden="true">2</span>
+              <strong>Wie viel Energie setzen Sie ein?</strong>
+            </div>
+            <div class="duty-values">
+              <span class="duty-value"><b>2,5 GWh</b>Umsetzungsplan</span>
+              <span class="duty-op" aria-hidden="true">→</span>
+              <span class="duty-value"><b>7,5 GWh</b>Managementsystem</span>
+            </div>
+            <p class="duty-note">Alle Energieträger zusammen, nicht nur Strom. Schwellen nach EnEfG.</p>
+          </li>
 
-              <li>
-                <div class="duty-check-head">
-                  <span class="duty-step" aria-hidden="true">2</span>
-                  <strong>Wie viel Energie setzen Sie ein?</strong>
-                </div>
-                <div class="duty-values">
-                  <span class="duty-value"><b>2,5 GWh</b>Umsetzungsplan</span>
-                  <span class="duty-op" aria-hidden="true">→</span>
-                  <span class="duty-value"><b>7,5 GWh</b>Managementsystem</span>
-                </div>
-                <p class="duty-note">Alle Energieträger zusammen, nicht nur Strom. Schwellen nach EnEfG.</p>
-              </li>
+          <li>
+            <div class="duty-check-head">
+              <span class="duty-step" aria-hidden="true">3</span>
+              <strong>Haben Sie ein Managementsystem?</strong>
+            </div>
+            <div class="duty-values">
+              <span class="duty-value is-plain">ISO 50001</span>
+              <span class="duty-op" aria-hidden="true">oder</span>
+              <span class="duty-value is-plain">EMAS</span>
+            </div>
+            <p class="duty-note">Ein anerkanntes System kann die Auditpflicht ersetzen.</p>
+          </li>
+        </ol>
 
-              <li>
-                <div class="duty-check-head">
-                  <span class="duty-step" aria-hidden="true">3</span>
-                  <strong>Haben Sie ein Managementsystem?</strong>
-                </div>
-                <div class="duty-values">
-                  <span class="duty-value is-plain">ISO 50001</span>
-                  <span class="duty-op" aria-hidden="true">oder</span>
-                  <span class="duty-value is-plain">EMAS</span>
-                </div>
-                <p class="duty-note">Ein anerkanntes System kann die Auditpflicht ersetzen.</p>
-              </li>
-            </ol>
+        <p class="duty-foot">
+          <span class="duty-flag">Novelle im Verfahren</span>
+          Der Regierungsentwurf vom 24. Juni 2026 wurde am 24. September in erster Lesung im Bundestag beraten,
+          am 5. Oktober folgte die Anhörung im Wirtschaftsausschuss. Die Schlussabstimmung steht aus. Bis zur
+          Verkündung gelten die genannten Werte. Stand: {STAND}.
+          <a href={url('/blog/energieauditpflicht-enefg/')}>Einordnung der Pflichten lesen</a>
+        </p>
+      </aside>
+    </div>
+  </section>
 
-            <p class="duty-foot">
-              <span class="duty-flag">Novelle im Verfahren</span>
-              Der Regierungsentwurf vom 24. Juni 2026 wurde am 24. September in erster Lesung im
-              Bundestag beraten. Ein Termin für die Schlussabstimmung steht noch nicht fest. Bis zur
-              Verkündung gelten die genannten Werte. Stand: 16.10.2026.
-              <a href={url('/blog/energieauditpflicht-enefg/')}>Einordnung der Pflichten lesen</a>
-            </p>
-          </aside>
-        </div>
-      </section>
-
-      <!-- Trust-Leiste: Einordnung statt Werbeversprechen -->
-      <section class="trustbar" aria-label="Einordnung">
-        <div class="shell trustbar-grid">
-          <div class="trust-item">
-            <span class="trust-value">48 Monate</span>
-            <span class="trust-label">Erreichbar bis zur nächsten Prüfung, nicht nur bis zum Bericht</span>
-          </div>
-          <div class="trust-item">
-            <span class="trust-value">50+ Energieaudits</span>
-            <span class="trust-label">Nach DIN EN 16247-1, dazu über 90 Projekte in DACH und Nordmazedonien</span>
-          </div>
-          <div class="trust-item">
-            <span class="trust-value">Förderung mitgedacht</span>
-            <span class="trust-label">Wir prüfen die Möglichkeiten und übernehmen die Antragstellung</span>
-          </div>
-          <div class="trust-item">
-            <span class="trust-value">Branchenkenntnis</span>
-            <span class="trust-label">Produktion, Handwerk, Gebäude und Anlagentechnik</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Ergebnisse -->
-      <section class="section shell" id="ergebnis">
-        <div class="section-head reveal">
+  <!-- Kenndaten: belegte Zahlen aus docs/FAKTEN-WALDEMAR.md -->
+  <section class="kenndaten" aria-label="BESS Consulting in Zahlen">
+    <dl class="shell kenndaten-raster">
+      {
+        kenndaten.map((k) => (
           <div>
-            <h2>Was Sie nach dem Audit in der Hand haben</h2>
+            <dt>{k.text}</dt>
+            <dd>
+              {k.wert}
+              <small>{k.einheit}</small>
+            </dd>
           </div>
-          <p class="lead">
-            Ein gutes Audit beantwortet die Fragen, die für Ihren Betrieb zählen: Wo genauer
-            hinsehen? Welche Maßnahmen prüfen? Und welche Investition zuerst angehen?
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- Leistungen und Honorare als Leistungsverzeichnis -->
+  <section class="section shell" id="angebote">
+    <div class="section-head reveal">
+      <div>
+        <h2>Leistungen und <span class="hl">Honorare</span></h2>
+      </div>
+      <p class="lead">
+        Jede Leistung beginnt mit einer Begehung in Ihrem Betrieb. Die Honorare stehen hier, damit Sie vor dem
+        ersten Gespräch wissen, womit Sie rechnen.
+      </p>
+    </div>
+
+    <div class="lv">
+      <div class="lv-kopf" aria-hidden="true">
+        <span>Pos.</span>
+        <span>Leistung</span>
+        <span>Umfang</span>
+        <span>Honorar</span>
+      </div>
+      {
+        angebote.map((a, i) => (
+          <article class:list={['lv-zeile', 'reveal', { 'ist-betont': a.featured }]} id={a.anker}>
+            <span class="lv-pos" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="lv-leistung">
+              <h3>{a.name}</h3>
+              <p>{a.lead}</p>
+              <span class="lv-zweck">{a.zweck}</span>
+            </div>
+            <ul class="lv-umfang">
+              {a.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <div class="lv-honorar">
+              <strong>{a.price}</strong>
+              <span>{a.priceNote}</span>
+              <a class={a.featured ? 'btn btn-leaf' : 'btn btn-ghost'} href="#termin">
+                {a.cta}
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="garantie reveal" data-tilt>
+      <div class="garantie-zahlen" aria-hidden="true">
+        <p class="garantie-gilt">Quickcheck · bei Energiekosten ab 200.000 € pro Jahr</p>
+        <div class="garantie-zahl">
+          <strong>20.000 €</strong>
+          <span>rechnerisches Einsparpotenzial pro Jahr, mindestens</span>
+        </div>
+        <div class="garantie-zahl">
+          <strong>&lt; 1 Jahr</strong>
+          <span>berechnete Amortisation der Maßnahmen</span>
+        </div>
+        <div class="garantie-zahl is-leise">
+          <strong>0 €</strong>
+          <span>Honorar, wenn der Quickcheck das nicht ausweist</span>
+        </div>
+      </div>
+      <div class="garantie-text">
+        <h3>Einsparpotenzialgarantie für den Quickcheck</h3>
+        <p>
+          Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder
+          geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr
+          und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.
+        </p>
+        <p class="garantie-bedingung">
+          Das Einsparpotenzial wird auf Basis der bei der Begehung erfassten Betriebszeiten und der aktuellen
+          Energiepreise berechnet. Was davon tatsächlich eingespart wird, hängt von der Umsetzung ab.
+        </p>
+      </div>
+    </div>
+
+    <p class="randnotiz reveal">
+      <b>Warum es die Begleitung gibt:</b> Markterhebung des Instituts für Energieeffizienz in der Produktion
+      (EEP) der Universität Stuttgart mit Fraunhofer IPA, Befragung von 3.270 Energieauditoren, 2016: Die
+      Umsetzungsquote der vorgeschlagenen Maßnahmen liegt deutlich unter einem Drittel. Beim Energieaudit sind
+      Rückfragen drei Monate inklusive, mit dem Begleitpaket bleiben wir 48 Monate ansprechbar.
+    </p>
+
+    <div class="spalten reveal">
+      <div class="spalten-kopf">
+        <h3>Branchen aus bisherigen Projekten</h3>
+        <p>Die Norm ist überall dieselbe. Wo die Energie hingeht, unterscheidet sich von Betrieb zu Betrieb.</p>
+      </div>
+      <ul class="spalten-liste">
+        {
+          branchen.map((b) => (
+            <li>
+              <strong>{b.name}</strong>
+              <span>{b.copy}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Ergebnis: Liefergegenstände und Lastgang -->
+  <section class="section shell" id="ergebnis">
+    <div class="section-head reveal">
+      <div>
+        <h2>Was Sie nach dem Audit in der Hand haben</h2>
+      </div>
+      <p class="lead">
+        Einen Bericht, den Ihre Geschäftsführung als Entscheidungsvorlage nutzt, und alle Angaben, die das BAFA
+        von Ihnen verlangt.
+      </p>
+    </div>
+
+    <div class="bericht">
+      <ol class="liefer reveal">
+        {
+          liefergegenstaende.map((l) => (
+            <li>
+              <div>
+                <strong>{l.name}</strong>
+                <span>{l.copy}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <figure class="abb reveal">
+        <div class="abb-flaeche">
+          <Lastgang />
+        </div>
+        <figcaption>
+          <b>Abb. 1</b>
+          <span>
+            Lastgang einer Woche, Beispielbetrieb mit zwei Schichten (schematisch). Die Grundlast läuft nachts
+            und am Sonntag weiter. Dort beginnt die Analyse: Was läuft, wenn niemand produziert?
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Dunkler Anker: Energieflussbild -->
+  <section class="anchor-band" aria-labelledby="anchor-title">
+    <img
+      class="anchor-photo"
+      src={url('/assets/industrial.webp')}
+      alt=""
+      aria-hidden="true"
+      width="1200"
+      height="1601"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="shell anchor-inner">
+      <div class="anchor-kopf">
+        <div>
+          <h2 id="anchor-title">Wo im Betrieb Energie <span class="hl">verloren</span> geht</h2>
+          <p class="anchor-lead">
+            Die Verluste liegen selten an einer einzigen Stelle. Sie verteilen sich über Betriebszeiten,
+            Regelung und Anlagen, die seit Jahren unverändert laufen. Genau dort setzt die Untersuchung an.
           </p>
         </div>
+        <Energiefluss />
+      </div>
+      <ul class="anchor-fields">
+        {
+          fields.map((f) => (
+            <li>
+              <strong>{f.name}</strong>
+              <span>{f.copy}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 
-        <div class="results reveal">
+  <!-- Ansprechpartner -->
+  <section class="section shell expert" id="waldemar">
+    <figure class="portrait-panel reveal">
+      <img
+        class="expert-photo"
+        src={url('/assets/waldemar-brauer.jpeg')}
+        alt="Waldemar Brauer im Gespräch am Telefon vor einem Industriegebäude"
+        width="1200"
+        height="1543"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>
+        <div class="name">Waldemar Brauer, M.Sc.</div>
+        <div class="location">BESS Consulting · Weingarten (Baden)</div>
+      </figcaption>
+    </figure>
+
+    <div class="expert-copy reveal">
+      <h2>Ihr Auditor war selbst Energiemanager im Werk</h2>
+      <p class="lead">
+        Vom ersten Gespräch bis zur Abschlussbesprechung arbeiten Sie mit Waldemar Brauer. Er kennt die Seite
+        des Betriebs: Budgets, Schichtpläne und Anlagen, die laufen müssen.
+      </p>
+      <p>
+        Technische Ausbildung, zwei Jahre in der Automobil-Zulieferindustrie, Maschinenbaustudium, danach
+        Energiemanager eines metallverarbeitenden Werks. Es folgten der Master, die Weiterbildung zum
+        European EnergyManager und die Gründung von BESS Consulting.
+      </p>
+
+      <dl class="nachweise">
+        {
+          nachweise.map((n) => (
+            <div>
+              <dt>{n.name}</dt>
+              <dd>{n.copy}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="qualifikation">
+        <img
+          class="qualifikation-logo"
+          src={url('/assets/eurem-logo.webp')}
+          alt="European EnergyManager (EUREM)"
+          width="250"
+          height="88"
+          loading="lazy"
+          decoding="async"
+        />
+        <p>
+          <strong>European EnergyManager</strong>
+          Standardisierte Weiterbildung für Fachleute der Energieeffizienz, entwickelt unter Federführung der
+          IHK Nürnberg für Mittelfranken.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#termin">Erstgespräch vereinbaren</a>
+        <a class="textlink" href={`mailto:${SITE.email}`}>Waldemar Brauer eine E-Mail schreiben</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ablauf -->
+  <section class="section is-flaeche" id="ablauf">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div>
+          <h2>So läuft ein Energieaudit ab</h2>
+        </div>
+        <p class="lead">
+          Sie kennen Ihren Betrieb. Wir bringen den systematischen Blick auf Ihren Energieeinsatz ein. Ziele,
+          Datenbedarf und Umfang stehen fest, bevor die Arbeit beginnt.
+        </p>
+      </div>
+
+      <ol class="ablauf reveal">
+        {
+          steps.map((s) => (
+            <li>
+              <h3>{s.title}</h3>
+              <p>{s.copy}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="ablauf-fuss reveal">
+        <p>
+          <strong>Gut für das erste Gespräch:</strong> Standorte, Energieträger, vorhandene Verbrauchsdaten und
+          Ihr konkretes Anliegen. Einen Ansprechpartner im Unternehmen sieht die Norm ohnehin vor.
+        </p>
+        <a class="btn btn-primary" href="#termin">Erstgespräch vereinbaren</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mehrere Standorte: Rechenbeispiel zum Multi-Site-Verfahren -->
+  <section class="section shell" id="standorte">
+    <div class="section-head reveal">
+      <div>
+        <h2>Zwölf Standorte, <span class="hl">sechs</span> Begehungen</h2>
+      </div>
+      <p class="lead">
+        Wer mehrere vergleichbare Standorte betreibt, lässt eine Stichprobe untersuchen. Das Multi-Site-Verfahren
+        des BAFA legt fest, wie groß sie sein muss.
+      </p>
+    </div>
+
+    <figure class="abb reveal">
+      <div class="abb-flaeche">
+        <Stichprobe />
+      </div>
+      <figcaption>
+        <b>Abb. 3</b>
+        <span>
+          Rechenbeispiel mit zwölf Standorten: zwei Kleinstandorte bleiben ohne Begehung, aus zwei Clustern mit
+          je vier Standorten werden je zwei untersucht, zwei Einzelstandorte kommen hinzu.
+        </span>
+      </figcaption>
+    </figure>
+
+    <ol class="schritte reveal">
+      {
+        multiSite.map((m) => (
+          <li>
+            <strong>{m.titel}</strong>
+            <span>{m.copy}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="randnotiz reveal">
+      <b>Fundstelle:</b>
+      <a href={BAFA_MERKBLATT} rel="noopener noreferrer">BAFA-Merkblatt für Energieaudits</a>, Stand 16.09.2026,
+      Abschnitt 3.3.1. Das Verfahren passt zu Filial- und Niederlassungsstrukturen. Bei Produktionsstätten und
+      Krankenhäusern fehlt meist die Vergleichbarkeit, das prüfen wir vorab. Der Gesamtenergieverbrauch wird in
+      jedem Fall vollständig erfasst, das Verfahren reduziert die Zahl der Begehungen.
+    </p>
+  </section>
+
+  <!-- Fragen: sechs sichtbar, der Rest klappt ohne Skript auf -->
+  <section class="section shell" id="fragen" aria-labelledby="faq-title">
+    <div class="fragen-layout">
+      <div class="fragen-kopf reveal">
+        <h2 id="faq-title">Häufige Fragen zum Energieaudit</h2>
+        <p class="lead">
+          Die Fragen, die im Erstgespräch am häufigsten kommen. Ihre fehlt? Rufen Sie an:
+          <a class="quelle-inline" href={`tel:${SITE.telefon}`}>{SITE.telefonAnzeige}</a>
+        </p>
+      </div>
+
+      <div>
+        <div class="fragen">
           {
-            results.map((r) => (
-              <article class="result">
-                <h3>{r.title}</h3>
-                <p>{r.copy}</p>
-              </article>
+            faqsPrimary.map((f, i) => (
+              <details open={i === 0}>
+                <summary>{f.q}</summary>
+                <p set:html={f.a} />
+              </details>
             ))
           }
         </div>
-      </section>
 
-      <!-- Dunkler Anker: bricht die helle Fläche, nutzt das Industriebild -->
-      <section class="anchor-band" aria-labelledby="anchor-title">
-        <img class="anchor-photo" src={url('/assets/industrial.webp')} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-        <div class="shell anchor-inner">
-          <div class="anchor-kopf">
-            <div>
-              <h2 id="anchor-title">Wo im Betrieb Energie <span class="hl">verloren</span> geht</h2>
-              <p class="anchor-lead">
-                Die Verluste liegen selten an einer einzigen Stelle. Sie verteilen sich über
-                Betriebszeiten, Regelung und Anlagen, die seit Jahren unverändert laufen. Genau
-                dort setzt die Untersuchung an.
-              </p>
-            </div>
-            <Energiefluss />
-          </div>
-          <ul class="anchor-fields">
-            {
-              fields.map((f) => (
-                <li>
-                  <strong>{f.name}</strong>
-                  <span>{f.copy}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </section>
-
-      <!-- Angebote: der eigentliche Blue Ocean -->
-      <section class="section shell" id="angebote">
-        <div class="section-head reveal">
-          <div>
-            <h2>Quickcheck, Energieaudit oder <span class="hl">vier Jahre</span> Begleitung</h2>
-          </div>
-          <p class="lead">
-            Alle drei Wege beginnen im Betrieb, nicht am Schreibtisch. Der Unterschied liegt darin,
-            wie weit wir mitgehen.
-          </p>
-        </div>
-
-        <div class="offers">
-          {
-            angebote.map((a) => (
-              <article class={a.featured ? 'offer is-featured reveal' : 'offer reveal'}>
-                <h3>{a.name}</h3>
-                <p class="offer-lead">{a.lead}</p>
-                <ul class="offer-points">
-                  {a.points.map((point) => (
-                    <li>{point}</li>
-                  ))}
-                </ul>
-                <div class="offer-price">
-                  <strong>{a.price}</strong>
-                  <span>{a.priceNote}</span>
-                </div>
-                <a class={a.featured ? 'btn btn-leaf' : 'btn btn-ghost'} href="#kontakt">
-                  {a.cta}
-                </a>
-              </article>
-            ))
-          }
-        </div>
-
-        <div class="garantie reveal" data-tilt>
-          <div class="garantie-zahlen" aria-hidden="true">
-            <p class="garantie-gilt">Quickcheck · bei Energiekosten ab 200.000 € pro Jahr</p>
-            <div class="garantie-zahl">
-              <strong>20.000 €</strong>
-              <span>rechnerisches Einsparpotenzial pro Jahr, mindestens</span>
-            </div>
-            <div class="garantie-zahl">
-              <strong>&lt; 1 Jahr</strong>
-              <span>berechnete Amortisation der Maßnahmen</span>
-            </div>
-            <div class="garantie-zahl is-leise">
-              <strong>0 €</strong>
-              <span>Honorar, wenn der Quickcheck das nicht ausweist</span>
-            </div>
-          </div>
-          <div class="garantie-text">
-            <h3>Einsparpotenzialgarantie für den Quickcheck</h3>
-            <p>
-              Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht-
-              oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von
-              mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist.
-              Andernfalls verzichten wir auf das Honorar.
-            </p>
-            <p class="garantie-bedingung">
-              Das Einsparpotenzial wird auf Basis der bei der Begehung erfassten Betriebszeiten
-              und der aktuellen Energiepreise berechnet. Was davon tatsächlich eingespart wird,
-              hängt von der Umsetzung ab.
-            </p>
-          </div>
-        </div>
-
-        <div class="branchen reveal">
-          <p class="branchen-intro">
-            <strong>Branchenmodule.</strong> Gleiche Norm, andere Sprache: Ein Lackierer hat andere
-            Fragen als ein Bürogebäude. Für diese Bereiche liegen fertige Module vor – andere
-            Branchen richten wir im Erstgespräch ein.
-          </p>
-          <ul>
-            {
-              branchen.map((b) => (
-                <li>
-                  <strong>{b.name}</strong>
-                  <span>{b.copy}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </section>
-
-      <!-- Multi-Site: Kostenargument für Unternehmen mit mehreren Standorten -->
-      <section class="section shell" id="standorte">
-        <div class="multisite">
-          <div class="multisite-copy reveal">
-            <h2>Zwölf Standorte, <span class="hl">sechs</span> Begehungen</h2>
-            <p class="lead" style="margin-top:var(--s3);max-width:44ch">
-              Wer mehrere Standorte betreibt, muss nicht jeden einzeln auditieren lassen. Das
-              Multi-Site-Verfahren fasst Vergleichbares zusammen und untersucht eine
-              repräsentative Stichprobe.
-            </p>
-            <p class="multisite-source">
-              Systematik nach dem Anwendungsbeispiel des Bundesamts für Wirtschaft und
-              Ausfuhrkontrolle. Das Verfahren passt zu Filial- und Niederlassungsstrukturen.
-              Bei Produktionsstätten und Krankenhäusern ist es meist nicht anwendbar, weil die
-              Vergleichbarkeit fehlt – das prüfen wir vorab. Und: Der Gesamtenergieverbrauch
-              ist immer vollständig zu erfassen, das Verfahren reduziert nur die Begehungen.
-            </p>
-          </div>
-
-          <ol class="multisite-steps reveal">
-            {
-              multiSite.map((m) => (
-                <li>
-                  <span class="multisite-num" aria-hidden="true">{m.schritt}</span>
-                  <div>
-                    <strong>{m.titel}</strong>
-                    <span>{m.copy}</span>
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
-        </div>
-      </section>
-
-      <!-- Ablauf -->
-      <section class="method section" id="ablauf">
-        <div class="shell method-grid">
-          <div class="reveal">
-            <h2>So läuft die Zusammenarbeit</h2>
-            <p class="lead method-intro">
-              Sie kennen Ihren Betrieb. BESS Consulting bringt den systematischen Blick auf Ihren
-              Energieeinsatz ein. Ziele, Datenbedarf und Umfang stimmen wir zu Beginn ab.
-            </p>
-            <p class="prep">
-              <strong>Gut für das erste Gespräch</strong>
-              Standorte, Energieträger, vorhandene Verbrauchsdaten und Ihr konkretes Anliegen.
-              Einen Ansprechpartner im Unternehmen sieht die Norm ohnehin vor.
-            </p>
-          </div>
-
-          <ol class="steps reveal" style="list-style:none;margin:0;padding:0">
-            {
-              steps.map((s) => (
-                <li class="step">
-                  <div>
-                    <h3>{s.title}</h3>
-                    <p>{s.copy}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
-        </div>
-      </section>
-
-      <!-- Ansprechpartner -->
-      <section class="section shell expert" id="waldemar">
-        <figure class="portrait-panel reveal">
-          <img
-            class="expert-photo"
-            src={url('/assets/waldemar-brauer.jpeg')}
-            alt="Waldemar Brauer im Gespräch am Telefon vor einem Industriegebäude"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            <div class="role">Ihr Ansprechpartner</div>
-            <div class="name">Waldemar Brauer</div>
-            <div class="location">BESS Consulting · Weingarten (Baden)</div>
-          </figcaption>
-        </figure>
-
-        <div class="expert-copy reveal">
-          <h2>Sie sprechen direkt mit Waldemar Brauer</h2>
-          <p class="lead">
-            Welche Lösung passt zu Ihren Anlagen, Ihren Abläufen und Ihren wirtschaftlichen
-            Zielen? Darauf richtet Waldemar Brauer die Beratung aus.
-          </p>
-          <ul class="expert-points">
-            <li>Direkter Austausch über Ihre betrieblichen Fragen</li>
-            <li>Technische Analyse mit wirtschaftlicher Einordnung</li>
-            <li>Ergebnisse verständlich gemeinsam besprechen</li>
-          </ul>
-          <div class="qualifikation">
-            <img
-              class="qualifikation-logo"
-              src={url('/assets/eurem-logo.webp')}
-              alt="European EnergyManager (EUREM)"
-              width="250"
-              height="88"
-              loading="lazy"
-              decoding="async"
-            />
-            <p>
-              <strong>European EnergyManager</strong>
-              Standardisierte Weiterbildung für Fachleute der Energieeffizienz, entwickelt unter
-              Federführung der IHK Nürnberg für Mittelfranken.
-            </p>
-          </div>
-
-          <a class="btn btn-ghost" href="mailto:w.brauer@bess-consulting.de">Waldemar Brauer eine E-Mail schreiben</a>
-        </div>
-      </section>
-
-      <!-- FAQ: sechs sichtbar, Rest auf Wunsch -->
-      <section class="faq-section section" aria-labelledby="faq-title">
-        <div class="shell">
-          <div class="section-head reveal">
-            <div>
-              <h2 id="faq-title">Häufige Fragen zum Energieaudit</h2>
-            </div>
-            <p class="lead">
-              Die Fragen, die im Erstgespräch am häufigsten kommen. Falls Ihre nicht dabei ist:
-              einfach anrufen.
-            </p>
-          </div>
-
-          <div class="faq-columns">
-            {
-              faqsPrimary.map((f) => (
-                <details>
-                  <summary>{f.q}</summary>
-                  <p set:html={f.a} />
-                </details>
-              ))
-            }
-          </div>
-
-          <div class="faq-columns faq-rest" id="faq-rest" hidden>
+        <details class="fragen-mehr">
+          <summary class="btn btn-ghost">
+            <span class="zu">Weitere {faqsRest.length} Fragen anzeigen</span>
+            <span class="auf">Weitere Fragen ausblenden</span>
+          </summary>
+          <div class="fragen">
             {
               faqsRest.map((f) => (
                 <details>
@@ -708,168 +769,93 @@ const faqSchema = {
               ))
             }
           </div>
-
-          <div class="faq-more">
-            <button class="btn btn-ghost" type="button" id="faq-toggle" aria-expanded="false" aria-controls="faq-rest">
-              Weitere {faqsRest.length} Fragen anzeigen
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Wissen -->
-      <section class="knowledge-teaser shell">
-        <div class="teaser-card reveal">
-          <div>
-            <h2>Fachartikel zu Pflicht, Kosten und Förderung</h2>
-            <p>
-              Industriestrompreis, betriebliche Pflichten oder die Vorbereitung des Audits: Im
-              Wissensbereich ordnen wir die Hintergründe ein.
-            </p>
-          </div>
-          <div class="teaser-links">
-            <ul>
-              {artikel.map((a) => (
-                <li>
-                  <a href={url(`/blog/${a.slug}/`)}>
-                    <span>{a.category}</span>
-                    {a.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a class="btn btn-primary" href={url('/blog/')}>Zum Wissen &amp; Blog</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Kontakt -->
-      <section class="contact" id="kontakt">
-        <div class="shell">
-          <div class="contact-grid">
-            <div>
-              <h2>Schreiben Sie uns, worum es geht</h2>
-              <p>
-                Nennen Sie uns Ihren Betrieb, Ihren Standort und Ihr Anliegen. Wir besprechen,
-                welche Unterstützung Sie brauchen und welche Unterlagen dafür hilfreich sind.
-              </p>
-              <ul class="contact-expect">
-                <li>
-                  <span aria-hidden="true">1</span>
-                  <span>Ein Gespräch über Ihren Anlass, Ihre Standorte und Ihre Datenlage.</span>
-                </li>
-                <li>
-                  <span aria-hidden="true">2</span>
-                  <span>Eine Einschätzung, welcher Leistungsumfang für Sie sinnvoll ist.</span>
-                </li>
-                <li>
-                  <span aria-hidden="true">3</span>
-                  <span>Ein Angebot, in dem der Umfang schriftlich festgehalten ist.</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="contact-card">
-              <span class="label">Direkt erreichen</span>
-              <a class="mail" href="mailto:w.brauer@bess-consulting.de">w.brauer@bess-consulting.de</a>
-              <ul class="contact-wege">
-                <li>
-                  <span>Telefon</span>
-                  <a href="tel:+4972579251838">+49 7257 9251838</a>
-                </li>
-                <li>
-                  <span>Mobil</span>
-                  <a href="tel:+4917623724145">+49 176 2372 4145</a>
-                </li>
-                <li>
-                  <span>Büro</span>
-                  <address>
-                    Rudolf-Diesel-Straße 14/1<br />
-                    76356 Weingarten (Baden)
-                  </address>
-                </li>
-              </ul>
-              <a class="btn btn-leaf contact-termin" href="#termin">Gesprächstermin wählen</a>
-            </div>
-          </div>
-
-          <div class="booking" id="termin">
-            <div class="booking-head">
-              <div>
-                <h3>Oder gleich einen Termin wählen: 30 Minuten, unverbindlich</h3>
-                <p class="booking-lead">
-                  Suchen Sie sich einen freien Termin aus. Wir klären Ihren Anlass, den
-                  passenden Umfang und welche Unterlagen wir brauchen.
-                </p>
-              </div>
-              <p class="booking-note">
-                Die Buchung läuft über Calendly. Der Anbieter fragt eigene Cookie-Einstellungen
-                ab und erhält dabei Daten Ihres Browsers.
-                <a href={url('/datenschutzerklaerung/')}>Hinweise zum Datenschutz</a>
-              </p>
-            </div>
-
-            <div class="booking-frame" id="booking-frame">
-              <div class="booking-consent" id="booking-consent">
-                <div class="booking-consent-text">
-                <p class="booking-consent-titel">Kalender erst nach Ihrer Zustimmung laden</p>
-                <p>
-                  Der Terminkalender wird von Calendly LLC in den USA bereitgestellt. Beim Laden
-                  werden Ihre IP-Adresse und Browserdaten an den Anbieter übertragen, der dabei
-                  eigene Cookies setzen kann.
-                </p>
-                <button class="btn btn-leaf" type="button" id="booking-laden">
-                  Kalender laden und Termin wählen
-                </button>
-                <p class="booking-consent-fuss">
-                  Ihre Zustimmung gilt für diesen Besuch.{' '}
-                  <a href={url('/datenschutzerklaerung/')}>Hinweise zum Datenschutz</a>
-                </p>
-                </div>
-                <div class="booking-skizze" aria-hidden="true">
-                  <div class="booking-skizze-kopf"><span></span><span></span><span></span></div>
-                  <div class="booking-skizze-raster">
-                    {Array.from({ length: 35 }, (_, i) => (
-                      <i class:list={[{ 'is-frei': [9, 11, 16, 18, 23, 25].includes(i) }]} />
-                    ))}
-                  </div>
-                  <p>30 Minuten · nach Ihrer Zustimmung</p>
-                </div>
-              </div>
-            </div>
-
-            <p class="booking-fallback">
-              Kalender lädt nicht?{' '}
-              <a href="https://calendly.com/w-brauer-bess-consulting/30min" target="_blank" rel="noopener noreferrer">
-                Termin in neuem Tab wählen
-              </a>
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="shell">
-        <div class="footer-top">
-          <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" loading="lazy" />
-          <address>
-            Waldemar Brauer · Rudolf-Diesel-Straße 14/1<br />
-            76356 Weingarten (Baden)
-          </address>
-        </div>
-        <div class="footer-bottom">
-          <span>© 2026 BESS Consulting</span>
-          <div>
-            <a href={url('/impressum/')}>Impressum</a>
-            <a href={url('/datenschutzerklaerung/')}>Datenschutz</a>
-          </div>
-        </div>
-        <p class="preview-badge">
-          Konzeptentwurf · Stand 16.10.2026 · Inhalte und Rechtstexte vor Veröffentlichung freigeben.
-        </p>
+        </details>
       </div>
-    </footer>
+    </div>
+  </section>
 
-  </body>
-</html>
+  <!-- Wissen: Verzeichnis statt Werbekachel -->
+  <section class="section shell" id="wissen">
+    <div class="section-head reveal">
+      <div>
+        <h2>Fachbeiträge zu Pflicht, Kosten und Strompreis</h2>
+      </div>
+      <p class="lead">Hintergründe mit Quellen und Stand, geschrieben für die Entscheidung im Betrieb.</p>
+    </div>
+
+    <ul class="verzeichnis reveal">
+      <li>
+        <a href={url('/industriestrompreis/')}>
+          <span>Rechner</span>
+          <strong>Industriestrompreis 2026 bis 2028: Berechtigung prüfen, Entlastung berechnen</strong>
+          <span class="stand-klein">Stand {STAND}</span>
+        </a>
+      </li>
+      {
+        artikel.map((a) => (
+          <li>
+            <a href={url(`/blog/${a.slug}/`)}>
+              <span>{a.category}</span>
+              <strong>{a.title}</strong>
+              <span class="stand-klein">Stand {a.stand}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Kontakt -->
+  <section class="contact" id="kontakt">
+    <div class="shell">
+      <div class="contact-grid">
+        <div>
+          <h2>Schreiben Sie uns, worum es geht</h2>
+          <p>
+            Nennen Sie uns Ihren Betrieb, Ihren Standort und Ihr Anliegen. Wir besprechen, welche Unterstützung
+            Sie brauchen und welche Unterlagen dafür hilfreich sind.
+          </p>
+          <ul class="contact-expect">
+            <li>
+              <span aria-hidden="true">1</span>
+              <span>Ein Gespräch über Ihren Anlass, Ihre Standorte und Ihre Datenlage.</span>
+            </li>
+            <li>
+              <span aria-hidden="true">2</span>
+              <span>Eine Einschätzung, welcher Leistungsumfang für Sie sinnvoll ist.</span>
+            </li>
+            <li>
+              <span aria-hidden="true">3</span>
+              <span>Ein Angebot, in dem der Umfang schriftlich festgehalten ist.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="contact-card">
+          <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <ul class="contact-wege">
+            <li>
+              <span>Telefon</span>
+              <a href={`tel:${SITE.telefon}`}>{SITE.telefonAnzeige}</a>
+            </li>
+            <li>
+              <span>Mobil</span>
+              <a href={`tel:${SITE.mobil}`}>{SITE.mobilAnzeige}</a>
+            </li>
+            <li>
+              <span>Büro</span>
+              <address>
+                {SITE.strasse}<br />
+                {SITE.plz}
+                {SITE.ort}
+              </address>
+            </li>
+          </ul>
+          <a class="btn btn-leaf contact-termin" href="#termin">Erstgespräch vereinbaren</a>
+        </div>
+      </div>
+
+      <Termin />
+    </div>
+  </section>
+</Base>

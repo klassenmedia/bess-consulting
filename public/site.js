@@ -20,20 +20,52 @@
     });
   }
 
-  // FAQ: restliche Fragen einblenden
-  var faqToggle = document.getElementById('faq-toggle');
-  var faqRest = document.getElementById('faq-rest');
-  if (faqToggle && faqRest) {
-    // Ausgangstext merken, damit die Anzahl im Markup gepflegt bleibt
-    var faqLabelZu = faqToggle.textContent.trim();
-    faqToggle.addEventListener('click', function () {
-      var willShow = faqRest.hasAttribute('hidden');
-      if (willShow) faqRest.removeAttribute('hidden');
-      else faqRest.setAttribute('hidden', '');
-      faqToggle.setAttribute('aria-expanded', String(willShow));
-      faqToggle.textContent = willShow ? 'Weitere Fragen ausblenden' : faqLabelZu;
+  // Lastgang: Zeiger zeigt Tag, Stunde und Leistung unter dem Finger oder der Maus.
+  // Die Werte stammen aus dem Build (data-werte) und werden nur als Zahl gelesen.
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lastgang]'), function (lastgang) {
+    var feld = lastgang.querySelector('[data-lg-feld]');
+    var zeit = lastgang.querySelector('[data-lg-zeit]');
+    var wert = lastgang.querySelector('[data-lg-wert]');
+    var zeiger = lastgang.querySelector('[data-lg-zeiger]');
+    var punkt = lastgang.querySelector('[data-lg-punkt]');
+    var werte = String(lastgang.dataset.werte || '').split(',').map(Number).filter(Number.isFinite);
+    var skalaMax = Number(lastgang.dataset.max);
+    var tage = String(lastgang.dataset.tage || '').split(',');
+    if (!feld || !zeit || !wert || !zeiger || !punkt || !werte.length || !(skalaMax > 0)) return;
+
+    var einheit = document.createElement('small');
+    einheit.textContent = 'kW';
+    var anzeigen = function (text, zahl) {
+      zeit.textContent = text;
+      wert.textContent = zahl;
+      wert.appendChild(einheit);
+    };
+
+    feld.addEventListener('pointermove', function (e) {
+      var box = feld.getBoundingClientRect();
+      if (!box.width) return;
+      var anteil = Math.min(0.9999, Math.max(0, (e.clientX - box.left) / box.width));
+      var index = Math.floor(anteil * werte.length);
+      var kw = werte[index];
+      zeiger.style.left = (((index + 0.5) / werte.length) * 100).toFixed(2) + '%';
+      punkt.style.left = zeiger.style.left;
+      punkt.style.top = ((1 - kw / skalaMax) * 100).toFixed(2) + '%';
+      lastgang.classList.add('ist-aktiv');
+      anzeigen((tage[Math.floor(index / 24)] || '') + ', ' + (index % 24) + ' Uhr', kw.toLocaleString('de-DE'));
     });
-  }
+    feld.addEventListener('pointerleave', function () {
+      lastgang.classList.remove('ist-aktiv');
+      anzeigen(zeit.dataset.ruhe || '', wert.dataset.ruhe || '');
+    });
+  });
+
+  // Fristen: Tage bis zum Stichtag. Der Build schreibt einen Stand, das Skript hält ihn aktuell.
+  Array.prototype.forEach.call(document.querySelectorAll('[data-frist]'), function (el) {
+    var stichtag = Date.parse(el.dataset.frist + 'T23:59:59+02:00');
+    if (!Number.isFinite(stichtag)) return;
+    var tageBisFrist = Math.ceil((stichtag - Date.now()) / 86400000);
+    el.textContent = tageBisFrist > 0 ? tageBisFrist.toLocaleString('de-DE') : '0';
+  });
 
   // Terminkalender: laedt erst nach ausdruecklicher Zustimmung (Zwei-Klick).
   // Vorher geht keine Anfrage an den Anbieter.

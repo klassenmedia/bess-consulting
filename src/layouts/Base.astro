@@ -1,0 +1,85 @@
+---
+import { url } from '../lib/url';
+import { INDEXIERBAR } from '../lib/site';
+import { alsJsonLd } from '../lib/schema';
+import Kopf from '../components/Kopf.astro';
+import Fuss from '../components/Fuss.astro';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-semi-condensed/600.css';
+import '@fontsource/barlow-semi-condensed/700.css';
+import '../styles/global.css';
+import '../styles/blatt.css';
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  pfad: string;
+  schema?: (abs: (pfad: string) => string) => Record<string, unknown>[];
+  ogTitel?: string;
+  ogBild?: string;
+  typ?: 'website' | 'article';
+  kopf?: 'start' | 'isp' | 'unterseite';
+  indexierbar?: boolean;
+  skripte?: string[];
+}
+
+const {
+  titel,
+  beschreibung,
+  pfad,
+  schema,
+  ogTitel = titel,
+  ogBild = '/assets/og-start.png',
+  typ = 'website',
+  kopf = 'unterseite',
+  indexierbar = true,
+  skripte = [],
+} = Astro.props;
+
+// Absolute Adressen folgen dem Ziel des Builds: Vorschau oder eigene Domain.
+const abs = (ziel: string) => new URL(url(ziel), Astro.site).href;
+const darfInIndex = INDEXIERBAR && indexierbar;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    <meta name="robots" content={darfInIndex ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow'} />
+    {darfInIndex && <link rel="canonical" href={abs(pfad)} />}
+    <meta name="author" content="Waldemar Brauer, BESS Consulting" />
+    <meta name="theme-color" content="#0e2a33" />
+    <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={url('/assets/icon-192.png')} type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href={url('/assets/apple-touch-icon.png')} />
+
+    <meta property="og:type" content={typ} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="BESS Consulting" />
+    <meta property="og:title" content={ogTitel} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:url" content={abs(pfad)} />
+    <meta property="og:image" content={abs(ogBild)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {schema && <script type="application/ld+json" set:html={alsJsonLd(schema(abs))} />}
+    <script src={url('/site.js')} defer></script>
+    {skripte.map((quelle) => <script type="module" src={url(quelle)}></script>)}
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Zum Inhalt</a>
+    <Kopf variante={kopf} />
+    <main id="main">
+      <slot />
+    </main>
+    <Fuss />
+  </body>
+</html>
