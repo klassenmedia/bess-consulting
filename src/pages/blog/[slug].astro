@@ -1,8 +1,180 @@
 ---
+// Fachbeitrag. Das Markup der Abschnitte stammt aus articles.json und ist durch
+// tests/articles.test.mjs auf eine feste Allowlist begrenzt.
+import Base from '../../layouts/Base.astro';
+import artikel from '../../content/articles.json';
 import { url } from '../../lib/url';
-import Knowledge from '../../layouts/Knowledge.astro';
-import articles from '../../content/articles.json';
-export function getStaticPaths(){return articles.map(article=>({params:{slug:article.slug},props:{article}}));}
-const {article}=Astro.props;
+import { INDEXIERBAR, isoDatum } from '../../lib/site';
+import { buero, person, website, seite, artikel as artikelSchema } from '../../lib/schema';
+
+type Verweis = { pfad: string; titel: string; text: string; knopf: string };
+type Beitrag = (typeof artikel)[number] & { verweis?: Verweis };
+
+export function getStaticPaths() {
+  return artikel.map((beitrag) => ({ params: { slug: beitrag.slug }, props: { beitrag } }));
+}
+
+const { beitrag } = Astro.props as { beitrag: Beitrag };
+const PFAD = `/blog/${beitrag.slug}/`;
+const VERWEIS_NACH_ABSCHNITT = 1;
+const titel = `${beitrag.title} | BESS Consulting`;
+const weitere = artikel.filter((a) => a.slug !== beitrag.slug);
 ---
-<Knowledge title={article.title} description={article.description}><article class="shell knowledge-article"><a class="subtle-link" href={url('/blog/')}>Alle Artikel</a><header><p class="meta">{article.category} · Stand {article.stand}</p><h1>{article.title}</h1><p class="knowledge-lead">{article.intro}</p><p class="draft-note">Redaktioneller Entwurf zur fachlichen Freigabe. Allgemeine Orientierung; die Anforderungen an Ihr Unternehmen müssen im Einzelfall geprüft werden.</p></header><div class="reading-layout"><aside><nav aria-label="In diesem Artikel"><strong>In diesem Artikel</strong>{article.sections.map(([heading],i)=><a href={'#abschnitt-'+i}>{heading}</a>)}</nav></aside><div class="article-copy">{article.sections.map(([heading,body],i)=><section id={'abschnitt-'+i}><h2>{heading}</h2><Fragment set:html={body}/></section>)}<div class="article-next"><h2>Welche Daten liegen bei Ihnen schon vor?</h2><p>Beschreiben Sie Ihren Standort, Ihre Anlagen und den Anlass für das Audit. Damit lässt sich das erste Gespräch konkret vorbereiten.</p><a class="btn btn-primary" href={url('/#kontakt')}>Energieaudit besprechen</a></div><h2>Weiterlesen</h2>{articles.filter(a=>a.slug!==article.slug).map(a=><p><a href={url('/blog/'+a.slug+'/')}>{a.title}</a></p>)}</div></div></article></Knowledge>
+
+<Base
+  titel={titel}
+  beschreibung={beitrag.description}
+  pfad={PFAD}
+  typ="article"
+  ogTitel={beitrag.title}
+  schema={(abs) => [
+    buero(abs),
+    person(abs),
+    website(abs),
+    ...seite(abs, {
+      pfad: PFAD,
+      titel: beitrag.title,
+      beschreibung: beitrag.description,
+      geaendert: isoDatum(beitrag.stand),
+      pfadkette: [
+        ['Energieaudit', '/'],
+        ['Wissen', '/blog/'],
+        [beitrag.title, PFAD],
+      ],
+    }),
+    artikelSchema(abs, {
+      pfad: PFAD,
+      titel: beitrag.title,
+      beschreibung: beitrag.description,
+      geaendert: isoDatum(beitrag.stand),
+    }),
+  ]}
+>
+  <article class="beitrag">
+    <header class="beitrag-kopf shell">
+      <h1>{beitrag.title}</h1>
+      <p class="antwort">{beitrag.intro}</p>
+      <dl class="beitrag-daten">
+        <div>
+          <dt>Autor</dt>
+          <dd><a href={url('/#waldemar')}>Waldemar Brauer, M.Sc.</a></dd>
+        </div>
+        <div>
+          <dt>Thema</dt>
+          <dd>{beitrag.category}</dd>
+        </div>
+        <div>
+          <dt>Stand</dt>
+          <dd><time datetime={isoDatum(beitrag.stand)}>{beitrag.stand}</time></dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="reading-layout shell">
+      <aside>
+        <nav aria-label="In diesem Beitrag">
+          <strong>In diesem Beitrag</strong>
+          <ol>
+            {beitrag.sections.map(([ueberschrift], i) => <li><a href={`#abschnitt-${i}`}>{ueberschrift}</a></li>)}
+          </ol>
+          <a class="zurueck" href={url('/blog/')}>Alle Beiträge</a>
+        </nav>
+      </aside>
+
+      <div class="article-copy">
+        {
+          beitrag.sections.map(([ueberschrift, inhalt], i) => (
+            <>
+              <section id={`abschnitt-${i}`}>
+                <h2>{ueberschrift}</h2>
+                <Fragment set:html={inhalt} />
+              </section>
+              {beitrag.verweis && i === VERWEIS_NACH_ABSCHNITT && (
+                <aside class="beitrag-verweis">
+                  <div>
+                    <h2>{beitrag.verweis.titel}</h2>
+                    <p>{beitrag.verweis.text}</p>
+                  </div>
+                  <a class="btn btn-leaf" href={url(beitrag.verweis.pfad)}>
+                    {beitrag.verweis.knopf}
+                  </a>
+                </aside>
+              )}
+            </>
+          ))
+        }
+
+        <p class="draft-note">
+          {!INDEXIERBAR && 'Redaktioneller Entwurf zur fachlichen Freigabe. '}
+          Der Beitrag gibt eine allgemeine Orientierung. Welche Anforderungen für Ihr Unternehmen gelten, klärt die
+          Prüfung im Einzelfall.
+        </p>
+      </div>
+    </div>
+
+    <div class="shell">
+      <div class="person-kurz">
+        <img
+          src={url('/assets/waldemar-brauer.jpeg')}
+          alt="Waldemar Brauer, Inhaber von BESS Consulting"
+          width="1200"
+          height="1543"
+          loading="lazy"
+          decoding="async"
+        />
+        <div>
+          <h2>Waldemar Brauer, M.Sc.</h2>
+          <p>
+            Energieauditor, European EnergyManager und zertifizierter Abwärmeberater. Über 13 Jahre Praxis, über 50
+            Energieaudits nach DIN EN 16247-1 und über zehn Jahre Arbeit mit ISO 50001, davor Energiemanager eines
+            metallverarbeitenden Werks.
+          </p>
+        </div>
+        <a class="btn btn-ghost" href={url('/#waldemar')}>Werdegang und Nachweise</a>
+      </div>
+
+      <div class="beitrag-schluss">
+        <div>
+          <h2>Welche Daten liegen bei Ihnen schon vor?</h2>
+          <p>
+            Beschreiben Sie Ihren Standort, Ihre Anlagen und den Anlass. Im Erstgespräch klären wir in 30 Minuten
+            den passenden Umfang.
+          </p>
+        </div>
+        <a class="btn btn-primary" href={url('/#termin')}>Erstgespräch vereinbaren</a>
+      </div>
+    </div>
+  </article>
+
+  <section class="section shell" aria-labelledby="weiterlesen">
+    <div class="section-head">
+      <div><h2 id="weiterlesen">Weiterlesen</h2></div>
+    </div>
+    <ul class="verzeichnis">
+      {
+        beitrag.slug !== 'industriestrompreis-2026' && (
+          <li>
+            <a href={url('/industriestrompreis/')}>
+              <span>Rechner</span>
+              <strong>Industriestrompreis 2026 bis 2028: Berechtigung prüfen, Entlastung berechnen</strong>
+              <span class="stand-klein">Stand 04.12.2026</span>
+            </a>
+          </li>
+        )
+      }
+      {
+        weitere.map((a) => (
+          <li>
+            <a href={url(`/blog/${a.slug}/`)}>
+              <span>{a.category}</span>
+              <strong>{a.title}</strong>
+              <time class="stand-klein" datetime={isoDatum(a.stand)}>
+                Stand {a.stand}
+              </time>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
