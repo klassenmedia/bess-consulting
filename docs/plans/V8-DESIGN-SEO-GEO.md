@@ -97,7 +97,20 @@ Ein Security-Review dieser Fassung steht noch aus und ist Pflicht, bevor sie in 
 Pull Request kommt (voller Umfang, weil Texte mit Zahlen und Zusagen berührt sind).
 Sichtbare Wörter: Startseite rund 1.975 → 1.490, Industriestrompreis rund 1.960 → 1.530.
 Auf der Industriestrompreis-Seite entfallen Absatz und Quellenzeile zum BDEW.
-Entscheidung von Andreas offen: ausführlich, Kurzfassung oder noch stärker gekürzt.
+Entscheidung von Andreas am 05.12.2026: „Kurzfassung als V2 nehmen und mergen“.
+
+Unterbrochen am 05.12.2026 (Rechner musste aus). Die Kurzfassung ist als Commit auf
+`v8-design-seo-geo` übernommen, aber nur lokal, noch nicht hochgeladen. Der Pull
+Request auf GitHub zeigt deshalb noch die ausführliche, freigegebene Fassung.
+Nächste Schritte in dieser Reihenfolge:
+
+1. `npm run build`, `npm audit`, gitleaks, Semgrep auf dem lokalen Stand.
+2. Security-Review der Kurzfassung mit `security-reviewer`, voller Umfang (Texte mit
+   Zahlen und Zusagen). Erst bei FREIGABE weiter.
+3. Hochladen, Text des Pull Requests um die Kurzfassung ergänzen.
+4. Stand von `main` vor dem Merge taggen (Rückweg), dann Pull Request mergen. Die
+   Freigabe von Andreas dafür liegt vor.
+5. Vorschau auf GitHub Pages prüfen: Kurzfassung sichtbar, weiterhin `noindex`.
 
 ### Offen aus dem Security-Review (nicht blockierend, vor Livegang abarbeiten)
 
