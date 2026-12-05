@@ -279,3 +279,7 @@ internationales Produktmanagement für effiziente Antriebstechnik, BOSCH in Gro�
 Zertifikate neueste zuerst, DEN-Weiterbildung ohne „laufend“. Threat Model: keine neuen Eingaben,
 `data-label` sind feste Strings im Quelltext; Worst Case falscher Inhalt beim Kunden, Gegenmaßnahme
 Tests auf Wortlaut, Reihenfolge und Beschriftung jeder Zelle.
+Kurz-Review: FREIGABE. MITTEL-Funde (Test erkannte gelöschte/falsch beschriftete Zellen, min-width und
+thead per display:none nicht) sowie NIEDRIG nowrap-Selektor behoben, alle fünf Mutationen jetzt rot.
+Offen (NIEDRIG): gestapelte Tabelle verliert in Safari/VoiceOver evtl. die Tabellenrolle; Labels per
+::before tragen die Zuordnung, ARIA-Rollen bei Bedarf ergänzen. Vor dem Livegang mit VoiceOver ansehen.
