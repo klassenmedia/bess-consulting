@@ -389,13 +389,24 @@ test('Zertifikate neueste zuerst, Weiterbildung ohne „laufend“', () => {
 // Tabellen dürfen nicht aus dem Rahmen laufen (Hinweis A. Klassen, 05.12.2026)
 test('Tabellen brechen um und stapeln sich am Handy', () => {
   const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-  const tdRegeln = [...css.matchAll(/\.pflicht-tabelle td\s*\{([^}]*)\}/g)].map((m) => m[1]).join(' ');
-  assert.doesNotMatch(tdRegeln, /nowrap/, 'Pflichttabelle: Zellen ohne Umbruch');
+  const tabellenRegeln = [...css.matchAll(/([^{}]*pflicht-tabelle[^{}]*)\{([^}]*)\}/g)].map((m) => m[2]).join(' ');
+  assert.doesNotMatch(tabellenRegeln, /nowrap/, 'Pflichttabelle: Zellen ohne Umbruch');
   assert.match(css, /@media \(max-width: 720px\)\s*\{[^@]*\.vergleich td::before\s*\{[^}]*content: attr\(data-label\)/, 'Vergleichstabellen stapeln sich nicht');
-  for (const [name, seite] of [['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite]]) {
+  assert.doesNotMatch(css, /\.vergleich\s*\{[^}]*min-width/, 'Vergleichstabelle mit fester Mindestbreite');
+  assert.doesNotMatch(css, /\.vergleich\s+thead\s*\{[^}]*display:\s*none/, 'Spaltenköpfe auch für Screenreader weg');
+  // Review V15 (M1): jede Zeile vollständig und jede Zelle unter dem richtigen Produkt
+  for (const [name, seite, spalten] of [
+    ['Analyse', analyseSeite, ['Energie-Quickcheck', 'Energieaudit DIN EN 16247-1', 'Potenzialanalyse']],
+    ['Dekarbonisierung', dekarbSeite, ['Wofür', 'Förderung']],
+  ]) {
     const tabelle = seite.slice(seite.indexOf('<table class="vergleich"'), seite.indexOf('</table>'));
-    const zellen = [...tabelle.matchAll(/<td\b[^>]*>/g)].map((m) => m[0]);
-    assert.ok(zellen.length > 0, `${name}: keine Zellen`);
-    for (const zelle of zellen) assert.match(zelle, /data-label="[^"]+"/, `${name}: Zelle ohne Beschriftung`);
+    const kopf = [...tabelle.slice(0, tabelle.indexOf('</thead>')).matchAll(/<th scope="col">([^<]*)<\/th>/g)].map((m) => m[1]);
+    assert.deepEqual(kopf.slice(-spalten.length), spalten, `${name}: Spaltenköpfe geändert`);
+    const zeilen = [...tabelle.slice(tabelle.indexOf('<tbody')).matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
+    assert.ok(zeilen.length >= 4, `${name}: Zeilen fehlen`);
+    for (const zeile of zeilen) {
+      const labels = [...zeile.matchAll(/<td\b[^>]*>/g)].map((m) => (m[0].match(/data-label="([^"]+)"/) || [])[1]);
+      assert.deepEqual(labels, spalten, `${name}: Zeile unvollständig oder falsch beschriftet`);
+    }
   }
 });
