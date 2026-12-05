@@ -2,7 +2,7 @@
 // nicht still verändern. Werte nur nach Rücksprache mit Waldemar Brauer anpassen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 // Geschützte Leerzeichen (Satzregel CD) für den Textvergleich normalisieren
 const startseite = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8').replace(/\u00a0/g, ' ');
@@ -106,8 +106,8 @@ test('Honorarzeilen der Startseite vollständig', () => {
     "'Einsetzbar für Umsetzung, Förderanträge und die jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)'",
     "price: 'ab 2.900 €'",
     "priceNote: 'zzgl. USt. und Reisekosten · Den genauen Preis stimmen wir nach Größe und Aufbau Ihres Betriebs im Vorgespräch ab.'",
-    'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet für einen Standort, unabhängig vom Verbrauch, 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, das Audit eingeschlossen. Bei mehreren Standorten erstellen wir ein individuelles Angebot.',
-    "priceNote: 'zzgl. USt. und Reisekosten · Ein Standort, jede Betriebsgröße: vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Mehrere Standorte: individuelles Angebot. Pflichtaudits fördert das BAFA nur in Ausnahmefällen. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
+    'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet für einen Standort, unabhängig vom Verbrauch, 2.500 € pro Jahr bei fester Laufzeit von vier Jahren, insgesamt 10.000 €, das Audit eingeschlossen. Bei mehreren Standorten erstellen wir ein individuelles Angebot.',
+    "priceNote: 'zzgl. USt. und Reisekosten · Ein Standort, jede Betriebsgröße: feste Laufzeit vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Mehrere Standorte: individuelles Angebot. Pflichtaudits fördert das BAFA nur in Ausnahmefällen. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
   ]) {
     assert.ok(startseite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
   }
@@ -125,7 +125,7 @@ test('Garantietext mit allen Bedingungen', () => {
 
 test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
   for (const zeile of [
-    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort, insgesamt 10.000 €, Audit enthalten)</td>',
+    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort jeder Größe, feste Laufzeit vier Jahre, insgesamt 10.000 €, Audit enthalten)</td>',
     '<td><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
     '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
   ]) {
@@ -170,7 +170,7 @@ test('Entwurf zu § 9 EnEfG mit Spanne, Frist und Ausnahme; dena-Werte ohne unbe
 // Security-Review V9: Honorare, Garantie und Förderdeckel überall in voller Länge,
 // auch dort, wo KI-Dienste und Suchmaschinen lesen (llms.txt, strukturierte Daten).
 const llmsText = ohneNbsp('../src/pages/llms.txt.ts');
-const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu 16 Stunden Serviceleistung pro Jahr) für einen Standort jeder Größe 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, Energieaudit enthalten; bei mehreren Standorten individuelles Angebot. Alle Preise zzgl. USt. und Reisekosten.';
+const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu 16 Stunden Serviceleistung pro Jahr) für einen Standort jeder Größe 2.500 € pro Jahr bei fester Laufzeit von vier Jahren, insgesamt 10.000 €, Energieaudit enthalten; bei mehreren Standorten individuelles Angebot. Alle Preise zzgl. USt. und Reisekosten.';
 const GARANTIE = 'Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.';
 
 test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
@@ -181,7 +181,7 @@ test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
 test('Strukturierte Daten: Leistungsbeschreibungen mit Bedingungen', () => {
   assert.ok(datenText.includes(GARANTIE), 'Garantiesatz im Quickcheck-Angebot fehlt');
   assert.ok(datenText.includes('Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Zzgl. USt. und Reisekosten.'));
-  assert.ok(datenText.includes('Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderung und Umsetzungsplan, bis zu 16 Stunden Serviceleistung pro Jahr. Ein Standort, jede Betriebsgröße: 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Mehrere Standorte: individuelles Angebot. Zzgl. USt. und Reisekosten.'));
+  assert.ok(datenText.includes('Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderung und Umsetzungsplan, bis zu 16 Stunden Serviceleistung pro Jahr. Ein Standort, jede Betriebsgröße: 2.500 € pro Jahr bei fester Laufzeit von vier Jahren, insgesamt 10.000 €, Energieaudit enthalten. Mehrere Standorte: individuelles Angebot. Zzgl. USt. und Reisekosten.'));
 });
 
 test('Förderdeckel überall mit der 600-Euro-Grenze', () => {
@@ -253,7 +253,8 @@ test('Werdegang: ehemaliger Bosch-Ingenieur überall gleich benannt', () => {
 // Security-Review V10: AVV erst behaupten, wenn er abgeschlossen ist; Förderzusagen beim
 // Quickcheck in jeder Formulierung ausschließen; Fachbeiträge mitprüfen.
 test('Datenschutz behauptet keine noch nicht geschlossenen Verträge', () => {
-  assert.doesNotMatch(datenschutz, /(besteht|liegt vor|abgeschlossen)[^.]{0,80}Auftragsverarbeitung|Auftragsverarbeitung[^.]{0,80}(besteht|liegt vor)|Mit Calendly besteht ein Vertrag|ALL-INKL verarbeitet die genannten Verbindungsdaten in unserem Auftrag/);
+  assert.doesNotMatch(datenschutz, /(\bAVV\b|Auftragsverarbeitung)[^.]{0,80}(besteht|liegt vor|abgeschlossen|geschlossen|unterzeichnet)|(besteht|liegt vor|abgeschlossen|geschlossen)[^.]{0,80}(\bAVV\b|Auftragsverarbeitung)/i);
+  assert.doesNotMatch(datenschutz, /Mit Calendly besteht ein Vertrag|ALL-INKL verarbeitet die genannten Verbindungsdaten in unserem Auftrag/);
   assert.ok(datenschutz.includes('Mit Calendly schließen wir vor der Veröffentlichung einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'));
 });
 
@@ -311,4 +312,30 @@ test('Bosch mit vier Jahren an allen Stellen', () => {
   assert.ok(datenText.includes('Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch.'), 'Personen-Schema');
   assert.ok(llmsText.includes(satz), 'llms.txt');
   assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur: vier Jahre in der Projektentwicklung für Energie- und Ressourceneffizienz.'), 'Industriestrompreis');
+});
+
+// Review V11 (N1, N2): alte Preise und Adressen in allen Quelldateien verbieten,
+// widersprüchliche Preisaussagen zur Begleitung ausschließen.
+const TEXTENDUNGEN = /\.(astro|ts|mjs|js|json|css|txt|html|md|xml|htaccess)$|\.htaccess$/;
+function alleTexte(ordner) {
+  const wurzel = new URL(ordner, import.meta.url);
+  return readdirSync(wurzel, { recursive: true })
+    .map((name) => String(name))
+    .filter((name) => TEXTENDUNGEN.test(name) && statSync(new URL(name, wurzel)).isFile())
+    .map((name) => [ordner + name, readFileSync(new URL(name, wurzel), 'utf8').replace(/\u00a0/g, ' ')]);
+}
+const QUELLEN = [...alleTexte('../src/'), ...alleTexte('../public/')];
+
+test('Keine alten Preise oder Adressen in irgendeiner Quelldatei', () => {
+  assert.ok(QUELLEN.length > 20, 'Quelldateien nicht gefunden');
+  for (const [name, text] of QUELLEN) {
+    assert.doesNotMatch(text, /8\.500 €|8500\b|w\.brauer@/, `${name}: alter Preis oder alte Adresse`);
+    assert.doesNotMatch(text, /(Festpreis|einmalig)[^.]{0,80}10\.000|10\.000[^.]{0,80}(Festpreis|einmalig)/i, `${name}: widersprüchlicher Begleitungspreis`);
+  }
+});
+
+test('Begleitung: feste Laufzeit vier Jahre überall genannt', () => {
+  for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['Daten', datenText], ['llms.txt', llmsText]]) {
+    assert.match(text, /feste[rn]? Laufzeit/, `${name}: Laufzeit fehlt`);
+  }
 });
