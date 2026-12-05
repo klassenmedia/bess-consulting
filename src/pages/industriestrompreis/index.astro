@@ -57,15 +57,15 @@ const vorgaben = [
 const kennzahlen = [
   ['Rechtsgrundlage', 'Richtlinie vom 17.11.2026', 'Billigkeitsleistung nach § 53 BHO, Bundesanzeiger BAnz AT 25.11.2026 B1.'],
   ['Laufzeit', '2026 bis 2028', 'Je Abrechnungsjahr ein eigener Antrag im Folgejahr.'],
-  ['Berechtigte', '91 Wirtschaftszweige', 'Teilliste 1 des Anhangs I der KUEBLL. Es zählt die Abnahmestelle nach WZ 2008.'],
-  ['Beihilfefähiger Anteil', '50 %', 'des anrechenbaren Stromverbrauchs aus Fremdbezug und Eigenerzeugung.'],
+  ['Berechtigte', '91 Wirtschaftszweige', 'Teilliste 1 des Anhangs I der KUEBLL. Es zählt die Zuordnung der Abnahmestelle nach WZ 2008 zum Ende des Abrechnungsjahres.'],
+  ['Beihilfefähiger Anteil', '50 %', 'des anrechenbaren Stromverbrauchs: an der Abnahmestelle selbst verbrauchter Strom aus Fremdbezug und Eigenerzeugung.'],
   ['Referenzpreis 2026', `${ct(REFERENZPREIS_2026)} ct/kWh`, 'Vom BAFA veröffentlicht, aus dem EEX-Jahresfuture für Grundlaststrom im Vorjahr.'],
   ['Zielpreis', `${ct(ZIELPREIS, 0)} ct/kWh`, 'Trägt das Unternehmen mindestens selbst.'],
   ['Differenzpreis 2026', `${ct(differenz2026)} ct/kWh`, '8,744 − 5,000 = 3,744 ct/kWh.'],
-  ['Flexibilitäts-Bonus', '+ 10 %', 'Wenn 80 % der Investitionspflicht in Flexibilität fließen und 75 % des Bonus in Dekarbonisierung.'],
-  ['Gegenleistung', '50 % der Basis-Beihilfe', 'Investition in Dekarbonisierung binnen 48 Monaten, bei technischen Gründen bis 72 Monate.'],
+  ['Flexibilitäts-Bonus', '+ 10 %', 'Wenn 80 % der Investitionspflicht in nachfrageseitige Flexibilität fließen und 75 % des Bonus in Dekarbonisierung.'],
+  ['Gegenleistung', '50 % der Basis-Beihilfe', 'Investition in Dekarbonisierung binnen 48 Monaten nach Gewährung, bei technischen Gründen bis 72 Monate.'],
   ['Antragsfrist für 2026', '31.03.2027', 'Mit Antrag auf Strompreiskompensation bis 15.07.2027.'],
-  ['Bewilligungsbehörde', 'BAFA', 'Auszahlung nach Abschluss der Antragsprüfung.'],
+  ['Bewilligungsbehörde', 'BAFA', 'Auszahlung nach positivem Abschluss der Antragsprüfung.'],
 ];
 
 const massnahmen = [
@@ -81,7 +81,7 @@ const fahrplan = [
   { datum: '2026-11-25', anzeige: '25.11.2026', titel: 'Bekanntmachung', copy: 'Bundesanzeiger, BAFA-Merkblatt 1.1' },
   { datum: '2027-01-01', anzeige: 'Januar 2027', titel: 'Anträge für 2026 möglich', copy: 'Förderzentrale Deutschland' },
   { datum: FRIST, anzeige: '31.03.2027', titel: 'Antragsfrist', copy: 'Mit allen Nachweisen', frist: true },
-  { datum: '2027-05-31', anzeige: '31.05.2027', titel: 'Prüfungsvermerk', copy: 'Nachreichbar, ab 10 GWh' },
+  { datum: '2027-05-31', anzeige: '31.05.2027', titel: 'Prüfungsvermerk', copy: 'Bis dahin nachreichbar, Pflicht ab 10 GWh' },
   { datum: '2027-07-15', anzeige: '15.07.2027', titel: 'Frist mit SPK-Antrag', copy: 'Bei paralleler Strompreiskompensation' },
 ];
 const heute = new Date().toISOString().slice(0, 10);
@@ -89,7 +89,7 @@ const heute = new Date().toISOString().slice(0, 10);
 const unterlagen = [
   '<b>Bescheinigung des statistischen Landesamts</b> zur Klassifizierung',
   '<b>Lageplan</b> der Abnahmestelle',
-  '<b>Stromrechnungen</b> für das Abrechnungsjahr',
+  '<b>Stromrechnungen</b> für das Abrechnungsjahr, alternativ Netznutzungsrechnungen oder eine Bestätigung des Versorgers',
   '<b>Bankbestätigung</b> für das Auszahlungskonto',
   '<b>Ab 10 GWh:</b> Prüfungsvermerk eines Wirtschaftsprüfers oder vereidigten Buchprüfers an Stelle der Stromrechnungen',
 ];
@@ -508,7 +508,8 @@ const schema = (abs: (pfad: string) => string) => [
       <p>
         Verbrauchswerte aus dem
         <a class="quelle-inline" href={QUELLEN.presse} rel="noopener noreferrer">Pressepapier des BMWE vom 16.04.2026</a>.
-        Das Ministerium rechnet dort mit Bonus und gerundet 4,1 ct/kWh, der Rechner mit dem amtlichen Referenzpreis.
+        Das Ministerium rechnet dort mit Bonus und gerundet 4,1 ct/kWh auf die halbe Menge, etwa 41.000 € bei 2 GWh.
+        Der Rechner nutzt den amtlichen Referenzpreis.
       </p>
     </div>
 

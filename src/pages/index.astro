@@ -28,12 +28,12 @@ const angebote = [
     name: 'Energieaudit nach DIN EN 16247-1',
     zweck: 'Erfüllt die Auditpflicht nach § 8 EDL-G',
     price: 'ab 4.800 €',
-    priceNote: 'Ein Standort bis 5 GWh: 4.800 €. Von 5 bis 20 GWh: 5.800 €. Darüber individuell. Zzgl. USt. und Reisekosten.',
+    priceNote: 'Ein Standort bis 5 GWh: 4.800 €. Von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuell. Zzgl. USt. und Reisekosten.',
     lead: 'Datenaufnahme, Begehung, Analyse, Bericht und Abschlussbesprechung.',
     points: [
       'Mindestens 90 Prozent des Gesamtverbrauchs untersucht',
       'Bewertung nach Kapitalwertmethode',
-      'Rückfragen bis drei Monate nach der Abschlussbesprechung inklusive',
+      'Rückfragen zum Bericht bis drei Monate nach der Abschlussbesprechung inklusive',
     ],
     cta: 'Audit besprechen',
     featured: false,
@@ -82,9 +82,9 @@ const branchen = [
 const liefergegenstaende = [
   { name: 'Auditbericht nach DIN EN 16247-1', copy: 'Energieeinsatz nach Energieträgern, Standorten und wesentlichen Verbrauchern.' },
   { name: 'Maßnahmenliste mit Rangfolge', copy: 'Investition, Einsparung, Nutzungsdauer und Kapitalwert je Maßnahme.' },
-  { name: 'Angaben für die Erklärung an das BAFA', copy: 'Aufbereitet für die Eingabemaske nach § 8c EDL-G.' },
+  { name: 'Angaben für die Erklärung an das BAFA', copy: 'Aufbereitet für die Eingabemaske nach § 8c EDL-G, fällig zwei Monate nach dem Audit.' },
   { name: 'Datengrundlage zum Weiterarbeiten', copy: 'Sie erhalten die Auswertung selbst und führen sie fort.' },
-  { name: 'Grundlage für den Umsetzungsplan', copy: 'Daraus entsteht Ihr Umsetzungsplan nach § 9 EnEfG.' },
+  { name: 'Grundlage für den Umsetzungsplan', copy: 'Die Maßnahmenliste ist die Vorlage für Ihren Umsetzungsplan nach § 9 EnEfG.' },
 ];
 
 const fields = ['Produktion & Anlagen', 'Wärme & Abwärme', 'Druckluft & Kälte', 'Antriebe & Beleuchtung'];
@@ -123,7 +123,7 @@ const multiSite = [
   },
 ];
 
-// Die ersten sechs stehen offen sichtbar, der Rest klappt auf Wunsch auf.
+// Die ersten sechs stehen direkt in der Liste, der Rest hinter „Weitere Fragen“.
 const faqsPrimary = [
   {
     q: 'Was kostet ein Energieaudit?',
@@ -667,7 +667,8 @@ const schema = (abs: (pfad: string) => string) => [
     <p class="randnotiz reveal">
       <b>Fundstelle:</b>
       <a href={BAFA_MERKBLATT} rel="noopener noreferrer">BAFA-Merkblatt für Energieaudits</a>, Stand 16.09.2026,
-      Abschnitt 3.3.1. Der Gesamtenergieverbrauch wird in jedem Fall vollständig erfasst.
+      Abschnitt 3.3.1. Der Gesamtenergieverbrauch wird in jedem Fall vollständig erfasst. Bei Produktionsstätten und
+      Krankenhäusern fehlt meist die Vergleichbarkeit, das prüfen wir vorab.
     </p>
 
     <details class="klappe">
@@ -683,13 +684,12 @@ const schema = (abs: (pfad: string) => string) => [
         }
       </ol>
       <p class="randnotiz">
-        Das Verfahren passt zu Filial- und Niederlassungsstrukturen. Bei Produktionsstätten und Krankenhäusern fehlt
-        meist die Vergleichbarkeit, das prüfen wir vorab.
+        Das Verfahren passt zu Filial- und Niederlassungsstrukturen.
       </p>
     </details>
   </section>
 
-  <!-- Fragen: sechs sichtbar, der Rest klappt ohne Skript auf -->
+  <!-- Fragen: sechs in der Liste, der Rest klappt ohne Skript auf -->
   <section class="section shell" id="fragen" aria-labelledby="faq-title">
     <div class="fragen-layout">
       <div class="fragen-kopf reveal">
