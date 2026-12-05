@@ -291,3 +291,7 @@ Andreas: kleine Zeilen über Überschriften wirken generiert. Entfernt: Hero-Zei
 aria-label), „Ihr Anlass“/Motto-Kopf der Finder-Karte (Motto steht weiter im Portfolio), „Direkt
 erreichen“. Kein `text-transform: uppercase` mehr im CSS; Test verbietet Rückkehr. Threat Model:
 keine neuen Eingaben, reine Oberfläche; Worst Case verlorene Zugänglichkeit, Gegenmaßnahme aria-label.
+Kurz-Review: FREIGABE. MITTEL (Landmarken-Ziele ungetestet) und NIEDRIG (Versal-Verbot nur global.css,
+Sperrliste) behoben; neue Positivregel fand „Fehler 404“ und die Blog-Metazeile, beide angepasst.
+Offen (NIEDRIG): Firmenzusatz „Ingenieurbüro für nachhaltige Unternehmenslösungen“ steht nur noch im
+Footer, mit Andreas abgestimmt.
