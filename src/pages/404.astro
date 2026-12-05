@@ -1,50 +1,47 @@
 ---
+import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/500.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow-semi-condensed/600.css';
-import '@fontsource/barlow-semi-condensed/700.css';
-import '../styles/global.css';
 ---
 
-<!doctype html>
-<html lang="de">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="robots" content="noindex,follow" />
-    <title>Seite nicht gefunden | BESS Consulting</title>
-    <meta name="theme-color" content="#0e2a33" />
-  </head>
-  <body>
-    <header class="site-nav">
-      <div class="shell nav">
-        <a href={url('/')} aria-label="BESS Consulting, zur Startseite">
-          <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" />
+<Base
+  titel="Seite nicht gefunden | BESS Consulting"
+  beschreibung="Diese Adresse gibt es bei BESS Consulting nicht. Von hier geht es zu Energieaudit, Industriestrompreis und Kontakt."
+  pfad="/404.html"
+  indexierbar={false}
+>
+  <section class="unterkopf shell">
+    <h1>Diese Seite gibt es nicht.</h1>
+    <p class="antwort">
+      Der Link ist veraltet oder enthält einen Tippfehler. Von hier kommen Sie zurück in den Betrieb.
+    </p>
+  </section>
+
+  <section class="section shell" aria-label="Wege zurück">
+    <ul class="verzeichnis">
+      <li>
+        <a href={url('/')}>
+          <span>Start</span>
+          <strong>Energieaudit nach DIN EN 16247-1: Leistungen, Honorare und Ablauf</strong>
         </a>
-        <a class="btn btn-primary" href={url('/#kontakt')}>Audit besprechen</a>
-      </div>
-    </header>
-
-    <main class="shell legal-main">
-      <p class="meta">Fehler 404</p>
-      <h1>Diese Seite gibt es nicht.</h1>
-      <p>
-        Der Link ist veraltet oder enthält einen Tippfehler. Von hier kommen Sie zurück in den
-        Betrieb:
-      </p>
-      <ul>
-        <li><a href={url('/')}>Startseite mit Leistungsumfang und Ablauf</a></li>
-        <li><a href={url('/blog/')}>Wissen &amp; Blog zu Pflichten, Kosten und Strompreis</a></li>
-        <li><a href={url('/#kontakt')}>Direkter Kontakt zu Waldemar Brauer</a></li>
-      </ul>
-    </main>
-
-    <footer class="shell legal-footer">
-      <a href={url('/')}>Startseite</a>
-      <a href={url('/impressum/')}>Impressum</a>
-      <a href={url('/datenschutzerklaerung/')}>Datenschutz</a>
-    </footer>
-  </body>
-</html>
+      </li>
+      <li>
+        <a href={url('/industriestrompreis/')}>
+          <span>Rechner</span>
+          <strong>Industriestrompreis 2026 bis 2028: Berechtigung prüfen, Entlastung berechnen</strong>
+        </a>
+      </li>
+      <li>
+        <a href={url('/blog/')}>
+          <span>Wissen</span>
+          <strong>Fachbeiträge zu Pflichten, Kosten und Strompreis</strong>
+        </a>
+      </li>
+      <li>
+        <a href={url('/#kontakt')}>
+          <span>Kontakt</span>
+          <strong>Direkter Draht zu Waldemar Brauer</strong>
+        </a>
+      </li>
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,51 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  variante: 'start' | 'isp' | 'unterseite';
+}
+const { variante } = Astro.props;
+
+// Auf der jeweiligen Seite springen die Einträge zum Abschnitt, sonst zur Seite.
+const start = variante === 'start' ? '' : url('/');
+const eintraege = {
+  start: [
+    ['Leistungen', '#angebote'],
+    ['Ablauf', '#ablauf'],
+    ['Waldemar Brauer', '#waldemar'],
+    ['Industriestrompreis', url('/industriestrompreis/')],
+    ['Wissen', url('/blog/')],
+  ],
+  isp: [
+    ['Rechner', '#rechner'],
+    ['Regelung', '#regelung'],
+    ['Leistung', '#leistung'],
+    ['Fragen', '#fragen'],
+    ['Energieaudit', url('/')],
+    ['Wissen', url('/blog/')],
+  ],
+  unterseite: [
+    ['Energieaudit', url('/')],
+    ['Leistungen', start + '#angebote'],
+    ['Industriestrompreis', url('/industriestrompreis/')],
+    ['Wissen', url('/blog/')],
+  ],
+}[variante];
+
+// Ein Wortlaut für den Hauptknopf auf allen Seiten. Start- und Industriestrompreis-Seite
+// haben einen eigenen Terminblock, Unterseiten verweisen auf den der Startseite.
+const knopfZiel = variante === 'unterseite' ? start + '#termin' : '#termin';
+---
+
+<header class="site-nav">
+  <div class="shell nav">
+    <a href={url('/')} aria-label="BESS Consulting, zur Startseite">
+      <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" />
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="navlinks">Menü</button>
+    <nav class="navlinks" id="navlinks" aria-label="Hauptnavigation">
+      {eintraege.map(([name, ziel]) => <a href={ziel}>{name}</a>)}
+      <a class="btn btn-primary" href={knopfZiel}>Erstgespräch vereinbaren</a>
+    </nav>
+  </div>
+</header>

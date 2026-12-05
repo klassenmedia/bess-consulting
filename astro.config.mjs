@@ -11,5 +11,7 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'ignore',
+  // Zeilenumbrüche im Quelltext bleiben Wortabstände (sonst klebt Text an <b> und <a>).
+  compressHTML: false,
   vite: { plugins: [tailwindcss()] },
 });

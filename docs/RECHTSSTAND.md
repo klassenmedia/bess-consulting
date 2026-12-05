@@ -91,3 +91,10 @@ Wirtschaftsausschuss laut Meldung für den 05.10.2026 angesetzt — ob sie
 stattgefunden hat, ist nicht geprüft; nicht auf die Seite übernehmen. Termin für die
 Schlussabstimmung offen. Quelle: GUTcert, 30.09.2026. Seite und Blogartikel
 auf diesen Stand gebracht. Nach Verkündung alle Schwellenwerte nachziehen.
+
+## Nachtrag 04.12.2026
+
+Die Anhörung im Wirtschaftsausschuss am 05.10.2026 hat stattgefunden (bei der
+Überarbeitung V8 geprüft, im Security-Review vom 04.12.2026 bestätigt). Der
+Vorbehalt aus dem Nachtrag vom 16.10.2026 entfällt. Die Schlussabstimmung steht
+weiter aus; am Tag der Veröffentlichung erneut prüfen.

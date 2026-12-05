@@ -1,0 +1,864 @@
+---
+// Industriestrompreis: Fakten nach Richtlinie des BMWE vom 17.11.2026 (BAnz AT 25.11.2026 B1),
+// BAFA-Merkblatt Version 1.1 und BAFA-Themenseite, abgerufen am 04.12.2026.
+// Die Rechenlogik liegt in public/isp-formel.js (getestet), die Bedienung in public/isp.js.
+import Base from '../../layouts/Base.astro';
+import Termin from '../../components/Termin.astro';
+import sektoren from '../../content/isp-sektoren.json';
+import { url } from '../../lib/url';
+import { SITE } from '../../lib/site';
+import { buero, person, website, seite, fragen, leistung } from '../../lib/schema';
+import { REFERENZPREIS_2026, ZIELPREIS, berechne, differenzpreis } from '../../../public/isp-formel.js';
+
+const PFAD = '/industriestrompreis/';
+const STAND = '04.12.2026';
+const FRIST = '2027-03-31';
+const titel = 'Industriestrompreis 2026–2028: Rechner, Berechtigung, Frist | BESS Consulting';
+const beschreibung =
+  'Industriestrompreis 2026: 91 berechtigte Wirtschaftszweige, 3,744 ct/kWh Differenzpreis, Antrag beim BAFA bis 31.03.2027. Mit Rechner und Quellen.';
+
+const QUELLEN = {
+  bafa: 'https://www.bafa.de/DE/Energie/Indurstriestrompreis/industriestrompreis.html',
+  richtlinie:
+    'https://www.bundesanzeiger.de/pub/publication/6vdT85GnDiE6ZfbjqQu/content/6vdT85GnDiE6ZfbjqQu/BAnz%20AT%2025.11.2026%20B1.pdf?inline',
+  merkblatt: 'https://www.bafa.de/SharedDocs/Downloads/DE/Energie/industriestrompreis_merkblatt.pdf?__blob=publicationFile&v=4',
+  dekarb: 'https://www.bafa.de/SharedDocs/Downloads/DE/Energie/industriestrompreis_dekarbonisierung.pdf?__blob=publicationFile&v=4',
+  presse:
+    'https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Downloads/P-R/pressepapier-zum-industriestrompreis.pdf?__blob=publicationFile&v=6',
+  euApril: 'https://ec.europa.eu/commission/presscorner/detail/de/ip_26_815',
+  euNovember: 'https://ec.europa.eu/commission/presscorner/detail/de/ip_26_2456',
+  portal: 'https://www.foerderzentrale-deutschland.de/',
+};
+
+// Startwerte der Anzeige stammen aus derselben Formel wie die Bedienung im Browser.
+const START_GWH = 40;
+const start = berechne({ verbrauchKwh: START_GWH * 1e6, referenzpreis: REFERENZPREIS_2026, sonderregel2026: true });
+const differenz2026 = differenzpreis(REFERENZPREIS_2026);
+const euro = (betrag: number) => Math.round(betrag).toLocaleString('de-DE') + ' €';
+const ct = (wert: number, stellen = 3) =>
+  wert.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+const tageBisFrist = Math.max(0, Math.ceil((Date.parse(FRIST + 'T23:59:59+02:00') - Date.now()) / 86400000));
+
+// Entlastungskurve: Referenzpreis 4 bis 20 ct/kWh, Differenzpreis 0 bis 10 ct/kWh
+const K = { xMin: 4, xMax: 20, yMax: 10 };
+const kx = (ref: number) => ((ref - K.xMin) / (K.xMax - K.xMin)) * 100;
+const ky = (diff: number) => (diff / K.yMax) * 100;
+const kurvenpunkte = [4, 5, 10, 20].map((ref) => `${ref - K.xMin},${K.yMax - differenzpreis(ref)}`).join(' ');
+
+const vorgaben = [
+  { gwh: 2, name: 'Schrauben und Nieten' },
+  { gwh: 35, name: 'Pharmahersteller' },
+  { gwh: 160, name: 'Zementwerk' },
+  { gwh: 180, name: 'Siliziumwafer' },
+  { gwh: 400, name: 'Hygienepapier' },
+  { gwh: 550, name: 'Industriegase' },
+];
+
+const kennzahlen = [
+  ['Rechtsgrundlage', 'Richtlinie vom 17.11.2026', 'Billigkeitsleistung nach § 53 BHO, Bundesanzeiger BAnz AT 25.11.2026 B1.'],
+  ['Laufzeit', '2026 bis 2028', 'Je Abrechnungsjahr ein eigener Antrag im Folgejahr.'],
+  ['Berechtigte', '91 Wirtschaftszweige', 'Teilliste 1 des Anhangs I der KUEBLL. Es zählt die Zuordnung der Abnahmestelle nach WZ 2008 zum Ende des Abrechnungsjahres.'],
+  ['Beihilfefähiger Anteil', '50 %', 'des anrechenbaren Stromverbrauchs: an der Abnahmestelle selbst verbrauchter Strom aus Fremdbezug und Eigenerzeugung.'],
+  ['Referenzpreis 2026', `${ct(REFERENZPREIS_2026)} ct/kWh`, 'Vom BAFA veröffentlicht, aus dem EEX-Jahresfuture für Grundlaststrom im Vorjahr.'],
+  ['Zielpreis', `${ct(ZIELPREIS, 0)} ct/kWh`, 'Trägt das Unternehmen mindestens selbst.'],
+  ['Differenzpreis 2026', `${ct(differenz2026)} ct/kWh`, '8,744 − 5,000 = 3,744 ct/kWh.'],
+  ['Flexibilitäts-Bonus', '+ 10 %', 'Wenn 80 % der Investitionspflicht in nachfrageseitige Flexibilität fließen und 75 % des Bonus in Dekarbonisierung.'],
+  ['Gegenleistung', '50 % der Basis-Beihilfe', 'Investition in Dekarbonisierung binnen 48 Monaten nach Gewährung, bei technischen Gründen bis 72 Monate.'],
+  ['Antragsfrist für 2026', '31.03.2027', 'Mit Antrag auf Strompreiskompensation bis 15.07.2027.'],
+  ['Bewilligungsbehörde', 'BAFA', 'Auszahlung nach positivem Abschluss der Antragsprüfung.'],
+];
+
+const massnahmen = [
+  { kennung: 'a', name: 'Erneuerbare Erzeugung', copy: 'Neue Anlagen wie Photovoltaik, auch über neue Stromlieferverträge (PPA).' },
+  { kennung: 'b', name: 'Energieeffizienz', copy: 'Maßnahmen aus Energieaudits und ISO 50001, Abwärmenutzung, Kreislaufführung.' },
+  { kennung: 'c', name: 'Flexibilität', copy: 'Speicher, Elektrifizierung fossiler Prozesse, Lastmanagement.' },
+  { kennung: 'd', name: 'Infrastruktur', copy: 'Netzanschluss, betriebliche Netze, netzdienliche Maßnahmen.' },
+];
+
+const fahrplan = [
+  { datum: '2026-04-16', anzeige: '16.04.2026', titel: 'EU genehmigt die Regelung', copy: 'Europäische Kommission' },
+  { datum: '2026-11-17', anzeige: '17.11.2026', titel: 'Neufassung der Richtlinie', copy: 'Sonderregel für SPK-Mengen 2026' },
+  { datum: '2026-11-25', anzeige: '25.11.2026', titel: 'Bekanntmachung', copy: 'Bundesanzeiger, BAFA-Merkblatt 1.1' },
+  { datum: '2027-01-01', anzeige: 'Januar 2027', titel: 'Anträge für 2026 möglich', copy: 'Förderzentrale Deutschland' },
+  { datum: FRIST, anzeige: '31.03.2027', titel: 'Antragsfrist', copy: 'Mit allen Nachweisen', frist: true },
+  { datum: '2027-05-31', anzeige: '31.05.2027', titel: 'Prüfungsvermerk', copy: 'Bis dahin nachreichbar, Pflicht ab 10 GWh' },
+  { datum: '2027-07-15', anzeige: '15.07.2027', titel: 'Frist mit SPK-Antrag', copy: 'Bei paralleler Strompreiskompensation' },
+];
+const heute = new Date().toISOString().slice(0, 10);
+
+const unterlagen = [
+  '<b>Bescheinigung des statistischen Landesamts</b> zur Klassifizierung',
+  '<b>Lageplan</b> der Abnahmestelle',
+  '<b>Stromrechnungen</b> für das Abrechnungsjahr, alternativ Netznutzungsrechnungen oder eine Bestätigung des Versorgers',
+  '<b>Bankbestätigung</b> für das Auszahlungskonto',
+  '<b>Ab 10 GWh:</b> Prüfungsvermerk eines Wirtschaftsprüfers oder vereidigten Buchprüfers an Stelle der Stromrechnungen',
+];
+
+const beachten = [
+  '<b>Kein Rechtsanspruch.</b> Haushaltsvorbehalt. Reichen die Mittel nicht, kürzt das BAFA alle Anträge anteilig.',
+  '<b>Keine zweite Förderung.</b> Für Maßnahmen der Gegenleistung ist jede weitere Beihilfe ausgeschlossen, auch De-minimis.',
+  '<b>Erst ab 2026.</b> Es zählen Maßnahmen, die nach Beginn des Abrechnungsjahres umgesetzt wurden.',
+  '<b>Rückforderung.</b> Wer die Investition schuldig bleibt, zahlt die Beihilfe mit Zinsen zurück.',
+];
+
+const bausteine = [
+  {
+    name: 'Berechtigung und Mengen prüfen',
+    copy: 'Zuordnung Ihrer Abnahmestellen, anrechenbarer Stromverbrauch, Beihilfe mit und ohne Bonus.',
+    punkte: ['Zuordnung nach WZ 2008', 'Abgrenzung zu Strompreiskompensation und Weiterleitungen', 'Mengengerüst für Ihren Antrag'],
+  },
+  {
+    name: 'Quickcheck vor Ort',
+    copy: 'Wir suchen die Maßnahmen, die als Gegenleistung zählen und sich für Sie rechnen.',
+    punkte: ['Begehung und Datenaufnahme', 'Maßnahmen je Kategorie a bis d', 'Erste Wirtschaftlichkeit je Maßnahme'],
+  },
+  {
+    name: 'Konzept und Maßnahmenplan',
+    copy: 'Ein Investitionsfahrplan, der die Pflicht erfüllt und in Ihre Budgetplanung passt.',
+    punkte: ['Management-Präsentation', 'Maßnahmenplan mit Investitionssummen', 'Dokumentation für den späteren Nachweis'],
+  },
+];
+
+const schritte = [
+  { titel: 'Erstgespräch', copy: '30 Minuten online und kostenlos. Wir klären Wirtschaftszweig, Stromverbrauch und Ihre Fragen.' },
+  { titel: 'Prüfung der Berechtigung', copy: 'Remote anhand Ihrer Unterlagen.' },
+  { titel: 'Quickcheck vor Ort', copy: 'Ein Tag Begehung im Betrieb.' },
+  { titel: 'Ergebnis und Fahrplan', copy: 'Präsentation für die Geschäftsführung.' },
+];
+
+const faqs = [
+  {
+    q: 'Was ist der Industriestrompreis?',
+    a: 'Der Industriestrompreis ist eine Beihilfe des Bundes für strom- und handelsintensive Unternehmen. Grundlage ist eine Richtlinie des Bundeswirtschaftsministeriums vom 17. November 2026 für die Abrechnungsjahre 2026 bis 2028. Das BAFA zahlt auf die Hälfte des anrechenbaren Stromverbrauchs einen Differenzpreis, für 2026 sind das 3,744 ct/kWh.',
+  },
+  {
+    q: 'Wer ist antragsberechtigt?',
+    a: 'Unternehmen mit Sitz in Deutschland, deren Abnahmestelle einem der 91 Wirtschaftszweige der Teilliste 1 des Anhangs I der KUEBLL zugeordnet ist. Es zählt die Einordnung der Abnahmestelle nach WZ 2008 zum Ende des Abrechnungsjahres, nicht die des gesamten Unternehmens. Ausgeschlossen sind Unternehmen in Schwierigkeiten, Unternehmen im Schuldnerverzeichnis und Unternehmen mit offener Rückforderungsanordnung der EU-Kommission.',
+  },
+  {
+    q: 'Wie hoch ist die Entlastung für 2026?',
+    a: 'Die Basis-Beihilfe beträgt 0,5 × anrechenbarer Stromverbrauch × Differenzpreis. Der Differenzpreis für 2026 liegt bei 3,744 ct/kWh. Auf den gesamten anrechenbaren Verbrauch gerechnet sind das rund 1,87 ct/kWh, mit Flexibilitäts-Bonus rund 2,06 ct/kWh. Beispiel des BAFA: 100 GWh Stromverbrauch ergeben 1.872.000 Euro Basis-Beihilfe, mit Bonus 2.059.200 Euro.',
+  },
+  {
+    q: 'Zahle ich dann 5 Cent je Kilowattstunde?',
+    a: 'Nein. Die 5 ct/kWh sind der Zielpreis, eine Rechengröße für den Börsenstrompreis. Er begrenzt den Differenzpreis und bezeichnet den Betrag, den ein Unternehmen mindestens selbst trägt. Netzentgelte, Umlagen, Stromsteuer und die Marge des Lieferanten bleiben unverändert. Ihre Stromrechnung sinkt für 2026 rechnerisch um rund 1,9 ct/kWh.',
+  },
+  {
+    q: 'Bis wann muss der Antrag gestellt sein?',
+    a: 'Für das Abrechnungsjahr 2026 können Anträge ab Januar 2027 angelegt und abgesendet werden. Die Antragsfrist endet am 31. März 2027. Der Prüfungsvermerk kann bis 31. Mai 2027 nachgereicht werden. Wer für dasselbe Jahr Strompreiskompensation beantragt, hat bis 15. Juli 2027 Zeit. Der Antrag läuft elektronisch über die Förderzentrale Deutschland.',
+  },
+  {
+    q: 'Welche Gegenleistung verlangt die Richtlinie?',
+    a: 'Mindestens 50 Prozent der Basis-Beihilfe fließen in Dekarbonisierungsmaßnahmen: erneuerbare Erzeugung, Energieeffizienz, nachfrageseitige Flexibilität oder Infrastruktur. Die Maßnahmen werden in Deutschland umgesetzt, innerhalb von 48 Monaten nach Gewährung, und dürfen keine weitere Beihilfe erhalten. Bei Antragstellung sind die Maßnahmen noch nicht zu benennen.',
+  },
+  {
+    q: 'Zählen Maßnahmen aus einem Energieaudit als Gegenleistung?',
+    a: 'Ja. Die Richtlinie nennt in Nummer 4.1 Buchstabe b ausdrücklich Investitionen zur Effizienzsteigerung in industriellen Prozessen, die in Energieaudits nach DIN EN 16247 oder in Energiemanagementsystemen nach DIN EN ISO 50001 identifiziert wurden. Voraussetzung ist, dass sich die Maßnahme auf den Strombedarf auswirkt.',
+  },
+  {
+    q: 'Was bringt der Flexibilitäts-Bonus?',
+    a: 'Der Bonus erhöht die Beihilfe um 10 Prozent. Dafür fließen mindestens 80 Prozent der Investitionspflicht in nachfrageseitige Flexibilität, zum Beispiel Speicher, Elektrifizierung oder Lastmanagement, und 75 Prozent des Bonus in Dekarbonisierung. Beispiel des BAFA: 100.000 Euro Basis-Beihilfe, 10.000 Euro Bonus, 57.500 Euro Investition, davon 40.000 Euro in Flexibilität.',
+  },
+  {
+    q: 'Lässt sich der Industriestrompreis mit der Strompreiskompensation kombinieren?',
+    a: 'Ja, beide Anträge sind im selben Jahr möglich. Strommengen, für die Strompreiskompensation beantragt wird, zählen beim Industriestrompreis grundsätzlich nicht mit. Für das Abrechnungsjahr 2026 gilt eine Sonderregel: 50 Prozent dieser Mengen werden zusätzlich berücksichtigt, der Betrag daraus wird zu fünf Sechsteln ausgezahlt und löst keine Investitionspflicht aus.',
+  },
+  {
+    q: 'Wann brauche ich einen Prüfungsvermerk?',
+    a: 'Ab 10 Gigawattstunden beantragtem anrechenbarem Stromverbrauch. Den Vermerk erstellt ein Wirtschaftsprüfer, eine Wirtschaftsprüfungsgesellschaft, ein genossenschaftlicher Prüfungsverband oder ein vereidigter Buchprüfer. Fehlt der Vermerk zum Fristende, bearbeitet das BAFA den Antrag weiter und rechnet mit höchstens 10 Gigawattstunden.',
+  },
+  {
+    q: 'Besteht ein Rechtsanspruch auf die Beihilfe?',
+    a: 'Nein. Der Industriestrompreis ist eine Billigkeitsleistung nach § 53 der Bundeshaushaltsordnung und steht unter Haushaltsvorbehalt. Übersteigen die Anträge die verfügbaren Mittel, werden alle Beträge anteilig gekürzt.',
+  },
+  {
+    q: 'Was übernimmt BESS Consulting, was nicht?',
+    a: 'Wir prüfen die Zuordnung Ihrer Abnahmestellen, grenzen den anrechenbaren Stromverbrauch ab, berechnen die Beihilfe und entwickeln die Maßnahmen für die Gegenleistung. Rechts- und Steuerfragen sowie den Prüfungsvermerk klären Sie mit Ihrer Kanzlei und Ihrem Wirtschaftsprüfer. Dafür liefern wir die technische Grundlage.',
+  },
+];
+
+const quellen = [
+  ['BAFA: Themenseite Industriestrompreis mit Fristen, Referenzpreis und häufigen Fragen', QUELLEN.bafa],
+  ['BMWE: Richtlinie vom 17.11.2026, Bundesanzeiger BAnz AT 25.11.2026 B1 (PDF)', QUELLEN.richtlinie],
+  ['BAFA: Merkblatt Industriestrompreis, Version 1.1 (PDF)', QUELLEN.merkblatt],
+  ['BAFA: Merkblatt zu den Dekarbonisierungsmaßnahmen (PDF)', QUELLEN.dekarb],
+  ['BMWE: Pressepapier zum Industriestrompreis vom 16.04.2026 (PDF)', QUELLEN.presse],
+  ['Europäische Kommission: Genehmigung vom 16.04.2026, IP/26/815', QUELLEN.euApril],
+  ['Europäische Kommission: Genehmigung der Änderung vom 17.11.2026, IP/26/2456', QUELLEN.euNovember],
+  
+];
+
+const schema = (abs: (pfad: string) => string) => [
+  buero(abs),
+  person(abs),
+  website(abs),
+  ...seite(abs, {
+    pfad: PFAD,
+    titel,
+    beschreibung,
+    geaendert: '2026-12-04',
+    pfadkette: [
+      ['Startseite', '/'],
+      ['Industriestrompreis', PFAD],
+    ],
+  }),
+  leistung(abs, {
+    pfad: PFAD,
+    anker: 'leistung',
+    name: 'effiDEcarb Basic: Industriestrompreis prüfen und Gegenleistung planen',
+    art: 'Beratung zum Industriestrompreis',
+    beschreibung:
+      'Prüfung der Berechtigung und des anrechenbaren Stromverbrauchs, Quickcheck vor Ort und Maßnahmenplan für die Investitionspflicht nach Nummer 4.1 der Richtlinie zum Industriestrompreis.',
+  }),
+  fragen(abs, PFAD, faqs),
+];
+---
+
+<Base {titel} {beschreibung} pfad={PFAD} kopf="isp" {schema} ogBild="/assets/og-industriestrompreis.png" skripte={['/isp.js']}>
+  <section class="hero">
+    <div class="shell hero-layout">
+      <div>
+        <h1 class="ist-lang">
+          Industriestrompreis 2026 bis 2028: Berechtigung prüfen, Entlastung <span class="hl">berechnen</span>
+        </h1>
+        <p class="antwort hero-copy">
+          Der Industriestrompreis ist eine Beihilfe des Bundes für stromintensive Unternehmen aus 91
+          Wirtschaftszweigen.
+          <b>Für 2026 sind das rund 1,87 ct/kWh auf Ihren gesamten anrechenbaren Stromverbrauch.</b>
+          Mindestens die Hälfte der Basis-Beihilfe fließt in Investitionen zur Dekarbonisierung.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#rechner">Entlastung berechnen</a>
+          <a class="textlink" href="#termin">Erstgespräch vereinbaren</a>
+        </div>
+        <p class="stand">
+          Stand: {STAND} · Grundlage:
+          <a href={QUELLEN.richtlinie} rel="noopener noreferrer">Richtlinie des BMWE vom 17.11.2026</a> und
+          <a href={QUELLEN.bafa} rel="noopener noreferrer">Angaben des BAFA</a>
+        </p>
+      </div>
+
+      <aside class="duty-card" aria-labelledby="kennwerte-titel">
+        <h2 class="duty-title" id="kennwerte-titel">Kennwerte für das Abrechnungsjahr 2026</h2>
+        <dl class="kennwerte">
+          <div>
+            <dt>Referenzpreis<small>amtlich, vom BAFA veröffentlicht</small></dt>
+            <dd>{ct(REFERENZPREIS_2026)}<small>ct/kWh</small></dd>
+          </div>
+          <div>
+            <dt>Zielpreis<small>trägt das Unternehmen mindestens selbst</small></dt>
+            <dd>{ct(ZIELPREIS)}<small>ct/kWh</small></dd>
+          </div>
+          <div class="ist-ziel">
+            <dt>Differenzpreis<small>auf 50 % des anrechenbaren Verbrauchs</small></dt>
+            <dd>{ct(differenz2026)}<small>ct/kWh</small></dd>
+          </div>
+          <div>
+            <dt>Antragsfrist<small>noch <span data-frist={FRIST}>{tageBisFrist}</span> Tage</small></dt>
+            <dd>31.03.2027</dd>
+          </div>
+        </dl>
+        <p class="duty-foot">
+          Auf die Beihilfe besteht kein Rechtsanspruch. Sie steht unter Haushaltsvorbehalt und kann anteilig
+          gekürzt werden.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Prüfwerkzeug: Sektorsuche und Rechner -->
+  <section class="section shell" id="rechner">
+    <div class="section-head reveal">
+      <div>
+        <h2>In zwei Schritten zur ersten <span class="hl">Zahl</span></h2>
+      </div>
+      <p class="lead">
+        Erst den Wirtschaftszweig prüfen, dann mit der Formel aus der Richtlinie rechnen. Ihre Eingaben bleiben in Ihrem
+        Browser.
+      </p>
+    </div>
+
+    <div class="instrument reveal" data-isp>
+      <div class="instrument-eingabe">
+        <fieldset>
+          <legend class="schritt-titel"><i aria-hidden="true">1</i>Wirtschaftszweig prüfen</legend>
+          <div class="feld">
+            <label for="sektor-suche">WZ-2008-Code oder Stichwort</label>
+            <input
+              class="eingabe"
+              id="sektor-suche"
+              type="search"
+              inputmode="search"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="60"
+              placeholder="z. B. 24.42 oder Aluminium"
+              aria-describedby="sektor-hinweis"
+            />
+            <ul class="treffer" id="sektor-treffer"></ul>
+            <p class="befund" id="sektor-befund" role="status"></p>
+            <p class="feld-hinweis" id="sektor-hinweis">
+              Es zählt der Schwerpunkt der Tätigkeit an der Abnahmestelle. Die vollständige Liste steht unter dem Rechner.
+            </p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="schritt-titel"><i aria-hidden="true">2</i>Entlastung berechnen</legend>
+
+          <div class="feld">
+            <div class="feld-kopf">
+              <label for="isp-verbrauch">Stromverbrauch der Abnahmestelle pro Jahr</label>
+            </div>
+            <div class="eingabe-einheit">
+              <input class="eingabe" id="isp-verbrauch" type="text" inputmode="decimal" autocomplete="off" maxlength="9" value={START_GWH} />
+              <span>GWh</span>
+            </div>
+            <input
+              class="regler"
+              id="isp-verbrauch-regler"
+              type="range"
+              min="0"
+              max="300"
+              step="1"
+              value="160"
+              aria-label="Stromverbrauch einstellen, 1 bis 1.000 Gigawattstunden"
+            />
+            <div class="regler-skala" aria-hidden="true"><span>1</span><span>10</span><span>100</span><span>1.000 GWh</span></div>
+          </div>
+
+          <div class="feld">
+            <div class="feld-kopf">
+              <label for="isp-spk">Davon Mengen mit Strompreiskompensation</label>
+            </div>
+            <div class="eingabe-einheit">
+              <input class="eingabe" id="isp-spk" type="text" inputmode="decimal" autocomplete="off" maxlength="9" value="0" />
+              <span>GWh</span>
+            </div>
+            <p class="feld-hinweis">
+              Mengen mit Strompreiskompensation (SPK) zählen nicht mit. Die Sonderregel für 2026 ist eingerechnet.
+            </p>
+          </div>
+
+          <div class="feld">
+            <span class="feld-name" id="isp-jahr-titel">Abrechnungsjahr</span>
+            <div class="schalter" role="radiogroup" aria-labelledby="isp-jahr-titel">
+              <label>
+                <input type="radio" name="isp-jahr" value="2026" checked />
+                <span>2026<small>amtlich {ct(REFERENZPREIS_2026)} ct/kWh</small></span>
+              </label>
+              <label>
+                <input type="radio" name="isp-jahr" value="szenario" />
+                <span>2027 oder 2028<small>Szenario, Preis frei wählbar</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="feld">
+            <div class="feld-kopf">
+              <label for="isp-referenz">Referenzpreis im Szenario</label>
+              <span class="feld-wert" id="isp-referenz-wert">{ct(REFERENZPREIS_2026)} ct/kWh</span>
+            </div>
+            <input class="regler" id="isp-referenz" type="range" min="5" max="20" step="0.25" value="8.75" disabled />
+            <div class="regler-skala" aria-hidden="true"><span>5</span><span>10</span><span>15</span><span>20 ct/kWh</span></div>
+            <p class="feld-hinweis">
+              Für 2027 und 2028 liegt noch kein amtlicher Referenzpreis vor.
+            </p>
+          </div>
+
+          <label class="haken">
+            <input type="checkbox" id="isp-bonus" />
+            <span>
+              <strong>Flexibilitäts-Bonus einrechnen</strong>
+              <span>
+                Plus 10 %, wenn 80 % der Investitionspflicht in Flexibilität und 75 % des Bonus in Dekarbonisierung
+                fließen.
+              </span>
+            </span>
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="instrument-ausgabe">
+        <div class="messwert-gross">
+          <span>Mögliche Beihilfe für das Abrechnungsjahr</span>
+          <output id="aus-gesamt" for="isp-verbrauch isp-spk isp-referenz isp-bonus">{euro(start.gesamt)}</output>
+          <small id="aus-jekwh">entspricht {ct(start.jeKwhCent, 2)} ct/kWh auf Ihren gesamten Stromverbrauch</small>
+        </div>
+
+        <dl class="messwerte">
+          <div>
+            <dt>Differenzpreis</dt>
+            <dd id="aus-differenz">{ct(start.differenzCent)} ct/kWh</dd>
+          </div>
+          <div>
+            <dt>Anrechenbarer Stromverbrauch</dt>
+            <dd id="aus-anrechenbar">{ct(start.anrechenbarKwh / 1e6, 1)} GWh</dd>
+          </div>
+          <div>
+            <dt>Basis-Beihilfe</dt>
+            <dd id="aus-basis">{euro(start.basis)}</dd>
+          </div>
+          <div id="zeile-zusatz" hidden>
+            <dt>Zusatzbetrag 2026 aus SPK-Mengen</dt>
+            <dd id="aus-zusatz">0 €</dd>
+          </div>
+          <div id="zeile-bonus" hidden>
+            <dt>Flexibilitäts-Bonus</dt>
+            <dd id="aus-bonus">0 €</dd>
+          </div>
+          <div class="ist-summe">
+            <dt>Investitionspflicht, mindestens</dt>
+            <dd id="aus-invest">{euro(start.investGesamt)}</dd>
+          </div>
+          <div id="zeile-flex" hidden>
+            <dt>davon in Flexibilität</dt>
+            <dd id="aus-flex">0 €</dd>
+          </div>
+          <div>
+            <dt>Frei verwendbar</dt>
+            <dd id="aus-frei">{euro(start.frei)}</dd>
+          </div>
+        </dl>
+
+        <p class="vermerk" id="aus-vermerk" hidden={!start.pruefungsvermerk}>
+          Ab 10 GWh anrechenbarem Stromverbrauch verlangt das BAFA einen Prüfungsvermerk, zum Beispiel von
+          einem Wirtschaftsprüfer. Für 2026 ist er bis 31.05.2027 nachreichbar.
+        </p>
+
+        <figure class="kurve">
+          <p class="kurve-titel">Differenzpreis in ct/kWh je nach Referenzpreis</p>
+          <div class="k-feld">
+            <svg viewBox={`0 0 ${K.xMax - K.xMin} ${K.yMax}`} preserveAspectRatio="none" aria-hidden="true">
+              <g class="k-raster">
+                <line x1="0" x2={K.xMax - K.xMin} y1="5" y2="5"></line>
+                <line x1="0" x2={K.xMax - K.xMin} y1="0" y2="0"></line>
+                <line x1={10 - K.xMin} x2={10 - K.xMin} y1="0" y2={K.yMax}></line>
+                <line class="ist-achse" x1="0" x2={K.xMax - K.xMin} y1={K.yMax} y2={K.yMax}></line>
+                <line class="ist-achse" x1="0" x2="0" y1="0" y2={K.yMax}></line>
+              </g>
+              <polyline class="k-linie" points={kurvenpunkte}></polyline>
+            </svg>
+            {[0, 5, 10].map((wert) => <span class="k-y" style={`bottom:${ky(wert)}%`}>{wert}</span>)}
+            {[5, 10, 15].map((wert) => <span class="k-x" style={`left:${kx(wert)}%`}>{wert}</span>)}
+            <span class="k-x ist-ende" style="left:100%">20 ct/kWh</span>
+            <span class="k-notiz" style={`left:${kx(5.6)}%;bottom:${ky(6.4)}%`}>bis 10 ct: Referenzpreis − 5</span>
+            <span class="k-notiz" style={`left:${kx(12.4)}%;bottom:${ky(3.6)}%`}>ab 10 ct: 50 %</span>
+            <i class="k-amtlich" style={`left:${kx(REFERENZPREIS_2026)}%;bottom:${ky(differenz2026)}%`}></i>
+            <i class="k-lot" id="kurve-lot" style={`left:${kx(REFERENZPREIS_2026)}%;height:${ky(differenz2026)}%`}></i>
+            <i class="k-punkt" id="kurve-punkt" style={`left:${kx(REFERENZPREIS_2026)}%;bottom:${ky(differenz2026)}%`}></i>
+          </div>
+          <figcaption>
+            <b>Abb. 1</b> Der Zielpreis von 5 ct/kWh begrenzt die Entlastung, solange der Referenzpreis unter 10
+            ct/kWh liegt. Der Ring markiert den amtlichen Wert für 2026, der Punkt Ihre Auswahl.
+          </figcaption>
+        </figure>
+
+        <details class="klappe ist-dunkel">
+          <summary>Rechenweg anzeigen</summary>
+          <ol class="rechenweg" aria-label="Rechenweg">
+          <li>
+            <span>Differenzpreis: 50 % des Referenzpreises, begrenzt durch den Zielpreis</span>
+            <output id="weg-differenz">min(50 % × 8,744; 8,744 − 5,000) = 3,744 ct/kWh</output>
+          </li>
+          <li>
+            <span>Basis-Beihilfe: 50 % × anrechenbarer Verbrauch × Differenzpreis</span>
+            <output id="weg-basis">0,5 × 40.000.000 kWh × 3,744 ct/kWh = {euro(start.basis)}</output>
+          </li>
+          <li id="weg-zeile-zusatz" hidden>
+            <span>Sonderregel 2026: 50 % der SPK-Mengen, ausgezahlt zu fünf Sechsteln</span>
+            <output id="weg-zusatz"></output>
+          </li>
+          <li id="weg-zeile-bonus" hidden>
+            <span>Flexibilitäts-Bonus: 10 % der Beihilfe</span>
+            <output id="weg-bonus"></output>
+          </li>
+          <li>
+            <span>Investitionspflicht: 50 % der Basis-Beihilfe, bei Bonus zusätzlich 75 % des Bonus</span>
+            <output id="weg-invest">0,5 × {euro(start.basis)} = {euro(start.investGesamt)}</output>
+          </li>
+        </ol>
+        </details>
+
+        <div class="ausgabe-knoepfe">
+          <a class="btn btn-leaf" href="#termin">Ergebnis in 30 Minuten besprechen</a>
+          <a class="btn btn-hell" id="isp-mail" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Industriestrompreis: Anfrage zur Prüfung')}`}>
+            Werte per E-Mail senden
+          </a>
+        </div>
+        <p class="kleingedruckt">
+          Überschlagsrechnung nach Richtlinie und <a href={QUELLEN.merkblatt} rel="noopener noreferrer">BAFA-Merkblatt</a>,
+          ohne Gewähr. Maßgeblich ist der Bescheid des BAFA. Kein Rechtsanspruch, anteilige Kürzung möglich.
+        </p>
+      </div>
+    </div>
+
+    <div class="vorgaben reveal">
+      <p class="vorgaben-titel">Größenordnungen zum Ausprobieren</p>
+      <div class="vorgaben-raster">
+        {
+          vorgaben.map((v) => (
+            <button type="button" data-gwh={v.gwh} aria-pressed="false">
+              <strong>{v.gwh} GWh</strong>
+              <span>{v.name}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p>
+        Verbrauchswerte aus dem
+        <a class="quelle-inline" href={QUELLEN.presse} rel="noopener noreferrer">Pressepapier des BMWE vom 16.04.2026</a>.
+        Das Ministerium rechnet dort mit Bonus und gerundet 4,1 ct/kWh auf die halbe Menge, etwa 41.000 € bei 2 GWh.
+        Der Rechner nutzt den amtlichen Referenzpreis.
+      </p>
+    </div>
+
+    <details class="klappe" id="wirtschaftszweige">
+      <summary>Alle {sektoren.length} berechtigten Wirtschaftszweige anzeigen</summary>
+      <table class="sektor-tabelle" id="sektor-liste">
+        <caption class="sr-only">
+          Berechtigte Wirtschaftszweige nach Teilliste 1 des Anhangs I der KUEBLL, Klassifikation WZ 2008
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">WZ 2008</th>
+            <th scope="col">Wirtschaftszweig</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            sektoren.map((s) => (
+              <tr>
+                <td>{s.code}</td>
+                <td>{s.name}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </details>
+    <p class="randnotiz">
+      <b>Quelle der Liste:</b>
+      <a href={QUELLEN.merkblatt} rel="noopener noreferrer">BAFA-Merkblatt Industriestrompreis</a>, Anlage A. Das
+      BAFA prüft die Zuordnung eigenständig und ist an die Einstufung des statistischen Landesamts nicht gebunden.
+    </p>
+  </section>
+
+  <!-- Regelung im Überblick -->
+  <section class="section shell" id="regelung">
+    <div class="section-head reveal">
+      <div>
+        <h2>Was die Richtlinie festlegt</h2>
+      </div>
+      <p class="lead">
+        Die Regelung auf einen Blick, jede Angabe mit Fundstelle am Ende der Seite. Stand: {STAND}.
+      </p>
+    </div>
+
+    <div class="tabelle-rahmen reveal">
+      <table class="kenn-tabelle">
+        <caption class="sr-only">Kennzahlen des Industriestrompreises für die Abrechnungsjahre 2026 bis 2028</caption>
+        <thead>
+          <tr>
+            <th scope="col">Merkmal</th>
+            <th scope="col">Wert</th>
+            <th scope="col">Erläuterung</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            kennzahlen.map(([merkmal, wert, text]) => (
+              <tr>
+                <th scope="row">{merkmal}</th>
+                <td class="wert">{wert}</td>
+                <td>{text}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="stand">
+        Quellen: <a href={QUELLEN.richtlinie} rel="noopener noreferrer">Richtlinie des BMWE vom 17.11.2026</a>,
+        <a href={QUELLEN.merkblatt} rel="noopener noreferrer">BAFA-Merkblatt Version 1.1</a>,
+        <a href={QUELLEN.bafa} rel="noopener noreferrer">BAFA-Themenseite</a>. Stand: {STAND}.
+      </p>
+    </div>
+
+    <div class="zwei-spalten reveal" style="margin-top:var(--s6)">
+      <div class="einordnung">
+        <h3>Was die 5 Cent bedeuten</h3>
+        <p>
+          Der Zielpreis von 5 ct/kWh ist eine Rechengröße für den Börsenstrompreis. Er begrenzt die Entlastung
+          und gilt für die Hälfte des Verbrauchs. Netzentgelte, Umlagen, Stromsteuer und die Marge Ihres
+          Lieferanten bleiben unverändert.
+        </p>
+        <p>
+          <a class="textlink" href={url('/blog/industriestrompreis-2026/')}>Hintergrund im Fachbeitrag lesen</a>
+        </p>
+      </div>
+      <div>
+        <h3>Diese Unterlagen verlangt das BAFA</h3>
+        <ul class="strichliste" style="margin-top:var(--s3)">
+          {unterlagen.map((punkt) => <li set:html={punkt} />)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gegenleistung -->
+  <section class="section is-flaeche" id="gegenleistung">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div>
+          <h2>Die Hälfte fließt in <span class="hl">Investitionen</span></h2>
+        </div>
+        <p class="lead">
+          Wer den Industriestrompreis erhält, investiert mindestens 50 % der Basis-Beihilfe in Dekarbonisierung.
+          Die Richtlinie nennt in Nummer 4.1 vier Kategorien.
+        </p>
+      </div>
+
+      <ul class="spalten-liste ist-vier reveal">
+        {
+          massnahmen.map((m) => (
+            <li>
+              <strong>
+                <em>{m.kennung})</em> {m.name}
+              </strong>
+              <span>{m.copy}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="zwei-spalten reveal" style="margin-top:var(--s6)">
+        <div class="einordnung">
+          <h3>Ein Energieaudit liefert die Maßnahmen dafür</h3>
+          <p>
+            Die Richtlinie nennt ausdrücklich Investitionen, die in Energieaudits nach DIN EN 16247 oder in
+            Managementsystemen nach ISO 50001 identifiziert wurden. 
+          </p>
+          <p>
+            Das BAFA prüft auf Antrag vorab, ob eine geplante Maßnahme anerkannt wird. 
+          </p>
+          <p><a class="textlink" href={url('/#angebote')}>Energieaudit und Quickcheck ansehen</a></p>
+        </div>
+        <div>
+          <h3>Das gehört in Ihre Planung</h3>
+          <ul class="strichliste ist-achtung" style="margin-top:var(--s3)">
+            {beachten.map((punkt) => <li set:html={punkt} />)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fahrplan -->
+  <section class="section shell" id="fristen">
+    <div class="section-head reveal">
+      <div>
+        <h2>Termine bis zur Auszahlung</h2>
+      </div>
+      <p class="lead">
+        Der Antrag für 2026 wird im Jahr 2027 gestellt.
+      </p>
+    </div>
+
+    <ol class="fahrplan reveal">
+      {
+        fahrplan.map((f) => (
+          <li class:list={[{ 'ist-vorbei': f.datum <= heute, 'ist-frist': f.frist }]}>
+            <time datetime={f.datum}>{f.anzeige}</time>
+            <strong>{f.titel}</strong>
+            <span>{f.copy}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="frist-zaehler reveal">
+      <strong><span data-frist={FRIST}>{tageBisFrist}</span> Tage</strong>
+      <span>bis zum Ende der Antragsfrist am 31. März 2027.</span>
+    </p>
+  </section>
+
+  <!-- Leistung -->
+  <section class="section shell" id="leistung">
+    <div class="section-head reveal">
+      <div>
+        <h2>effiDEcarb Basic: von der Prüfung bis zum Maßnahmenplan</h2>
+      </div>
+      <p class="lead">
+        Drei Bausteine, die aufeinander aufbauen. Sie entscheiden nach jedem Schritt, ob Sie den nächsten gehen.
+      </p>
+    </div>
+
+    <div class="lv">
+      <div class="lv-kopf" aria-hidden="true">
+        <span>Pos.</span>
+        <span>Baustein</span>
+        <span>Ergebnis</span>
+        <span>Ablauf</span>
+      </div>
+      {
+        bausteine.map((b, i) => (
+          <article class="lv-zeile reveal">
+            <span class="lv-pos" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="lv-leistung">
+              <h3>{b.name}</h3>
+              <p>{b.copy}</p>
+            </div>
+            <ul class="lv-umfang">
+              {b.punkte.map((punkt) => (
+                <li>{punkt}</li>
+              ))}
+            </ul>
+            <div class="lv-honorar">
+              <span>{schritte[i + 1].copy}</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <p class="randnotiz reveal">
+      <b>Abgrenzung:</b> Rechts- und Steuerfragen sowie den Prüfungsvermerk klären Sie mit Ihrer Kanzlei und
+      Ihrem Wirtschaftsprüfer. Wir liefern die technische Grundlage: Zuordnung, Mengengerüst und Maßnahmen.
+    </p>
+
+    <div class="ablauf-fuss reveal" style="margin-top:var(--s5)">
+      <p>
+        <strong>So starten wir:</strong> {schritte[0].copy} Das Honorar für die Bausteine nennen wir im Angebot,
+        abgestimmt auf Zahl und Größe Ihrer Abnahmestellen.
+      </p>
+      <a class="btn btn-primary" href="#termin">Erstgespräch vereinbaren</a>
+    </div>
+  </section>
+
+  <!-- Ansprechpartner kompakt -->
+  <section class="section shell" id="waldemar">
+    <div class="person-kurz reveal">
+      <img
+        src={url('/assets/waldemar-brauer.jpeg')}
+        alt="Waldemar Brauer, Inhaber von BESS Consulting"
+        width="1200"
+        height="1543"
+        loading="lazy"
+        decoding="async"
+      />
+      <div>
+        <h2>Waldemar Brauer, M.Sc.</h2>
+        <p>
+          Energieauditor, European EnergyManager und zertifizierter Abwärmeberater. Über 13 Jahre Praxis, über 50
+          Energieaudits nach DIN EN 16247-1 und über zehn Jahre Arbeit mit ISO 50001, davor Energiemanager eines
+          metallverarbeitenden Werks.
+        </p>
+      </div>
+      <a class="btn btn-ghost" href={url('/#waldemar')}>Werdegang und Nachweise</a>
+    </div>
+  </section>
+
+  <!-- Fragen -->
+  <section class="section shell" id="fragen" aria-labelledby="faq-titel">
+    <div class="fragen-layout">
+      <div class="fragen-kopf reveal">
+        <h2 id="faq-titel">Häufige Fragen zum Industriestrompreis</h2>
+        <p class="lead">
+          Antworten nach Richtlinie und BAFA, Stand {STAND}. Ihre Frage fehlt? Rufen Sie an:
+          <a class="quelle-inline" href={`tel:${SITE.telefon}`}>{SITE.telefonAnzeige}</a>
+        </p>
+      </div>
+      <div class="fragen">
+        {
+          faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Quellen -->
+  <section class="section shell" id="quellen">
+    <div class="section-head reveal">
+      <div>
+        <h2>Quellen</h2>
+      </div>
+      <p class="lead">Alle Angaben dieser Seite stammen aus diesen Dokumenten. Abgerufen am {STAND}.</p>
+    </div>
+    <ol class="quellen reveal">
+      {
+        quellen.map(([name, adresse]) => (
+          <li>
+            <a href={adresse} rel="noopener noreferrer">{name}</a>
+            <span>{new URL(adresse).hostname.replace(/^www\./, '')}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="randnotiz">
+      Diese Seite gibt den Stand der Regelung wieder und ersetzt keine Rechts- oder Steuerberatung. Den
+      Hintergrund zur 5-Cent-Marke erklärt unser Beitrag
+      <a href={url('/blog/industriestrompreis-2026/')}>Industriestrompreis 2026: Was die 5 Cent bedeuten</a>.
+    </p>
+  </section>
+
+  <!-- Kontakt -->
+  <section class="contact" id="kontakt">
+    <div class="shell">
+      <div class="contact-grid">
+        <div>
+          <h2>Lohnt sich der Antrag für Ihren Standort?</h2>
+          <p>
+            In 30 Minuten klären wir Wirtschaftszweig, Stromverbrauch und die Größenordnung der Beihilfe.
+          </p>
+          <ul class="contact-expect">
+            <li>
+              <span aria-hidden="true">1</span>
+              <span>Zuordnung Ihrer Abnahmestelle zur Liste der Wirtschaftszweige.</span>
+            </li>
+            <li>
+              <span aria-hidden="true">2</span>
+              <span>Überschlag der Beihilfe und der Investitionspflicht.</span>
+            </li>
+            <li>
+              <span aria-hidden="true">3</span>
+              <span>Ein Angebot, in dem der Umfang schriftlich festgehalten ist.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="contact-card">
+          <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <ul class="contact-wege">
+            <li>
+              <span>Telefon</span>
+              <a href={`tel:${SITE.telefon}`}>{SITE.telefonAnzeige}</a>
+            </li>
+            <li>
+              <span>Mobil</span>
+              <a href={`tel:${SITE.mobil}`}>{SITE.mobilAnzeige}</a>
+            </li>
+            <li>
+              <span>Büro</span>
+              <address>
+                {SITE.strasse}<br />
+                {SITE.plz}
+                {SITE.ort}
+              </address>
+            </li>
+          </ul>
+          <a class="btn btn-leaf contact-termin" href="#termin">Erstgespräch vereinbaren</a>
+        </div>
+      </div>
+
+      <Termin
+        titel="Erstgespräch zum Industriestrompreis: 30 Minuten, kostenlos"
+        text="Wählen Sie einen freien Termin. Hilfreich sind Ihr WZ-Code, der Stromverbrauch des letzten Jahres und die Angabe, ob Sie Strompreiskompensation beantragen."
+      />
+    </div>
+  </section>
+</Base>

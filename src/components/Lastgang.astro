@@ -1,0 +1,101 @@
+---
+// Lastgang einer Beispielwoche: 168 Stundenwerte, bei jedem Build identisch erzeugt.
+// Schematisch, keine Messwerte eines Kunden. Die Ablesung übernimmt public/site.js.
+const TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const TAGE_LANG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const STUNDEN = 24;
+const SOCKEL = 310; // kW, läuft auch ohne Produktion
+const SKALA_MAX = 1300; // kW, Oberkante der Grafik
+const RASTER = [400, 800, 1200];
+
+function stundenwert(tag: number, stunde: number): number {
+  const t = tag * STUNDEN + stunde;
+  const welle = Math.sin(t * 1.7) * 22 + Math.sin(t * 0.61 + tag) * 16;
+  const nacht = SOCKEL + 20 + welle * 0.3;
+  if (tag === 6) return SOCKEL + 12 + welle * 0.2;
+  if (tag === 5) {
+    if (stunde >= 6 && stunde < 14) return 640 + welle;
+    if (stunde === 5 || stunde === 14) return 470 + welle * 0.5;
+    return nacht;
+  }
+  if (stunde >= 6 && stunde < 22) {
+    const anlauf = stunde === 6 ? -170 : stunde === 21 ? -130 : 0;
+    const mittag = stunde === 12 ? -110 : 0;
+    const schichtwechsel = stunde === 14 ? 55 : 0;
+    return 955 + welle * 1.6 + anlauf + mittag + schichtwechsel;
+  }
+  if (stunde === 5) return 520 + welle;
+  if (stunde === 22) return 560 + welle;
+  return nacht;
+}
+
+const werte = Array.from({ length: TAGE.length * STUNDEN }, (_, i) =>
+  Math.round(stundenwert(Math.floor(i / STUNDEN), i % STUNDEN)),
+);
+const grundlast = Math.floor(Math.min(...werte) / 10) * 10;
+const spitze = Math.max(...werte);
+const spitzeIndex = werte.indexOf(spitze);
+const anteil = Math.round((grundlast / spitze) * 100);
+
+const x = (i: number) => i + 0.5;
+const y = (kw: number) => SKALA_MAX - kw;
+const punkte = werte.map((kw, i) => `${x(i)},${y(kw)}`).join(' ');
+const flaeche = `M${x(0)},${SKALA_MAX} L${punkte.replaceAll(' ', ' L')} L${x(werte.length - 1)},${SKALA_MAX} Z`;
+const prozentX = (i: number) => (x(i) / werte.length) * 100;
+const prozentY = (kw: number) => (y(kw) / SKALA_MAX) * 100;
+const zahl = (kw: number) => kw.toLocaleString('de-DE');
+const spitzeText = `${TAGE_LANG[Math.floor(spitzeIndex / STUNDEN)]}, ${spitzeIndex % STUNDEN} Uhr`;
+---
+
+<div class="lastgang" data-lastgang data-werte={werte.join(',')} data-max={SKALA_MAX} data-tage={TAGE_LANG.join(',')}>
+  <p class="lg-ablesung">
+    <span data-lg-zeit data-ruhe={`Spitze: ${spitzeText}`}>Spitze: {spitzeText}</span>
+    <output data-lg-wert data-ruhe={zahl(spitze)}>{zahl(spitze)}<small>kW</small></output>
+  </p>
+
+  <div class="lg-feld" data-lg-feld>
+    <svg viewBox={`0 0 ${werte.length} ${SKALA_MAX}`} preserveAspectRatio="none" aria-hidden="true">
+      <rect class="lg-wochenende" x={5 * STUNDEN} y="0" width={2 * STUNDEN} height={SKALA_MAX}></rect>
+      <g class="lg-raster">
+        {RASTER.map((kw) => <line x1="0" x2={werte.length} y1={y(kw)} y2={y(kw)} />)}
+        {TAGE.slice(1).map((_, i) => (
+          <line class="ist-tag" x1={(i + 1) * STUNDEN} x2={(i + 1) * STUNDEN} y1="0" y2={SKALA_MAX} />
+        ))}
+        <line class="ist-null" x1="0" x2={werte.length} y1={SKALA_MAX} y2={SKALA_MAX}></line>
+      </g>
+    </svg>
+    <svg class="lg-kurve" viewBox={`0 0 ${werte.length} ${SKALA_MAX}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg-verlauf" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#1d7f95" stop-opacity=".34"></stop>
+          <stop offset="1" stop-color="#1d7f95" stop-opacity=".04"></stop>
+        </linearGradient>
+      </defs>
+      <path class="lg-flaeche" d={flaeche}></path>
+      <rect class="lg-band" x="0" y={y(grundlast)} width={werte.length} height={grundlast}></rect>
+      <line class="lg-bandlinie" x1="0" x2={werte.length} y1={y(grundlast)} y2={y(grundlast)}></line>
+      <polyline class="lg-linie" points={punkte}></polyline>
+    </svg>
+
+    {RASTER.map((kw) => <span class="lg-y" style={`top:${prozentY(kw)}%`}>{zahl(kw)} kW</span>)}
+    <span class="lg-marke ist-grundlast" style={`top:${prozentY(grundlast)}%`}>
+      Grundlast {zahl(grundlast)} kW, {anteil} % der Spitze
+    </span>
+    <i class="lg-spitze" style={`left:${prozentX(spitzeIndex)}%;top:${prozentY(spitze)}%`}></i>
+    <span class="lg-marke ist-spitze" style={`left:${prozentX(spitzeIndex)}%;top:${prozentY(spitze)}%`}>
+      Spitze {zahl(spitze)} kW
+    </span>
+    <i class="lg-zeiger" data-lg-zeiger></i>
+    <i class="lg-punkt" data-lg-punkt></i>
+  </div>
+
+  <div class="lg-tage" aria-hidden="true">
+    {TAGE.map((tag, i) => <span class:list={[{ 'ist-frei': i >= 5 }]}>{tag}</span>)}
+  </div>
+
+  <p class="sr-only">
+    Schematischer Lastgang einer Woche: werktags zwei Schichten mit einer Spitze von {zahl(spitze)} Kilowatt,
+    samstags eine Schicht, sonntags Stillstand. Die Grundlast von {zahl(grundlast)} Kilowatt läuft durchgehend,
+    das sind {anteil} Prozent der Spitzenlast.
+  </p>
+</div>
