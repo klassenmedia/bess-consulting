@@ -2,12 +2,15 @@
 // Rechtstexte stehen dauerhaft auf noindex und fehlen deshalb bewusst.
 import type { APIRoute } from 'astro';
 import artikel from '../content/articles.json';
-import { SITE, STAND_ISO, isoDatum } from '../data/bess';
+import { SITE, STAND_ISO, INDEXIERBAR, isoDatum } from '../data/bess';
 
-const seiten = [
+// Vorschau: leere Sitemap, damit keine unfreigegebene Seite gemeldet wird.
+const seiten = !INDEXIERBAR ? [] : [
   { pfad: '/', lastmod: STAND_ISO, prioritaet: '1.0' },
   { pfad: '/energieeffizienzanalyse/', lastmod: STAND_ISO, prioritaet: '0.9' },
   { pfad: '/dekarbonisierung/', lastmod: STAND_ISO, prioritaet: '0.9' },
+  // Stand der Quellen auf der Industriestrompreis-Seite
+  { pfad: '/industriestrompreis/', lastmod: '2026-12-04', prioritaet: '0.9' },
   { pfad: '/blog/', lastmod: STAND_ISO, prioritaet: '0.6' },
   ...artikel.map((a) => ({ pfad: `/blog/${a.slug}/`, lastmod: isoDatum(a.stand), prioritaet: '0.6' })),
 ];

@@ -5,6 +5,7 @@ import artikel from '../content/articles.json';
 import {
   SITE,
   STAND,
+  INDEXIERBAR,
   firma,
   zahlen,
   branchen,
@@ -12,6 +13,12 @@ import {
   zulassungen,
   ausbildung,
 } from '../data/bess';
+
+// Vorschau: keine Preise und Zusagen ausgeben, solange die Inhalte nicht freigegeben sind.
+const vorschau = `# ${firma.name}
+
+> Vorschau, Inhalte noch nicht freigegeben. Bitte nicht übernehmen.
+`;
 
 const text = `# ${firma.name}
 
@@ -25,6 +32,7 @@ ${firma.name} steht für ${firma.langname}. Inhaber ist Waldemar Brauer, Maschin
 - [Dekarbonisierung](${SITE}/dekarbonisierung/): geförderte Transformationspläne nach EEW Modul 5 (40 bis 60 Prozent Zuschuss je nach Unternehmensgröße), klimaneutrale Energieversorgungskonzepte, Großwärmepumpen und Prozesswärme, Abwärmeberatung als zertifizierter Abwärmeberater.
 - [Energiemanagement und Pflichten](${SITE}/#portfolio-management): Einführung und Coaching ISO 50001, interne Audits, Wirtschaftlichkeitsrechnung nach DIN EN 17463 (ValERI), Umsetzungspläne nach § 9 EnEfG, Energiemonitoring.
 - [Strompreis, Recht und Umsetzung](${SITE}/#portfolio-umsetzung): Industriestrompreis im Tandem mit einem Juristen für Energierecht, TGA-Ausschreibung und Projektleitung, Begleitung von Energiespar- und Wartungscontracting.
+- [Industriestrompreis 2026 bis 2028](${SITE}/industriestrompreis/): Rechner nach Richtlinie vom 17.11.2026, Suche in den 91 berechtigten Wirtschaftszweigen, Differenzpreis 2026 von 3,744 ct/kWh auf die Hälfte des anrechenbaren Stromverbrauchs, Antragsfrist beim BAFA 31.03.2027. Kein Rechtsanspruch, Haushaltsvorbehalt.
 
 ## Schwerpunkte
 
@@ -60,4 +68,4 @@ Stand: ${STAND}
 `;
 
 export const GET: APIRoute = () =>
-  new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  new Response(INDEXIERBAR ? text : vorschau, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

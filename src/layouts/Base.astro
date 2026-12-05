@@ -3,7 +3,7 @@
 // Kopf mit Meta- und Social-Tags, strukturierte Daten als ein @graph,
 // Hauptnavigation und Fußzeile. Rechtstexte nutzen weiter Legal.astro.
 import { url } from '../lib/url';
-import { SITE, STAND, firma } from '../data/bess';
+import { SITE, STAND, INDEXIERBAR, firma } from '../data/bess';
 import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/500.css';
 import '@fontsource/barlow/600.css';
@@ -19,12 +19,26 @@ interface Props {
   ogTitel?: string;
   ogBeschreibung?: string;
   ogTyp?: 'website' | 'article';
+  // Pfad unter public/, z. B. '/assets/og-industriestrompreis.png'
+  ogBild?: string;
+  // Zusätzliche Modul-Skripte aus public/, z. B. ['/isp.js']
+  skripte?: string[];
 }
 
-const { title, description, pfad, schema = [], ogTitel, ogBeschreibung, ogTyp = 'website' } = Astro.props;
-const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
+const {
+  title,
+  description,
+  pfad,
+  schema = [],
+  ogTitel,
+  ogBeschreibung,
+  ogTyp = 'website',
+  ogBild: ogBildPfad = '/assets/og-bess-consulting.jpg',
+  skripte = [],
+} = Astro.props;
+const indexable = INDEXIERBAR;
 const kanonisch = new URL(pfad, SITE).href;
-const ogBild = `${SITE}/assets/og-bess-consulting.jpg`;
+const ogBild = `${SITE}${ogBildPfad}`;
 
 // JSON-LD ist reines Datenformat und fällt nicht unter script-src der CSP.
 // "<" maskieren, damit kein Inhalt das Script-Element vorzeitig schließen kann.
@@ -68,6 +82,7 @@ const nav = [
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <script src={url('/site.js')} defer></script>
+    {skripte.map((quelle) => <script type="module" src={url(quelle)}></script>)}
   </head>
 
   <body>
@@ -97,6 +112,7 @@ const nav = [
           <nav class="footer-themen" aria-label="Themen">
             <a href={url('/energieeffizienzanalyse/')}>Energieeffizienzanalyse</a>
             <a href={url('/dekarbonisierung/')}>Dekarbonisierung</a>
+            <a href={url('/industriestrompreis/')}>Industriestrompreis</a>
             <a href={url('/#portfolio')}>Portfolio</a>
             <a href={url('/blog/')}>Wissen</a>
           </nav>
@@ -113,9 +129,13 @@ const nav = [
             <a href={url('/datenschutzerklaerung/')}>Datenschutz</a>
           </div>
         </div>
-        <p class="preview-badge">
-          Konzeptentwurf · Stand {STAND} · Inhalte und Rechtstexte vor Veröffentlichung freigeben.
-        </p>
+        {
+          !indexable && (
+            <p class="preview-badge">
+              Konzeptentwurf · Stand {STAND} · Inhalte und Rechtstexte vor Veröffentlichung freigeben.
+            </p>
+          )
+        }
       </div>
     </footer>
   </body>

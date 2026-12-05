@@ -11,6 +11,9 @@ export const SITE = 'https://bess-consulting.de';
 export const STAND = '05.12.2026';
 export const STAND_ISO = '2026-12-05';
 
+// Vorschau bleibt gesperrt, bis der Build mit PUBLIC_INDEXABLE=true läuft.
+export const INDEXIERBAR = import.meta.env.PUBLIC_INDEXABLE === 'true';
+
 export const firma = {
   name: 'BESS Consulting',
   langname: 'Blue Engineering Services and Solutions',
@@ -114,7 +117,7 @@ export const portfolio = [
     titel: 'Strompreis, Recht und Umsetzung',
     claim: 'Vom Industriestrompreis bis zur fertigen Anlage begleitet.',
     tags: ['Industriestrompreis', 'TGA-Ausschreibung', 'Contracting'],
-    seite: null,
+    seite: '/industriestrompreis/',
   },
 ];
 

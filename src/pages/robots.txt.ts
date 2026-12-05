@@ -2,9 +2,7 @@
 // Entwurf/Vorschau → alle Crawler gesperrt (wie bisher).
 // Livegang → Suchmaschinen und KI-Assistenten ausdrücklich zugelassen, Sitemap verlinkt.
 import type { APIRoute } from 'astro';
-import { SITE } from '../data/bess';
-
-const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
+import { SITE, INDEXIERBAR } from '../data/bess';
 
 // Crawler der großen Such- und KI-Dienste. Sie fallen auch unter "User-agent: *",
 // werden hier aber namentlich zugelassen, damit die Absicht eindeutig ist.
@@ -45,6 +43,6 @@ Disallow: /
 `;
 
 export const GET: APIRoute = () =>
-  new Response(indexable ? live : entwurf, {
+  new Response(INDEXIERBAR ? live : entwurf, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
