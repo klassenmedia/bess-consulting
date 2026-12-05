@@ -255,3 +255,14 @@ Die Namen schwebten per `translateZ(60px)` vor den Bändern und rutschten im gek
 Jetzt in derselben Ebene; Test verbietet translateZ in `.fluss-texte`. Kurz-Review: FREIGABE, 100/100.
 Offen (NIEDRIG): Test erkennt translate3d, `translate:`, andere Selektoren und Inline-Styles nicht;
 Darstellung in Safari/iOS mit Maus-Tilt vor dem Livegang einmal ansehen (zwei Ebenen bei gleicher Tiefe).
+
+## V14: Logo als SVG (05.12.2026, Zweig `v14-logo-svg`)
+
+Waldemar hat das Logo als Inkscape-SVG geliefert. Fürs Web bereinigt (Editor-Daten, lokaler Pfad,
+leere Texte, ungenutzte Verläufe, überflüssige Stilangaben raus; Pfaddaten auf 3 Nachkommastellen;
+Pixelvergleich: praktisch identisch) und auf 12 KB verkleinert. Eingebunden in Kopf, Fuß, Rechtsseiten
+und 404; JSON-LD behält die webp. Threat Model: einzige untrusted Quelle ist die gelieferte Datei;
+Worst Case aktiver Inhalt in der SVG; Gegenmaßnahme: <img>-Einbindung (kein Script), CSP, Test mit
+Positivliste der Elemente und Verbot externer Verweise. Kurz-Review: FREIGABE, NIEDRIG-Funde behoben
+(Positivliste, alle Logo-Einbindungen geprüft, Datei verkleinert).
+Offen: Darstellung in Safari/Firefox und Auslieferung auf ALL-INKL beim Livegang ansehen.

@@ -348,3 +348,23 @@ test('Energiefluss: Beschriftung ohne Tiefenversatz', () => {
   assert.ok(regeln.length > 0, 'Regel .fluss-texte fehlt');
   for (const regel of regeln) assert.doesNotMatch(regel, /translateZ/, 'Beschriftung schwebt vor den Bändern');
 });
+
+// Logo als Vektor (Datei von W. Brauer, 05.12.2026): sauber für das Web, ohne Editor-Reste.
+test('Logo: bereinigte SVG, überall eingebunden', () => {
+  const svg = readFileSync(new URL('../public/assets/bess-logo.svg', import.meta.url), 'utf8');
+  assert.match(svg, /^<svg[^>]*viewBox="[\d. ]+"/);
+  // Nur erlaubte Elemente; alles andere (script, use, style, set, image …) fällt auf
+  const ERLAUBT = new Set(['svg', 'defs', 'g', 'path', 'linearGradient', 'radialGradient', 'stop']);
+  const elemente = new Set([...svg.matchAll(/<([a-zA-Z][\w:-]*)/g)].map((m) => m[1]));
+  for (const name of elemente) assert.ok(ERLAUBT.has(name), `unerlaubtes Element <${name}>`);
+  assert.doesNotMatch(svg, /<!|<\?|\son\w*\s*=|href\s*=\s*["'](?!#)|url\(\s*["']?(?!#)|@import|javascript:/i);
+  assert.doesNotMatch(svg, /inkscape|sodipodi|Bilderprojekte/i);
+  assert.ok(svg.length < 20000, 'Logo zu groß');
+  const ERWARTET = { '../src/layouts/Base.astro': 2, '../src/layouts/Legal.astro': 1, '../src/pages/404.astro': 1 };
+  for (const [pfad, anzahl] of Object.entries(ERWARTET)) {
+    const quelle = readFileSync(new URL(pfad, import.meta.url), 'utf8');
+    const logos = [...quelle.matchAll(/<img[^>]*class="original-logo"[^>]*>/g)].map((m) => m[0]);
+    assert.equal(logos.length, anzahl, `${pfad}: Anzahl Logos`);
+    for (const tag of logos) assert.match(tag, /src=\{url\('\/assets\/bess-logo\.svg'\)\}/, `${pfad}: Logo nicht als SVG`);
+  }
+});
