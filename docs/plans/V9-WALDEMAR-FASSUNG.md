@@ -229,3 +229,22 @@ Voll, Stand e8cfa12: FREIGABE, 97/97 Tests, Scanner sauber. Offen, nicht blockie
 - NIEDRIG: Analyse-Tabelle „ein Standort jeder Größe“ statt „ein Standort“
 - NIEDRIG: Laufzeit/Kündigung der 2.500 € pro Jahr mit Waldemar klären (Seite oder nur Angebot/AGB)
 - NIEDRIG, optional: JSON-LD als `UnitPriceSpecification` (2.500 €, Jahr)
+
+## V12: feste Laufzeit und Testlücken (05.12.2026, Zweig `v12-laufzeit-tests`)
+
+- Waldemar: Die vier Jahre sind fest vereinbart. „Feste Laufzeit vier Jahre“ in Karte, FAQ,
+  Analyse-Tabelle („ein Standort jeder Größe“), JSON-LD und llms.txt.
+- Review V11 geschlossen: AVV-Verbotsmuster mit `AVV` und nachgestellten Verben (M1); Verbot von
+  „8.500 €“, „8500“, „w.brauer@“ und „Festpreis/einmalig … 10.000“ in allen Textdateien unter `src/` und `public/` (N1, N2);
+  Analyse-Tabelle eindeutig (N3); Laufzeit geklärt (N4). Offen bleibt optional N5 (JSON-LD als Jahrespreis).
+
+### Security-Review V12 (05.12.2026)
+
+Kurz/voll für Preise, Stand 5e01213: FREIGABE, 99/99 Tests. Offen, nicht blockierend (NIEDRIG):
+- Verbotsmuster enger als beschrieben: „8.500 Euro“, „Einmalzahlung“, „pauschal“, „jederzeit kündbar“ rutschen durch;
+  `8500\b` ohne Wortgrenze vorn (Fehlalarm bei 38500)
+- Mindestzahl „> 20 Dateien“ zu grob; besser bestimmte Dateien je Ordner prüfen
+- Dateipfade über `new URL` (Namen mit #, ?, %); Endungsliste ohne .svg, .yml, .webmanifest
+- `engines.node >= 20.1` in package.json fehlt (recursive readdirSync)
+- `PRAESENTATION.md` nennt noch „ca. 8.500 €“ (historisch); README nachgezogen
+- JSON-LD-Preis als Jahrespreis (N5, optional)
