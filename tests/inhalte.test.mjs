@@ -435,3 +435,10 @@ test('aria-labelledby zeigt auf vorhandene ids, Kurz-erklärt-Boxen benannt', ()
   assert.ok(startseite.includes('<h2 class="duty-title" id="finder-title">'), 'Finder-Überschrift fehlt');
   for (const seite of [analyseSeite, dekarbSeite]) assert.ok(seite.includes('<aside class="kurz-erklaert" aria-label="Kurz erklärt">'));
 });
+
+// Wunsch A. Klassen 05.12.2026: keine nummerierten Kästchen in der Finder-Karte.
+test('Finder-Karte ohne Nummern-Kästchen', () => {
+  for (const [name, text] of QUELLEN) assert.doesNotMatch(text, /duty-step/, `${name}: Nummern-Kästchen`);
+  const liste = startseite.slice(startseite.indexOf('class="finder-liste"'), startseite.indexOf('class="finder-liste"') + 2000);
+  assert.ok(liste.includes('Energiekosten senken') && liste.includes('Strompreis und Umsetzung absichern'), 'Finder-Einträge fehlen');
+});
