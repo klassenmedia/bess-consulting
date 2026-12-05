@@ -275,7 +275,6 @@ test('Aufbau: Themenkopf, Abschnitte in fester Reihenfolge, Abschluss mit Stand'
   const stellen = [
     '<section class="thema-hero">',
     '<nav class="brotkrumen" aria-label="Brotkrumen">',
-    '<p class="kicker">Portfolio · Strompreis, Recht und Umsetzung</p>',
     '<aside class="kurz-erklaert" aria-labelledby="kennwerte-titel">',
     'id="rechner"',
     'id="sektor-liste"',

@@ -410,3 +410,16 @@ test('Tabellen brechen um und stapeln sich am Handy', () => {
     }
   }
 });
+
+// Wunsch A. Klassen 05.12.2026: keine Dachzeilen über Überschriften („Über uns“, „Portfolio · …“),
+// keine kleinen Versal-Labels. Das wirkt wie generiert.
+test('Keine Dachzeilen und Versal-Labels', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /text-transform:\s*uppercase/, 'Versal-Label im CSS');
+  assert.doesNotMatch(css, /\.kicker\b|\.vision-label\b/, 'Dachzeilen-Stil im CSS');
+  for (const [name, text] of QUELLEN) {
+    assert.doesNotMatch(text, /class="(kicker|vision-label|label)"/, `${name}: Dachzeile`);
+    assert.doesNotMatch(text, />\s*(Über uns|Meine Vision|Direkt erreichen|Kurz erklärt|Ihr Anlass)\s*</, `${name}: Dachzeile`);
+    assert.doesNotMatch(text, /class="duty-head"/, `${name}: Kopfzeile der Finder-Karte`);
+  }
+});

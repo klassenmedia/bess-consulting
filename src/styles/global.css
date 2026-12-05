@@ -267,14 +267,7 @@ h3 { font-size: 23px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
   pointer-events: none;
 }
 .duty-card > * { position: relative; z-index: 1; }
-.duty-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s2); padding-bottom: var(--s3);
-  border-bottom: 1px solid rgba(255, 255, 255, .16);
-  font-size: 14px; letter-spacing: 0; font-family: var(--font-kopf);
-  color: rgba(255, 255, 255, .62); font-weight: 500;
-}
-.duty-title { margin: var(--s4) 0 var(--s2); font-size: clamp(24px, 2.4vw, 31px); font-weight: 680; letter-spacing: -0.03em; line-height: 1.2; }
+.duty-title { margin: 0 0 var(--s2); font-size: clamp(24px, 2.4vw, 31px); font-weight: 680; letter-spacing: -0.03em; line-height: 1.2; }
 .duty-lead { margin: 0; font-size: 15px; line-height: 1.7; color: rgba(255, 255, 255, .78); }
 /* Prüfstrecke: Schwellenwerte als lesbare Zahlen statt Fließtext */
 .duty-check { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: 2px; }
@@ -812,7 +805,6 @@ details p a { color: var(--teal); border-bottom: 1px solid rgba(29, 127, 149, .3
   backdrop-filter: blur(8px);
 }
 .contact-card .btn { align-self: flex-start; }
-.contact-card .label { font-size: 15px; font-weight: 500; letter-spacing: 0; font-family: var(--font-kopf); color: rgba(255, 255, 255, .6); }
 .contact-card .mail {
   display: block; margin: 0;
   font-size: clamp(18px, 1.9vw, 22px); font-weight: 680;
@@ -1028,12 +1020,6 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
    Themenseiten. Prinzip „Weniger bringt mehr“: zugeklappt bis zum Klick.
    ============================================================ */
 
-.kicker {
-  margin: 0 0 var(--s3);
-  font-family: var(--font-kopf); font-size: 15px; font-weight: 600; letter-spacing: .02em;
-  color: var(--teal-text);
-}
-.expert-copy .kicker { margin-bottom: var(--s2); }
 
 /* ---------- Einstieg nach Anlass (Hero-Karte) ---------- */
 
@@ -1189,11 +1175,6 @@ details .pf-novelle,
   background: var(--paper-2);
   border-left: 4px solid; border-image: linear-gradient(180deg, var(--teal), var(--leaf)) 1;
 }
-.vision-label {
-  margin: 0 0 6px;
-  font-family: var(--font-kopf); font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--teal-text);
-}
 .vision-text {
   margin: 0;
   font-family: var(--font-kopf); font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; line-height: 1.18;
@@ -1270,8 +1251,8 @@ details .pf-novelle,
 }
 .kurz-erklaert h2 {
   margin: 0 0 var(--s2);
-  font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--leaf-light);
+  font-size: 19px; font-weight: 700; line-height: 1.35;
+  color: #fff;
 }
 .kurz-erklaert p { margin: 0; font-size: 17px; line-height: 1.7; color: rgba(255, 255, 255, .88); }
 .kurz-erklaert p + p { margin-top: var(--s2); }
