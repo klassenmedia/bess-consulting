@@ -64,7 +64,7 @@ ohne Einwilligung und überträgt Besucherdaten in die USA.
 
 ## Stand und offene Punkte
 
-Stand 04.12.2026, Branch `v8-design-seo-geo`.
+Stand 05.12.2026, Branch `v8-design-seo-geo`.
 
 ### Erledigt
 
@@ -84,33 +84,28 @@ Stand 04.12.2026, Branch `v8-design-seo-geo`.
   Zahl („Kaltband 600 mm“) werden wieder gefunden, mehrere Codes in einer Eingabe
   wählen nichts selbstständig aus, zerlegte Umlaute, zusätzliche Tests.
 
-### Variante „Kurzfassung“
+### Kurzfassung (gewählte Fassung)
 
-Andreas hat am 04.12.2026 eine zweite Fassung mit weniger Text gewünscht. Sie kürzt
-beide Seiten um rund ein Viertel des sichtbaren Textes, Zahlen und Zusagen bleiben.
-Ob sie die ausführliche Fassung ersetzt, entscheidet Andreas.
+Andreas hat am 04.12.2026 eine zweite Fassung mit weniger Text gewünscht und sich am
+05.12.2026 für sie entschieden („Kurzfassung als V2 nehmen und mergen“). Sie kürzt
+den sichtbaren Text beider Seiten um rund ein Fünftel bis ein Viertel (Startseite
+rund 1.975 → 1.520 Wörter, Industriestrompreis rund 1.960 → 1.570). Rechenweg und
+Multi-Site-Schritte stehen in Aufklappern, die FAQ sind alle zugeklappt. Auf der
+Industriestrompreis-Seite entfallen Absatz und Quellenzeile zum BDEW. Die ausführliche
+Fassung ist der Stand `f2353e8`.
 
-Stand 05.12.2026: Die Kurzfassung liegt als Zweig `v8-kurzfassung` (ein Commit auf
-`v8-design-seo-geo`, hochgeladen, ohne Pull Request). Sie ändert nur `index.astro`,
-`industriestrompreis/index.astro` und `blatt.css`. Tests und Build laufen durch.
-Ein Security-Review dieser Fassung steht noch aus und ist Pflicht, bevor sie in den
-Pull Request kommt (voller Umfang, weil Texte mit Zahlen und Zusagen berührt sind).
-Sichtbare Wörter: Startseite rund 1.975 → 1.490, Industriestrompreis rund 1.960 → 1.530.
-Auf der Industriestrompreis-Seite entfallen Absatz und Quellenzeile zum BDEW.
-Entscheidung von Andreas am 05.12.2026: „Kurzfassung als V2 nehmen und mergen“.
+Security-Review der Kurzfassung (voll) am 05.12.2026: zuerst BLOCKIERT. Die Kürzung
+hatte aus der Honorarzeile des Energieaudits die Ausnahme „bei mehreren Standorten“
+gestrichen, die Preiszusage reichte damit weiter als freigegeben. Dazu fehlten
+Bezugspunkte von Fristen („nach Gewährung“, „nach der Abschlussbesprechung“), die
+Definition des anrechenbaren Verbrauchs, der Bezug der 4,1 ct des Ministeriums und
+der sichtbare Vorbehalt zum Multi-Site-Verfahren. Alles behoben (Commit `ec3f30e`),
+neue Inhaltstests halten ganze Zeilen fest (46 Tests). Nachprüfung: FREIGABE, keine
+neue Abweichung, 15 von 16 Mutationen des Reviewers werden jetzt erkannt.
 
-Unterbrochen am 05.12.2026 (Rechner musste aus). Die Kurzfassung ist als Commit auf
-`v8-design-seo-geo` übernommen, aber nur lokal, noch nicht hochgeladen. Der Pull
-Request auf GitHub zeigt deshalb noch die ausführliche, freigegebene Fassung.
-Nächste Schritte in dieser Reihenfolge:
-
-1. `npm run build`, `npm audit`, gitleaks, Semgrep auf dem lokalen Stand.
-2. Security-Review der Kurzfassung mit `security-reviewer`, voller Umfang (Texte mit
-   Zahlen und Zusagen). Erst bei FREIGABE weiter.
-3. Hochladen, Text des Pull Requests um die Kurzfassung ergänzen.
-4. Stand von `main` vor dem Merge taggen (Rückweg), dann Pull Request mergen. Die
-   Freigabe von Andreas dafür liegt vor.
-5. Vorschau auf GitHub Pages prüfen: Kurzfassung sichtbar, weiterhin `noindex`.
+Lehre für künftige Kürzungen: Bedingungen, Obergrenzen, Bezugspunkte von Fristen und
+Vorbehalte gehören zur Zusage. Erst die Zeile in `tests/inhalte.test.mjs` festhalten,
+dann kürzen.
 
 ### Offen aus dem Security-Review (nicht blockierend, vor Livegang abarbeiten)
 
@@ -143,6 +138,23 @@ Nächste Schritte in dieser Reihenfolge:
 13. Zahlenfeld: „1.250“ wird deutsch als 1.250 GWh gelesen, „2.500“ als 2,5. Nach
     Verlassen des Felds sichtbar; ein Hinweis „Dezimalkomma“ am Feld würde es klären.
 14. Leere `sitemap.xml` in der Vorschau ist nach Schema ungültig, folgenlos.
+15. `tests/inhalte.test.mjs`, Abgleich der Rechner-IDs: Die Regex findet `weg-invest`
+    nicht, weil der Aufruf in `public/isp.js` über zwei Zeilen geht. `\(\s*'` statt
+    `\('`. Zusätzlich `id="sektor-liste"`, `name="isp-jahr"`, `data-gwh=` und die
+    Klasse `vorgaben` im Template verlangen. Vor dem nächsten Umbau der Seite nachziehen.
+16. Weitere zu lockere Inhaltstests: Multi-Site-Test prüft die Reihenfolge im
+    Quelltext statt der Sichtbarkeit, 4,1-ct-Test nur eine Schreibweise, Test auf
+    Inline-Handler nur zwei Seiten und nur mit Leerraum vor dem Attribut. Ohne Test:
+    Preis im Kopfsatz, Preise in FAQ und JSON-LD, Honorarzeile in `llms.txt.ts`,
+    Konstante `FRIST`, Zahlen in den FAQ der Industriestrompreis-Seite.
+17. Kurzfassung, Wortlaut: „Bis zu zwei Förderanträge“ ohne Tätigkeit, „Amortisation
+    und Rendite je Maßnahme“ klingt nach Ergebnis statt Kennzahl, Prüfkarte ohne
+    „erste Einordnung“ und ohne Gesetz in Schritt 1. Knopf „Werdegang und Nachweise“
+    führt auf einen Abschnitt ohne Werdegang. „Rechenweg anzeigen“ bleibt auch im
+    geöffneten Zustand stehen.
+18. Aufräumen: drei tote CSS-Regeln (`global.css` `.duty-lead` und
+    `.anchor-fields span`, `blatt.css` `.spalten-kopf p`), neuer `.klappe`-Block vor
+    den Grundregeln, einzelne Zeilen mit Leerzeichen am Ende.
 
 ### Vor dem Livegang auf der eigenen Domain (Blocker)
 
