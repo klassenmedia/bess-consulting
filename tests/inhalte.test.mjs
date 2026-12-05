@@ -414,12 +414,24 @@ test('Tabellen brechen um und stapeln sich am Handy', () => {
 // Wunsch A. Klassen 05.12.2026: keine Dachzeilen über Überschriften („Über uns“, „Portfolio · …“),
 // keine kleinen Versal-Labels. Das wirkt wie generiert.
 test('Keine Dachzeilen und Versal-Labels', () => {
-  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-  assert.doesNotMatch(css, /text-transform:\s*uppercase/, 'Versal-Label im CSS');
-  assert.doesNotMatch(css, /\.kicker\b|\.vision-label\b/, 'Dachzeilen-Stil im CSS');
+  assert.ok(QUELLEN.some(([name]) => name.endsWith('.css')), 'CSS nicht unter den Quellen');
   for (const [name, text] of QUELLEN) {
-    assert.doesNotMatch(text, /class="(kicker|vision-label|label)"/, `${name}: Dachzeile`);
-    assert.doesNotMatch(text, />\s*(Über uns|Meine Vision|Direkt erreichen|Kurz erklärt|Ihr Anlass)\s*</, `${name}: Dachzeile`);
-    assert.doesNotMatch(text, /class="duty-head"/, `${name}: Kopfzeile der Finder-Karte`);
+    assert.doesNotMatch(text, /text-transform:\s*uppercase/i, `${name}: Versal-Label`);
+    assert.doesNotMatch(text, /\.(kicker|vision-label|eyebrow|duty-head)\b/, `${name}: Dachzeilen-Stil`);
+    assert.doesNotMatch(text, /class="(?:[^"]*\s)?(kicker|vision-label|label|eyebrow|duty-head)(?:\s[^"]*)?"/, `${name}: Dachzeile`);
+    assert.doesNotMatch(text, />\s*(Über uns|Meine Vision|Direkt erreichen|Kurz erklärt|Ihr Anlass)\s*[:.]?\s*</, `${name}: Dachzeile`);
+    // Kein kurzer Absatz direkt vor einer Seiten- oder Abschnittsüberschrift
+    assert.doesNotMatch(text, /<(p|span)\b[^>]*>[^<]{1,80}<\/\1>\s*<h[12]\b/, `${name}: Zeile über der Überschrift`);
   }
+});
+
+// Review V16 (M3, M6): jede Landmarke behält ihren Namen
+test('aria-labelledby zeigt auf vorhandene ids, Kurz-erklärt-Boxen benannt', () => {
+  for (const [name, text] of QUELLEN.filter(([n]) => n.endsWith('.astro'))) {
+    for (const [, ziel] of text.matchAll(/aria-labelledby="([^"{]+)"/g)) {
+      for (const id of ziel.split(/\s+/)) assert.ok(text.includes(`id="${id}"`), `${name}: aria-labelledby="${id}" ohne Ziel`);
+    }
+  }
+  assert.ok(startseite.includes('<h2 class="duty-title" id="finder-title">'), 'Finder-Überschrift fehlt');
+  for (const seite of [analyseSeite, dekarbSeite]) assert.ok(seite.includes('<aside class="kurz-erklaert" aria-label="Kurz erklärt">'));
 });

@@ -993,6 +993,7 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
 .knowledge-article { padding-block: var(--s5) var(--s7); }
 .knowledge-article header { max-width: 900px; padding-block: var(--s4) var(--s5); }
 .knowledge-article h1 { font-size: clamp(32px, 4.2vw, 58px); }
+.knowledge-article h1 + .meta { margin-top: var(--s3); }
 .draft-note {
   margin-top: var(--s3); padding-left: 16px;
   border-left: 3px solid var(--teal);
