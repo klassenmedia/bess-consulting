@@ -435,3 +435,19 @@ test('aria-labelledby zeigt auf vorhandene ids, Kurz-erklärt-Boxen benannt', ()
   assert.ok(startseite.includes('<h2 class="duty-title" id="finder-title">'), 'Finder-Überschrift fehlt');
   for (const seite of [analyseSeite, dekarbSeite]) assert.ok(seite.includes('<aside class="kurz-erklaert" aria-label="Kurz erklärt">'));
 });
+
+// Wunsch A. Klassen 05.12.2026: keine nummerierten Kästchen in der Finder-Karte.
+test('Finder-Karte ohne Nummern-Kästchen', () => {
+  for (const [name, text] of QUELLEN) assert.doesNotMatch(text, /duty-step/, `${name}: Nummern-Kästchen`);
+  const start = startseite.indexOf('<ul class="finder-liste">');
+  assert.ok(start >= 0, 'Finder-Liste fehlt oder ist wieder nummeriert');
+  const liste = startseite.slice(start, startseite.indexOf('</ul>', start));
+  for (const titel of ['Energiekosten senken', 'senken, fossile Energie ersetzen', 'Pflichten sicher erfüllen', 'Strompreis und Umsetzung absichern']) {
+    assert.ok(liste.includes(titel), `Finder-Eintrag fehlt: ${titel}`);
+  }
+  const ziele = [...liste.matchAll(/href="#(portfolio-[a-z-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ziele, ['portfolio-analyse', 'portfolio-dekarbonisierung', 'portfolio-management', 'portfolio-umsetzung']);
+  for (const ziel of ziele) assert.ok(datenText.includes(`'${ziel}'`), `Sprungziel ${ziel} fehlt`);
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  assert.match(css, /\.finder-liste a \{[^}]*grid-template-columns: minmax\(0, 1fr\) 18px;/, 'Finder-Raster nicht zweispaltig');
+});
