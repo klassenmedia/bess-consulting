@@ -39,13 +39,14 @@ const querschnitt = [
   'Eigenstromerzeugung',
 ];
 
-// Häufig erreichbare Einsparpotenziale nach der dena-Broschüre „Energieeffizienz in kleinen und
-// mittleren Unternehmen“ (Stand 12/2013). Kälte/Kühlwasser steht dort nicht und ist deshalb entfallen.
+// Häufig erreichbare Einsparpotenziale: dena-Publikationen und Erfahrungswerte von W. Brauer
+// (Kälte/Kühlwasser von ihm am 05.12.2026 bestätigt).
 const potenziale = [
   { name: 'Beleuchtung', wert: 70 },
   { name: 'Druckluft', wert: 50 },
   { name: 'Prozesswärme', wert: 30 },
   { name: 'Pumpensysteme', wert: 30 },
+  { name: 'Kälte, Kühlwasser', wert: 30 },
   { name: 'Lüftung', wert: 25 },
 ];
 
@@ -212,7 +213,7 @@ const schema = [
           </tr>
           <tr>
             <th scope="row">Preis</th>
-            <td>Auf Anfrage, mit Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr</td>
+            <td><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>
             <td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 8.500 €</td>
             <td>Nach Umfang</td>
           </tr>
@@ -227,7 +228,7 @@ const schema = [
       <h2 id="potenzial-titel">Typische <span class="hl">Einspar­potenziale</span></h2>
       <p class="lead">So viel Energie lässt sich je nach Anlage typischerweise einsparen. Wo Ihr Betrieb liegt, zeigt die Analyse.</p>
     </div>
-    <div class="balken" role="img" aria-label={`Typische Einsparpotenziale: ${potenziale.map((p) => `${p.name} ${p.wert} Prozent`).join(', ')}. Quelle: dena, 2013`}>
+    <div class="balken" role="img" aria-label={`Typische Einsparpotenziale: ${potenziale.map((p) => `${p.name} ${p.wert} Prozent`).join(', ')}. Werte aus dena-Publikationen und eigenen Erfahrungen`}>
       {
         potenziale.map((p) => (
           <div class="balken-zeile" aria-hidden="true">
@@ -236,7 +237,7 @@ const schema = [
           </div>
         ))
       }
-      <p class="pf-quelle">Häufig erreichbare Einsparpotenziale, jeweils bis zu; Quelle: dena, Energieeffizienz in KMU (2013)</p>
+      <p class="pf-quelle">Häufig erreichbare Einsparpotenziale, jeweils bis zu. Werte aus dena-Publikationen und eigenen Erfahrungen</p>
     </div>
   </section>
 
