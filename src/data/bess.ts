@@ -153,9 +153,9 @@ export const erfahrung: { zeit: string; text: string; link?: string; linkText?: 
 ];
 
 export const zulassungen = [
+  { zeit: '2025', text: 'Zertifizierter Abwärmeberater' },
   { zeit: 'seit 2016', text: 'Energieauditor, gelistet beim Bundesamt für Wirtschaft und Ausfuhrkontrolle (BAFA)' },
   { zeit: 'seit 2016', text: 'Energieeffizienz-Experte für Förderprogramme des Bundes: Energieberatung für Nichtwohngebäude, Anlagen und Systeme' },
-  { zeit: '2025', text: 'Zertifizierter Abwärmeberater' },
   { zeit: 'seit 2015', text: 'Energiemanagement-Beauftragter (TÜV)' },
   { zeit: '2013', text: 'European EnergyManager (EUREM) und Energiemanager (IHK)' },
 ];
@@ -168,7 +168,7 @@ export const ausbildung = [
 ];
 
 export const weiterbildungen = [
-  { zeit: '2026', text: 'Contracting-Orientierungsberatung (DEN-Akademie, laufend)' },
+  { zeit: '2026', text: 'Contracting-Orientierungsberatung (DEN-Akademie)' },
   { zeit: '2026', text: 'Dekarbonisierung von Prozesswärme' },
   { zeit: '2025', text: 'Kälte- und Wärmetechnik: Effizienz, Nachhaltigkeit und Digitalisierung in der Praxis (CCI / Bitzer)' },
   { zeit: '2025', text: 'Großwärmepumpen und Hochtemperaturanwendungen (CCI)' },
@@ -268,7 +268,7 @@ export function personSchema() {
     honorificSuffix: 'M.Sc.',
     jobTitle: 'Gründer und Inhaber von BESS Consulting, Maschinenbauingenieur',
     description:
-      'Maschinenbauingenieur (M.Sc. Regenerative Energien und Energieeffizienz) und European EnergyManager. Seit 2012 über 105 Energieanalysen zu Energieeffizienz und Dekarbonisierung, darunter über 60 Energieaudits nach DIN EN 16247-1. Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch.',
+      'Maschinenbauingenieur (M.Sc. Regenerative Energien und Energieeffizienz) und European EnergyManager. Seit 2012 über 105 Energieanalysen zu Energieeffizienz und Dekarbonisierung, darunter über 60 Energieaudits nach DIN EN 16247-1. Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH.',
     image: `${SITE}/assets/waldemar-brauer.jpeg`,
     url: `${SITE}/#ueber-uns`,
     worksFor: { '@id': ORG_ID },

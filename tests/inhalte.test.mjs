@@ -125,8 +125,8 @@ test('Garantietext mit allen Bedingungen', () => {
 
 test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
   for (const zeile of [
-    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort jeder Größe, feste Laufzeit vier Jahre, insgesamt 10.000 €, Audit enthalten)</td>',
-    '<td><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
+    '<td data-label="Energieaudit DIN EN 16247-1"><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort jeder Größe, feste Laufzeit vier Jahre, insgesamt 10.000 €, Audit enthalten)</td>',
+    '<td data-label="Energie-Quickcheck"><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
     '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
   ]) {
     assert.ok(analyseSeite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
@@ -146,7 +146,7 @@ const dekarbSeite = ohneNbsp('../src/pages/dekarbonisierung/index.astro');
 test('Förderaussagen mit Deckel und Zeitpunkt der Beauftragung', () => {
   const alle = startseite + analyseSeite + dekarbSeite + artikelText.replace(/\u00a0/g, ' ');
   assert.ok(analyseSeite.includes('Ein freiwilliges Energieaudit nach DIN EN 16247-1 fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro (bei Energiekosten bis 10.000 Euro netto höchstens 600 Euro).'));
-  assert.ok(dekarbSeite.includes('<td><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 € (bei Energiekosten bis 10.000 € netto höchstens 600 €), beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>'));
+  assert.ok(dekarbSeite.includes('<td data-label="Förderung"><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 € (bei Energiekosten bis 10.000 € netto höchstens 600 €), beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>'));
   assert.ok(dekarbSeite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
   assert.ok(startseite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
   assert.doesNotMatch(alle, /Energieberatungsförderung mit 50 Prozent|vor Beginn des Vorhabens|Vorhabensbeginn|Quickcheck EnergizeBW|über EnergizeBW förderfähig/);
@@ -203,7 +203,7 @@ test('Analyseseite: Garantie mit allen Bedingungen; FAQ nennt Abnahmestellen', (
 const impressum = ohneNbsp('../src/pages/impressum/index.astro');
 const datenschutz = ohneNbsp('../src/pages/datenschutzerklaerung/index.astro');
 const ispSeite = ohneNbsp('../src/pages/industriestrompreis/index.astro');
-const BOSCH = 'Projektentwickler für Energie- und Ressourceneffizienz bei Bosch';
+const BOSCH = 'Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH';
 
 test('Quickcheck ab 2.900 €, ohne Förderzusage und ohne „auf Anfrage“', () => {
   assert.ok(llmsText.includes('Energie-Quickcheck (ein Tag Begehung, Maßnahmen- und Investitionsplan, Honorar ab 2.900 €, individuell nach Betrieb)'));
@@ -226,7 +226,7 @@ test('Einsparpotenziale mit Kälte/Kühlwasser und bestätigter Quelle', () => {
 });
 
 test('EnergizeBW: Energiefahrplan, Stichtage mehrmals im Jahr, kein Enddatum', () => {
-  assert.ok(dekarbSeite.includes('<td>50 Prozent für KMU, 30 Prozent für größere Unternehmen, höchstens 50.000 €; Anträge zu mehreren Stichtagen im Jahr</td>'));
+  assert.ok(dekarbSeite.includes('<td data-label="Förderung">50 Prozent für KMU, 30 Prozent für größere Unternehmen, höchstens 50.000 €; Anträge zu mehreren Stichtagen im Jahr</td>'));
   assert.doesNotMatch(dekarbSeite, /15\.12\.2026/);
 });
 
@@ -242,12 +242,12 @@ test('Datenschutz: ALL-INKL, Calendly-AVV, kein DSB, keine Animationsbibliothek'
   assert.doesNotMatch(datenschutz, /Animationsbibliothek|Prüfen, ob ein Datenschutzbeauftragter/);
 });
 
-test('Werdegang: ehemaliger Bosch-Ingenieur überall gleich benannt', () => {
-  assert.ok(startseite.includes('ehemaliger Bosch-Ingenieur'), 'Startseite Hero');
+test('Werdegang: ehemaliger BOSCH-Ingenieur überall gleich benannt', () => {
+  assert.ok(startseite.includes('ehemaliger BOSCH-Ingenieur'), 'Startseite Hero');
   assert.ok(startseite.replace(/\s+/g, ' ').includes(BOSCH), 'Startseite Über uns');
   assert.ok(datenText.includes(BOSCH), 'Personen-Schema');
   assert.ok(llmsText.includes(BOSCH), 'llms.txt');
-  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur'), 'Industriestrompreis');
+  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger BOSCH-Ingenieur'), 'Industriestrompreis');
 });
 
 // Security-Review V10: AVV erst behaupten, wenn er abgeschlossen ist; Förderzusagen beim
@@ -260,7 +260,7 @@ test('Datenschutz behauptet keine noch nicht geschlossenen Verträge', () => {
 
 test('Keine Förderzusage beim Quickcheck, auch nicht in Fachbeiträgen', () => {
   assert.ok(analyseSeite.includes('Quickcheck und Potenzialanalysen fallen nicht unter dieses Programm.'));
-  assert.ok(dekarbSeite.includes('<td>Energiefahrpläne für Standorte in Baden-Württemberg</td>'));
+  assert.ok(dekarbSeite.includes('<td data-label="Wofür">Energiefahrpläne für Standorte in Baden-Württemberg</td>'));
   const artikel = artikelText.replace(/ /g, ' ');
   for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite], ['llms.txt', llmsText], ['Artikel', artikel]]) {
     assert.doesNotMatch(text, /Quick-?check[^.]{0,120}(\bgefördert\b|förderfähig|Förderung über|zuschuss|bezuschuss)/i, `${name}: Förderzusage beim Quickcheck`);
@@ -307,11 +307,11 @@ test('Öffentliche E-Mail ist info@, nirgends w.brauer@', () => {
 });
 
 test('Bosch mit vier Jahren an allen Stellen', () => {
-  const satz = 'vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch';
+  const satz = 'vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH';
   assert.ok(startseite.replace(/\s+/g, ' ').includes(satz), 'Startseite');
-  assert.ok(datenText.includes('Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch.'), 'Personen-Schema');
+  assert.ok(datenText.includes('Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH.'), 'Personen-Schema');
   assert.ok(llmsText.includes(satz), 'llms.txt');
-  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur: vier Jahre in der Projektentwicklung für Energie- und Ressourceneffizienz.'), 'Industriestrompreis');
+  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger BOSCH-Ingenieur: vier Jahre in der Projektentwicklung für Energie- und Ressourceneffizienz.'), 'Industriestrompreis');
 });
 
 // Review V11 (N1, N2): alte Preise und Adressen in allen Quelldateien verbieten,
@@ -366,5 +366,47 @@ test('Logo: bereinigte SVG, überall eingebunden', () => {
     const logos = [...quelle.matchAll(/<img[^>]*class="original-logo"[^>]*>/g)].map((m) => m[0]);
     assert.equal(logos.length, anzahl, `${pfad}: Anzahl Logos`);
     for (const tag of logos) assert.match(tag, /src=\{url\('\/assets\/bess-logo\.svg'\)\}/, `${pfad}: Logo nicht als SVG`);
+  }
+});
+
+// Korrekturen W. Brauer vom 05.12.2026: Werdegang genauer, BOSCH in Großbuchstaben,
+// Zertifikate nach Jahr sortiert, keine laufende Weiterbildung.
+test('Werdegang auf der Startseite mit Benteler, Produktmanagement und BOSCH', () => {
+  assert.ok(startseite.replace(/\s+/g, ' ').includes(
+    'Er kommt aus der Praxis – Ausbildung im Stahlrohrwerk, Werks-Energiemanager bei Benteler, internationales Produktmanagement für effiziente Antriebstechnik, vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH – und bewertet jede Maßnahme so, wie sie im Betrieb funktionieren muss.'));
+  for (const [name, text] of QUELLEN) assert.doesNotMatch(text, /\bBosch\b/, `${name}: Bosch nicht in Großbuchstaben`);
+});
+
+test('Zertifikate neueste zuerst, Weiterbildung ohne „laufend“', () => {
+  const block = datenText.slice(datenText.indexOf('export const zulassungen'), datenText.indexOf('export const ausbildung'));
+  const jahre = [...block.matchAll(/zeit: '(?:seit )?(\d{4})'/g)].map((m) => Number(m[1]));
+  assert.ok(jahre.length >= 5, 'Zertifikate nicht gefunden');
+  assert.deepEqual(jahre, [...jahre].sort((a, b) => b - a), `Reihenfolge ${jahre.join(', ')}`);
+  assert.ok(datenText.includes("{ zeit: '2026', text: 'Contracting-Orientierungsberatung (DEN-Akademie)' },"));
+  assert.doesNotMatch(datenText, /laufend\)/);
+});
+
+// Tabellen dürfen nicht aus dem Rahmen laufen (Hinweis A. Klassen, 05.12.2026)
+test('Tabellen brechen um und stapeln sich am Handy', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  const tabellenRegeln = [...css.matchAll(/([^{}]*pflicht-tabelle[^{}]*)\{([^}]*)\}/g)].map((m) => m[2]).join(' ');
+  assert.doesNotMatch(tabellenRegeln, /nowrap/, 'Pflichttabelle: Zellen ohne Umbruch');
+  assert.match(css, /@media \(max-width: 720px\)\s*\{[^@]*\.vergleich td::before\s*\{[^}]*content: attr\(data-label\)/, 'Vergleichstabellen stapeln sich nicht');
+  assert.doesNotMatch(css, /\.vergleich\s*\{[^}]*min-width/, 'Vergleichstabelle mit fester Mindestbreite');
+  assert.doesNotMatch(css, /\.vergleich\s+thead\s*\{[^}]*display:\s*none/, 'Spaltenköpfe auch für Screenreader weg');
+  // Review V15 (M1): jede Zeile vollständig und jede Zelle unter dem richtigen Produkt
+  for (const [name, seite, spalten] of [
+    ['Analyse', analyseSeite, ['Energie-Quickcheck', 'Energieaudit DIN EN 16247-1', 'Potenzialanalyse']],
+    ['Dekarbonisierung', dekarbSeite, ['Wofür', 'Förderung']],
+  ]) {
+    const tabelle = seite.slice(seite.indexOf('<table class="vergleich"'), seite.indexOf('</table>'));
+    const kopf = [...tabelle.slice(0, tabelle.indexOf('</thead>')).matchAll(/<th scope="col">([^<]*)<\/th>/g)].map((m) => m[1]);
+    assert.deepEqual(kopf.slice(-spalten.length), spalten, `${name}: Spaltenköpfe geändert`);
+    const zeilen = [...tabelle.slice(tabelle.indexOf('<tbody')).matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
+    assert.ok(zeilen.length >= 4, `${name}: Zeilen fehlen`);
+    for (const zeile of zeilen) {
+      const labels = [...zeile.matchAll(/<td\b[^>]*>/g)].map((m) => (m[0].match(/data-label="([^"]+)"/) || [])[1]);
+      assert.deepEqual(labels, spalten, `${name}: Zeile unvollständig oder falsch beschriftet`);
+    }
   }
 });

@@ -266,3 +266,20 @@ Worst Case aktiver Inhalt in der SVG; Gegenmaßnahme: <img>-Einbindung (kein Scr
 Positivliste der Elemente und Verbot externer Verweise. Kurz-Review: FREIGABE, NIEDRIG-Funde behoben
 (Positivliste, alle Logo-Einbindungen geprüft, Datei verkleinert).
 Offen: Darstellung in Safari/Firefox und Auslieferung auf ALL-INKL beim Livegang ansehen.
+
+## V15: Umbrüche und Werdegang (05.12.2026, Zweig `v15-umbrueche-werdegang`)
+
+Andreas meldete abgeschnittenen Text in der Pflichttabelle und bat, alles auf Überlauf zu prüfen.
+Prüfung aller 11 Seiten in 360/390/768/1024/1280/1440 px (jedes Akkordeon einzeln geöffnet): echte
+Funde nur die Pflichttabelle (`nowrap`) und die beiden Vergleichstabellen (Mindestbreite 720 px).
+Fix: Umbruch erlaubt, Vergleichstabellen stapeln sich unter 720 px mit `data-label` je Zelle,
+Silbentrennung für lange Wörter. Übrig bleiben nur Deko (Hero, Finder-Karte, Verlust-Band) und der
+am Handy bewusst verborgene Tabellenkopf. Inhalte nach Waldemar: Werks-Energiemanager bei Benteler,
+internationales Produktmanagement für effiziente Antriebstechnik, BOSCH in Großbuchstaben überall,
+Zertifikate neueste zuerst, DEN-Weiterbildung ohne „laufend“. Threat Model: keine neuen Eingaben,
+`data-label` sind feste Strings im Quelltext; Worst Case falscher Inhalt beim Kunden, Gegenmaßnahme
+Tests auf Wortlaut, Reihenfolge und Beschriftung jeder Zelle.
+Kurz-Review: FREIGABE. MITTEL-Funde (Test erkannte gelöschte/falsch beschriftete Zellen, min-width und
+thead per display:none nicht) sowie NIEDRIG nowrap-Selektor behoben, alle fünf Mutationen jetzt rot.
+Offen (NIEDRIG): gestapelte Tabelle verliert in Safari/VoiceOver evtl. die Tabellenrolle; Labels per
+::before tragen die Zuordnung, ARIA-Rollen bei Bedarf ergänzen. Vor dem Livegang mit VoiceOver ansehen.
