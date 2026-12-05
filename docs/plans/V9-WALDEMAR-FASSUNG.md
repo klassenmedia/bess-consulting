@@ -283,3 +283,11 @@ Kurz-Review: FREIGABE. MITTEL-Funde (Test erkannte gelöschte/falsch beschriftet
 thead per display:none nicht) sowie NIEDRIG nowrap-Selektor behoben, alle fünf Mutationen jetzt rot.
 Offen (NIEDRIG): gestapelte Tabelle verliert in Safari/VoiceOver evtl. die Tabellenrolle; Labels per
 ::before tragen die Zuordnung, ARIA-Rollen bei Bedarf ergänzen. Vor dem Livegang mit VoiceOver ansehen.
+
+## V16: ohne Dachzeilen (05.12.2026, Zweig `v16-ohne-eyebrows`)
+
+Andreas: kleine Zeilen über Überschriften wirken generiert. Entfernt: Hero-Zeile mit Firmenname,
+„Über uns“, „Meine Vision“, „Portfolio · …“ auf drei Themenseiten, „Kurz erklärt“ (bleibt als
+aria-label), „Ihr Anlass“/Motto-Kopf der Finder-Karte (Motto steht weiter im Portfolio), „Direkt
+erreichen“. Kein `text-transform: uppercase` mehr im CSS; Test verbietet Rückkehr. Threat Model:
+keine neuen Eingaben, reine Oberfläche; Worst Case verlorene Zugänglichkeit, Gegenmaßnahme aria-label.
