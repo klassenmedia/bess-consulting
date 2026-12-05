@@ -295,3 +295,9 @@ Kurz-Review: FREIGABE. MITTEL (Landmarken-Ziele ungetestet) und NIEDRIG (Versal-
 Sperrliste) behoben; neue Positivregel fand „Fehler 404“ und die Blog-Metazeile, beide angepasst.
 Offen (NIEDRIG): Firmenzusatz „Ingenieurbüro für nachhaltige Unternehmenslösungen“ steht nur noch im
 Footer, mit Andreas abgestimmt.
+
+## V17: Finder ohne Nummern (05.12.2026, Zweig `v17-finder-ohne-nummern`)
+
+Andreas: auch die Kästchen 1–4 in der Finder-Karte weg. Entfernt, Liste ungeordnet, Raster zweispaltig.
+Threat Model: keine Eingaben, reine Oberfläche. Kurz-Review: FREIGABE; NIEDRIG-Testlücken (Link-Ziele,
+alle vier Einträge, ul, Raster) behoben.
