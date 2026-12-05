@@ -203,7 +203,7 @@ test('Analyseseite: Garantie mit allen Bedingungen; FAQ nennt Abnahmestellen', (
 const impressum = ohneNbsp('../src/pages/impressum/index.astro');
 const datenschutz = ohneNbsp('../src/pages/datenschutzerklaerung/index.astro');
 const ispSeite = ohneNbsp('../src/pages/industriestrompreis/index.astro');
-const BOSCH = 'Projektentwickler für Energie- und Ressourceneffizienz bei Bosch';
+const BOSCH = 'Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH';
 
 test('Quickcheck ab 2.900 €, ohne Förderzusage und ohne „auf Anfrage“', () => {
   assert.ok(llmsText.includes('Energie-Quickcheck (ein Tag Begehung, Maßnahmen- und Investitionsplan, Honorar ab 2.900 €, individuell nach Betrieb)'));
@@ -242,12 +242,12 @@ test('Datenschutz: ALL-INKL, Calendly-AVV, kein DSB, keine Animationsbibliothek'
   assert.doesNotMatch(datenschutz, /Animationsbibliothek|Prüfen, ob ein Datenschutzbeauftragter/);
 });
 
-test('Werdegang: ehemaliger Bosch-Ingenieur überall gleich benannt', () => {
-  assert.ok(startseite.includes('ehemaliger Bosch-Ingenieur'), 'Startseite Hero');
+test('Werdegang: ehemaliger BOSCH-Ingenieur überall gleich benannt', () => {
+  assert.ok(startseite.includes('ehemaliger BOSCH-Ingenieur'), 'Startseite Hero');
   assert.ok(startseite.replace(/\s+/g, ' ').includes(BOSCH), 'Startseite Über uns');
   assert.ok(datenText.includes(BOSCH), 'Personen-Schema');
   assert.ok(llmsText.includes(BOSCH), 'llms.txt');
-  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur'), 'Industriestrompreis');
+  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger BOSCH-Ingenieur'), 'Industriestrompreis');
 });
 
 // Security-Review V10: AVV erst behaupten, wenn er abgeschlossen ist; Förderzusagen beim
@@ -307,11 +307,11 @@ test('Öffentliche E-Mail ist info@, nirgends w.brauer@', () => {
 });
 
 test('Bosch mit vier Jahren an allen Stellen', () => {
-  const satz = 'vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch';
+  const satz = 'vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH';
   assert.ok(startseite.replace(/\s+/g, ' ').includes(satz), 'Startseite');
-  assert.ok(datenText.includes('Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch.'), 'Personen-Schema');
+  assert.ok(datenText.includes('Vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH.'), 'Personen-Schema');
   assert.ok(llmsText.includes(satz), 'llms.txt');
-  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur: vier Jahre in der Projektentwicklung für Energie- und Ressourceneffizienz.'), 'Industriestrompreis');
+  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger BOSCH-Ingenieur: vier Jahre in der Projektentwicklung für Energie- und Ressourceneffizienz.'), 'Industriestrompreis');
 });
 
 // Review V11 (N1, N2): alte Preise und Adressen in allen Quelldateien verbieten,
@@ -367,4 +367,21 @@ test('Logo: bereinigte SVG, überall eingebunden', () => {
     assert.equal(logos.length, anzahl, `${pfad}: Anzahl Logos`);
     for (const tag of logos) assert.match(tag, /src=\{url\('\/assets\/bess-logo\.svg'\)\}/, `${pfad}: Logo nicht als SVG`);
   }
+});
+
+// Korrekturen W. Brauer vom 05.12.2026: Werdegang genauer, BOSCH in Großbuchstaben,
+// Zertifikate nach Jahr sortiert, keine laufende Weiterbildung.
+test('Werdegang auf der Startseite mit Benteler, Produktmanagement und BOSCH', () => {
+  assert.ok(startseite.replace(/\s+/g, ' ').includes(
+    'Er kommt aus der Praxis – Ausbildung im Stahlrohrwerk, Werks-Energiemanager bei Benteler, internationales Produktmanagement für effiziente Antriebstechnik, vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH – und bewertet jede Maßnahme so, wie sie im Betrieb funktionieren muss.'));
+  for (const [name, text] of QUELLEN) assert.doesNotMatch(text, /\bBosch\b/, `${name}: Bosch nicht in Großbuchstaben`);
+});
+
+test('Zertifikate neueste zuerst, Weiterbildung ohne „laufend“', () => {
+  const block = datenText.slice(datenText.indexOf('export const zulassungen'), datenText.indexOf('export const ausbildung'));
+  const jahre = [...block.matchAll(/zeit: '(?:seit )?(\d{4})'/g)].map((m) => Number(m[1]));
+  assert.ok(jahre.length >= 5, 'Zertifikate nicht gefunden');
+  assert.deepEqual(jahre, [...jahre].sort((a, b) => b - a), `Reihenfolge ${jahre.join(', ')}`);
+  assert.ok(datenText.includes("{ zeit: '2026', text: 'Contracting-Orientierungsberatung (DEN-Akademie)' },"));
+  assert.doesNotMatch(datenText, /laufend\)/);
 });

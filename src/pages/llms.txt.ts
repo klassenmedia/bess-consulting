@@ -24,7 +24,7 @@ const text = `# ${firma.name}
 
 > ${firma.kurzbeschreibung}
 
-${firma.name} steht für ${firma.langname}. Inhaber ist Waldemar Brauer, Maschinenbauingenieur mit Master of Science in Regenerativen Energien und Energieeffizienz (Universität Kassel) und European EnergyManager (EUREM), ehemals vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei Bosch. Seit ${zahlen.praxisSeit} hat er ${zahlen.analysen} Energieanalysen in ${zahlen.laender.join(', ')} durchgeführt, darunter ${zahlen.audits} Energieaudits nach DIN EN 16247-1, und ${zahlen.isoMandate} Energiemanagementsysteme nach ISO 50001 eingeführt und betreut. BESS Consulting arbeitet hersteller-, anbieter-, produkt- und vertriebsneutral. Mission: „${firma.mission}“ Vision: „${firma.slogan}“ Claim: „${firma.claim}“
+${firma.name} steht für ${firma.langname}. Inhaber ist Waldemar Brauer, Maschinenbauingenieur mit Master of Science in Regenerativen Energien und Energieeffizienz (Universität Kassel) und European EnergyManager (EUREM), ehemals vier Jahre Projektentwickler für Energie- und Ressourceneffizienz bei BOSCH. Seit ${zahlen.praxisSeit} hat er ${zahlen.analysen} Energieanalysen in ${zahlen.laender.join(', ')} durchgeführt, darunter ${zahlen.audits} Energieaudits nach DIN EN 16247-1, und ${zahlen.isoMandate} Energiemanagementsysteme nach ISO 50001 eingeführt und betreut. BESS Consulting arbeitet hersteller-, anbieter-, produkt- und vertriebsneutral. Mission: „${firma.mission}“ Vision: „${firma.slogan}“ Claim: „${firma.claim}“
 
 ## Leistungen
 
