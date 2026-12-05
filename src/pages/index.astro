@@ -335,7 +335,18 @@ const schema = [
 
   <!-- Dunkler Anker: das Problem in einem Bild -->
   <section class="anchor-band" aria-labelledby="anchor-title">
-    <img class="anchor-photo" src={url('/assets/industrial.webp')} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+    <img
+      class="anchor-photo"
+      src={url('/assets/industrial.webp')}
+      srcset={`${url('/assets/industrial-900.webp')} 900w, ${url('/assets/industrial.webp')} 1600w`}
+      sizes="100vw"
+      width="1600"
+      height="1200"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
     <div class="shell anchor-inner">
       <div class="anchor-kopf">
         <div>
@@ -661,6 +672,10 @@ const schema = [
       <img
         class="expert-photo"
         src={url('/assets/waldemar-brauer.jpeg')}
+        srcset={`${url('/assets/waldemar-brauer-800.jpeg')} 800w, ${url('/assets/waldemar-brauer.jpeg')} 1200w`}
+        sizes="(max-width: 900px) 100vw, 40vw"
+        width="1200"
+        height="1543"
         alt="Waldemar Brauer im Gespräch am Telefon vor einem Industriegebäude"
         loading="lazy"
         decoding="async"
