@@ -77,7 +77,7 @@ export const themen = [
   'Abwärmenutzung',
   'Energiemanagement nach DIN EN ISO 50001',
   'Umsetzungspläne nach § 9 EnEfG',
-  'Wirtschaftlichkeitsbewertung nach DIN EN 17463 (ValERI)',
+  'Wirtschaftlichkeitsbewertung nach DIN EN 17463 (VALERI)',
   'Druckluft, Kälte, Dampf, Wärme und Raumlufttechnik',
   'Industriestrompreis',
   'Energiespar-Contracting',
@@ -148,7 +148,7 @@ export const erfahrung: { zeit: string; text: string; link?: string; linkText?: 
   { zeit: '2020–2021', text: 'Projektleitung der Markteinführung zur Ökodesign-Verordnung (EU) 2019/1781 für Motoren und Frequenzumrichter bei SEW-Eurodrive, inklusive Schulungen und Online-Lernangebot' },
   { zeit: '2017–2021', text: 'Fachliche Leitung von Energie- und IT-Projekten für Online-Tools und Energieeffizienz-Module im Planungswerkzeug von SEW-Eurodrive' },
   { zeit: 'seit 2015', text: 'Über 60 Energieaudits nach DIN EN 16247-1 in Produktion, Krankenhäusern, Schwimmbädern, Stadtwerken, Verwaltungen und Dienstleistung – Begehung, Bericht und Projektleitung, teils als Co-Auditor' },
-  { zeit: 'seit 2012', text: 'Zehn Einführungen und Aufrechterhaltungen von Energiemanagementsystemen nach ISO 50001, mit energetischer Bewertung, Wirtschaftlichkeitsrechnung nach DIN EN 17463 (ValERI), internen Audits und Energie-Compliance' },
+  { zeit: 'seit 2012', text: 'Zehn Einführungen und Aufrechterhaltungen von Energiemanagementsystemen nach ISO 50001, mit energetischer Bewertung, Wirtschaftlichkeitsrechnung nach DIN EN 17463 (VALERI), internen Audits und Energie-Compliance' },
   { zeit: '2012–2014', text: 'Energiemanagement bei Benteler Steel/Tube in Paderborn: Druckluft-Leckagerate des Werks von 30 auf nachhaltig 19 Prozent gesenkt, Erdgas-Einsparpotenzial der Warmrohrherstellung von über 250.000 € und über 1.000 t CO₂e pro Jahr ermittelt' },
 ];
 

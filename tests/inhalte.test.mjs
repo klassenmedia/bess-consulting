@@ -91,3 +91,76 @@ test('Claim in Originalschreibweise, Adresse Weingarten, 105 Energieanalysen', (
   assert.ok(daten.includes("analysen: 'über 105'"));
   assert.doesNotMatch(startseite + daten, /Bruchsaler Str/);
 });
+
+// Ganze Zeilen statt Teilbegriffe: Beim Kürzen fallen sonst Bedingungen still weg
+// (Lehre aus V8, z. B. „bei mehreren Standorten“ in der Honorarzeile).
+const ohneNbsp = (pfad) => readFileSync(new URL(pfad, import.meta.url), 'utf8').replace(/ /g, ' ');
+const analyseSeite = ohneNbsp('../src/pages/energieeffizienzanalyse/index.astro');
+const datenText = daten.replace(/ /g, ' ');
+
+test('Honorarzeilen der Startseite vollständig', () => {
+  for (const zeile of [
+    "priceNote: 'zzgl. USt. und Reisekosten · Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten erstellen wir ein individuelles Angebot.'",
+    "priceNote: 'zzgl. USt. und Reisekosten · Pflichtaudits fördert das BAFA nicht. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
+    "priceNote: 'zzgl. USt. und Reisekosten · Ob eine Förderung infrage kommt, prüfen wir vor der Beauftragung und unterstützen beim Antrag kostenlos.'",
+    "'Rückfragen zum Bericht bis drei Monate nach der Abschlussbesprechung inklusive'",
+    "'Bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr'",
+    "'Erstellung von bis zu zwei Förderanträgen'",
+    "'Jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)'",
+    'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet 8.500 €.',
+  ]) {
+    assert.ok(startseite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
+  }
+});
+
+test('Garantietext mit allen Bedingungen', () => {
+  const garantie = startseite.replace(/\s+/g, ' ');
+  for (const satz of [
+    'Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.',
+    'Für den Energie-Quickcheck ja: Bei Energiekosten ab 200.000 Euro pro Jahr garantieren wir mindestens 20.000 Euro rechnerisches Einsparpotenzial aus nicht- oder geringinvestiven Maßnahmen mit einer Amortisation unter einem Jahr. Andernfalls verzichten wir auf das Honorar.',
+  ]) {
+    assert.ok(garantie.includes(satz), `Garantiesatz fehlt oder wurde verändert: ${satz.slice(0, 90)}`);
+  }
+});
+
+test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
+  for (const zeile of [
+    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 8.500 €</td>',
+    '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
+  ]) {
+    assert.ok(analyseSeite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
+  }
+});
+
+test('Strukturierte Daten nennen dieselben Preise wie die Seite', () => {
+  assert.match(datenText, /minPrice: 4800\b/);
+  assert.match(datenText, /\{ price: 8500 \}/);
+  assert.doesNotMatch(datenText, /price: (?!4800|5800|8500)\d{3,}/, 'unbekannter Preis in den strukturierten Daten');
+});
+
+// Faktencheck 05.12.2026: Förderdeckel, Beauftragung erst nach Bewilligung, Auflage beim Industriestrompreis
+const dekarbSeite = ohneNbsp('../src/pages/dekarbonisierung/index.astro');
+
+test('Förderaussagen mit Deckel und Zeitpunkt der Beauftragung', () => {
+  const alle = startseite + analyseSeite + dekarbSeite + artikelText.replace(/\u00a0/g, ' ');
+  assert.ok(analyseSeite.includes('Ein freiwilliges Energieaudit nach DIN EN 16247-1 fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro.'));
+  assert.ok(dekarbSeite.includes('<td><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 €, beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>'));
+  assert.ok(dekarbSeite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
+  assert.ok(startseite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
+  assert.doesNotMatch(alle, /Energieberatungsförderung mit 50 Prozent|vor Beginn des Vorhabens|Vorhabensbeginn|Quickcheck EnergizeBW|über EnergizeBW förderfähig/);
+  assert.doesNotMatch(alle, /Eine Förderung kann den Eigenanteil senken/);
+});
+
+test('Auflage beim Industriestrompreis: Basis-Beihilfe, 48 Monate, keine Doppelförderung', () => {
+  assert.ok(dekarbSeite.includes('binnen 48 Monaten nach Gewährung mindestens die Hälfte der Basis-Beihilfe in Dekarbonisierungsmaßnahmen investieren'));
+  assert.ok(dekarbSeite.includes('Dieselbe Maßnahme darf keine weitere Beihilfe erhalten.'));
+  assert.doesNotMatch(startseite + dekarbSeite, /Hälfte der Beihilfe in (neue|Anlagen)|Stromsystemkosten senken/);
+  assert.ok(startseite.includes('Antragsberechtigt sind Unternehmen aus 91 festgelegten Wirtschaftszweigen, der Antrag läuft über das BAFA, und einen Rechtsanspruch gibt es nicht.'));
+});
+
+test('Entwurf zu § 9 EnEfG mit Spanne, Frist und Ausnahme; dena-Werte ohne unbelegte Balken', () => {
+  assert.match(startseite, /<td>2,77 bis 23,6 GWh, binnen drei Monaten nach dem Audit, jährlich fortschreiben<\/td>/);
+  assert.ok(startseite.includes('nach dem Entwurf entfällt mit einem solchen System auch die Pflicht zum Umsetzungsplan'));
+  assert.doesNotMatch(analyseSeite, /Kälte, Kühlwasser', wert|Wärmeversorgung', wert|Datenbasis: dena/);
+  assert.doesNotMatch(startseite, /Im BAFA-Beispiel reduziert/);
+});

@@ -34,7 +34,7 @@ const angebote = [
   {
     name: 'Energie-Quickcheck',
     price: 'auf Anfrage',
-    priceNote: 'zzgl. USt. und Reisekosten · In Baden-Württemberg über EnergizeBW förderfähig, bei der Antragstellung unterstützen wir kostenlos',
+    priceNote: 'zzgl. USt. und Reisekosten · Ob eine Förderung infrage kommt, prüfen wir vor der Beauftragung und unterstützen beim Antrag kostenlos.',
     lead: 'Online-Abstimmung, ein Tag Begehung, danach ein Maßnahmen- und Investitionsplan mit Rangfolge. Für Betriebe, die Kosten senken wollen – nicht für die Pflicht.',
     points: [
       'Mindestens 20.000 € Einsparpotenzial pro Jahr als Zielgröße',
@@ -51,7 +51,7 @@ const angebote = [
     lead: 'Das vollständige Audit nach DIN EN 16247-1, Ausgabe November 2022: Begehung, Analyse, Bericht und Abschlussbesprechung. Erfüllt die Pflicht nach EDL-G.',
     points: [
       'Mindestens 90 Prozent des Gesamtverbrauchs untersucht',
-      'Bewertung nach Kapitalwertmethode gemäß BAFA-Vorgabe',
+      'Bewertung nach der Kapitalwertmethode, wie § 8a EDL-G sie vorschreibt',
       'Maßnahmenliste als Grundlage für Ihren Umsetzungsplan nach § 9 EnEfG',
       'Rückfragen zum Bericht bis drei Monate nach der Abschlussbesprechung inklusive',
     ],
@@ -61,12 +61,12 @@ const angebote = [
   {
     name: 'Audit + 48 Monate Begleitung',
     price: '8.500 €',
-    priceNote: 'zzgl. USt. und Reisekosten · Eine Förderung kann den Eigenanteil senken. Was für Sie infrage kommt, prüfen wir vor der Beauftragung.',
+    priceNote: 'zzgl. USt. und Reisekosten · Pflichtaudits fördert das BAFA nicht. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.',
     lead: 'Das vollständige Energieaudit – und danach vier Jahre erreichbar bleiben: für Rückfragen zur Umsetzung, zu Förderungen und zur nächsten Prüfung.',
     points: [
       'Bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr',
       'Erstellung von bis zu zwei Förderanträgen',
-      'Jährliche Fortschreibung Ihres Umsetzungsplans nach § 9 EnEfG',
+      'Jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)',
     ],
     cta: 'Audit mit Begleitung besprechen',
     featured: true,
@@ -118,11 +118,11 @@ const faqsPrimary = [
   },
   {
     q: 'Sind wir zu einem Energieaudit verpflichtet?',
-    a: `Nach geltendem Recht verpflichtet das EDL-G Unternehmen, die keine KMU sind, alle vier Jahre zu einem Energieaudit – sofern kein anerkanntes Energie- oder Umweltmanagementsystem besteht. Das EnEfG verlangt zusätzlich ab 2,5 GWh Umsetzungspläne und ab 7,5 GWh ein Managementsystem. Für beide Gesetze liegt ein Regierungsentwurf vor (Kabinett 24. Juni 2026, erste Lesung im Bundestag 24. September 2026); die Schlussabstimmung steht nach unserem Stand vom 5. Dezember 2026 noch aus. Nach dem Entwurf soll die Auditpflicht künftig unabhängig von der Unternehmensgröße ab rund 2,77 Gigawattstunden gelten, die Pflicht zum Managementsystem erst ab rund 23,6 Gigawattstunden. <a href="${url('/blog/energieauditpflicht-enefg/')}">Zur Einordnung der Pflichten</a>.`,
+    a: `Nach geltendem Recht verpflichtet das EDL-G Unternehmen, die keine KMU sind, alle vier Jahre zu einem Energieaudit – sofern kein anerkanntes Energie- oder Umweltmanagementsystem besteht. Unabhängig von der Unternehmensgröße verlangt das EnEfG bei mehr als 2,5 GWh Umsetzungspläne und bei mehr als 7,5 GWh ein Energie- oder Umweltmanagementsystem. Für beide Gesetze liegt ein Regierungsentwurf vor (Kabinett 24. Juni 2026, erste Lesung im Bundestag 24. September 2026); die Schlussabstimmung steht nach unserem Stand vom 5. Dezember 2026 noch aus. Nach dem Entwurf soll die Auditpflicht künftig unabhängig von der Unternehmensgröße ab rund 2,77 Gigawattstunden gelten, die Pflicht zum Managementsystem erst ab rund 23,6 Gigawattstunden. <a href="${url('/blog/energieauditpflicht-enefg/')}">Zur Einordnung der Pflichten</a>.`,
   },
   {
     q: 'Wie wird ein Transformationsplan gefördert?',
-    a: `Über Modul 5 der Bundesförderung für Energie- und Ressourceneffizienz in der Wirtschaft (EEW). Der Zuschuss beträgt je nach Unternehmensgröße 40 Prozent (große), 50 Prozent (mittlere) oder 60 Prozent (kleine Unternehmen) der förderfähigen Beratungskosten, höchstens 60.000 Euro; Teilnehmer an Energieeffizienz- und Klimaschutz-Netzwerken erhalten einen Aufschlag. Beantragt wird beim Projektträger VDI/VDE-IT vor Beginn des Vorhabens. <a href="${url('/dekarbonisierung/')}">Mehr zur Dekarbonisierung</a>.`,
+    a: `Über Modul 5 der Bundesförderung für Energie- und Ressourceneffizienz in der Wirtschaft (EEW). Der Zuschuss beträgt je nach Unternehmensgröße 40 Prozent (große), 50 Prozent (mittlere) oder 60 Prozent (kleine Unternehmen) der förderfähigen Beratungskosten, höchstens 60.000 Euro. Für Teilnehmer an Energieeffizienz- und Klimaschutz-Netzwerken steigt die Quote um 10 Prozentpunkte und der Höchstbetrag auf 90.000 Euro. Der Antrag geht an den Projektträger VDI/VDE-IT; beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt. <a href="${url('/dekarbonisierung/')}">Mehr zur Dekarbonisierung</a>.`,
   },
   {
     q: 'Was erhalten wir am Ende?',
@@ -185,7 +185,7 @@ const faqsRest = [
   },
   {
     q: 'Gibt es Fördermöglichkeiten?',
-    a: 'Für Pflichtaudits nach EDL-G gibt es laut BAFA keine Förderung – die Durchführung ist gesetzlich vorgeschrieben. Eine Ausnahme nennt das BAFA für Unternehmen mit höchstens 500.000 Kilowattstunden Jahresverbrauch: Dort kommt eine Förderung über die Richtlinie Energieberatung für Nichtwohngebäude, Anlagen und Systeme in Betracht. Für freiwillige Leistungen gibt es eigene Programme, etwa diese Energieberatungsförderung mit 50 Prozent Zuschuss, Transformationspläne nach EEW Modul 5 mit 40 bis 60 Prozent und in Baden-Württemberg EnergizeBW. Was für Sie infrage kommt, klären wir vor der Beauftragung – eine pauschale Zusage lässt sich daraus nicht ableiten.',
+    a: 'Für Pflichtaudits nach EDL-G gibt es laut BAFA keine Förderung – die Durchführung ist gesetzlich vorgeschrieben. Eine Ausnahme nennt das BAFA für Unternehmen mit höchstens 500.000 Kilowattstunden Jahresverbrauch: Dort kommt eine Förderung über die Richtlinie Energieberatung für Nichtwohngebäude, Anlagen und Systeme in Betracht. Für freiwillige Leistungen gibt es eigene Programme: Ein freiwilliges Energieaudit fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro, Transformationspläne nach EEW Modul 5 mit 40 bis 60 Prozent. In beiden Programmen darf erst nach der Bewilligung beauftragt werden. Was für Sie infrage kommt, klären wir vor der Beauftragung – eine pauschale Zusage lässt sich daraus nicht ableiten.',
   },
   {
     q: 'Findet das Audit bei uns vor Ort statt?',
@@ -193,7 +193,7 @@ const faqsRest = [
   },
   {
     q: 'Müssen wir wirklich jeden Standort auditieren?',
-    a: 'In der Regel nicht. Das vom BAFA beschriebene Multi-Site-Verfahren erlaubt es, vergleichbare Standorte zu Clustern zusammenzufassen und daraus eine Stichprobe zu untersuchen – die Wurzel aus der Anzahl der Standorte je Cluster, aufgerundet auf die nächste ganze Zahl. Standorte, die zusammen unter zehn Prozent des Gesamtverbrauchs liegen, bleiben unberücksichtigt; nicht vergleichbare Standorte werden einzeln betrachtet. Im BAFA-Beispiel reduziert das zwölf Standorte auf sechs zu untersuchende. Wichtig: Das Verfahren setzt vergleichbare Standorte voraus und ist bei Produktionsstätten und Krankenhäusern meist nicht anwendbar. Der Gesamtenergieverbrauch bleibt in jedem Fall vollständig zu erfassen.',
+    a: 'In der Regel nicht. Das vom BAFA beschriebene Multi-Site-Verfahren erlaubt es, vergleichbare Standorte zu Clustern zusammenzufassen und daraus eine Stichprobe zu untersuchen – die Wurzel aus der Anzahl der Standorte je Cluster, aufgerundet auf die nächste ganze Zahl. Standorte, die zusammen unter zehn Prozent des Gesamtverbrauchs liegen, bleiben unberücksichtigt; nicht vergleichbare Standorte werden einzeln betrachtet. In unserem Rechenbeispiel nach der BAFA-Systematik werden aus zwölf Standorten sechs zu untersuchende. Wichtig: Das Verfahren setzt vergleichbare Standorte voraus und ist bei Produktionsstätten und Krankenhäusern meist nicht anwendbar. Der Gesamtenergieverbrauch bleibt in jedem Fall vollständig zu erfassen.',
   },
   {
     q: 'Zählt nur unser Stromverbrauch?',
@@ -213,7 +213,7 @@ const faqsRest = [
   },
   {
     q: 'Profitieren wir automatisch vom Industriestrompreis?',
-    a: `Nein. Die Regelung richtet sich an bestimmte energieintensive Branchen. Ein Energieaudit allein begründet keinen Anspruch. <a href="${url('/blog/industriestrompreis-2026/')}">Was die 5-Cent-Marke bedeutet</a>.`,
+    a: `Nein. Antragsberechtigt sind Unternehmen aus 91 festgelegten Wirtschaftszweigen, der Antrag läuft über das BAFA, und einen Rechtsanspruch gibt es nicht. <a href="${url('/industriestrompreis/')}">Berechtigung und Entlastung berechnen</a>.`,
   },
   {
     q: 'Wie bereiten wir die Beauftragung vor?',
@@ -241,8 +241,8 @@ const schema = [
 ---
 
 <Base
-  title="Energieeffizienzanalyse und Dekarbonisierung | BESS Consulting"
-  description="Energieeffizienzanalyse, Energieaudit nach DIN EN 16247-1 und wirtschaftliche Dekarbonisierung mit gefördertem Transformationsplan. Ingenieurbüro bei Karlsruhe."
+  title="Energieeffizienzanalyse, Dekarbonisierung | BESS Consulting"
+  description="Energieeffizienzanalyse, Energieaudit nach DIN EN 16247-1 und Dekarbonisierung mit gefördertem Transformationsplan. Ingenieurbüro bei Karlsruhe."
   pfad="/"
   schema={schema}
   ogTitel="Energieeffizienz analysieren. Wirtschaftlich dekarbonisieren. | BESS Consulting"
@@ -561,7 +561,7 @@ const schema = [
               <ul class="pf-punkte">
                 <li>Einführung und Aufrechterhaltung eines Energiemanagementsystems nach DIN EN ISO 50001 – als Coaching, damit Ihr Team es selbst trägt</li>
                 <li>Interne Audits, energetische Bewertung und Energie-Compliance-Bewertung</li>
-                <li>Wirtschaftlichkeitsrechnung nach DIN EN 17463 (ValERI)</li>
+                <li>Wirtschaftlichkeitsrechnung nach DIN EN 17463 (VALERI)</li>
                 <li>Umsetzungspläne nach § 9 EnEfG erstellen – oder als unabhängiger Energieauditor bestätigen, wenn das Audit nicht von uns stammt</li>
                 <li>Einführung von Energiemonitoring-Software, zuletzt an drei Standorten 2025–2026</li>
               </ul>
@@ -576,14 +576,14 @@ const schema = [
                   </thead>
                   <tbody>
                     <tr><th scope="row">Energieaudit alle vier Jahre (EDL-G)</th><td>Nicht-KMU</td><td>über 2,77 GWh</td></tr>
-                    <tr><th scope="row">Umsetzungspläne (§&nbsp;9&nbsp;EnEfG)</th><td>über 2,5 GWh</td><td>über 2,77 GWh</td></tr>
+                    <tr><th scope="row">Umsetzungspläne (§&nbsp;9&nbsp;EnEfG)</th><td>über 2,5 GWh</td><td>2,77 bis 23,6 GWh, binnen drei Monaten nach dem Audit, jährlich fortschreiben</td></tr>
                     <tr><th scope="row">Energie- oder Umweltmanagement­system (§&nbsp;8&nbsp;EnEfG)</th><td>über 7,5 GWh</td><td>über 23,6 GWh</td></tr>
                   </tbody>
                 </table>
               </div>
               <p class="pf-quelle">
                 GWh: durchschnittlicher Gesamtendenergieverbrauch aller Energieträger der letzten drei
-                Kalenderjahre. ISO 50001 oder EMAS können die Auditpflicht ersetzen.
+                Kalenderjahre. ISO 50001 oder EMAS können die Auditpflicht ersetzen; nach dem Entwurf entfällt mit einem solchen System auch die Pflicht zum Umsetzungsplan.
               </p>
               <p class="pf-novelle">
                 <span class="duty-flag is-hell">Novelle im Verfahren</span>
@@ -611,9 +611,10 @@ const schema = [
                 Für die Verbrauchsjahre 2026 bis 2028 entlastet der Industriestrompreis bestimmte
                 energieintensive Branchen. Im Tandem mit einem Juristen für Energierecht prüfen wir, ob
                 Ihr Unternehmen begünstigt ist, und planen die Investitionen, mit denen die Auflage
-                erfüllt wird: mindestens die Hälfte der Beihilfe in Anlagen, die Stromsystemkosten senken.
+                erfüllt wird: binnen 48 Monaten mindestens die Hälfte der Basis-Beihilfe in Dekarbonisierung,
+                für Maßnahmen, die keine weitere Förderung erhalten.
               </p>
-              <a class="textlink" href={url('/blog/industriestrompreis-2026/')}>Was die 5 Cent bedeuten</a>
+              <a class="textlink" href={url('/industriestrompreis/')}>Berechtigung prüfen, Entlastung berechnen</a>
             </div>
             <div>
               <h4>TGA und Projektleitung</h4>

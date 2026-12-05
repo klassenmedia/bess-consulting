@@ -39,14 +39,13 @@ const querschnitt = [
   'Eigenstromerzeugung',
 ];
 
-// Typische Einsparpotenziale je Querschnittstechnologie, Datenbasis dena
-// (übernommen aus Flyer und Corporate-Design-Handbuch BESS Consulting)
+// Häufig erreichbare Einsparpotenziale nach der dena-Broschüre „Energieeffizienz in kleinen und
+// mittleren Unternehmen“ (Stand 12/2013). Kälte/Kühlwasser steht dort nicht und ist deshalb entfallen.
 const potenziale = [
   { name: 'Beleuchtung', wert: 70 },
   { name: 'Druckluft', wert: 50 },
-  { name: 'Wärmeversorgung', wert: 30 },
+  { name: 'Prozesswärme', wert: 30 },
   { name: 'Pumpensysteme', wert: 30 },
-  { name: 'Kälte, Kühlwasser', wert: 30 },
   { name: 'Lüftung', wert: 25 },
 ];
 
@@ -83,7 +82,7 @@ const fragen = [
   },
   {
     q: 'Wird eine Energieeffizienzanalyse gefördert?',
-    a: 'Freiwillige Energieberatungen können über die Bundesförderung Energieberatung für Nichtwohngebäude, Anlagen und Systeme mit 50 Prozent bezuschusst werden; die Höchstbeträge hängen von den jährlichen Energiekosten ab. Für gesetzlich vorgeschriebene Energieaudits gibt es grundsätzlich keine Förderung. In Baden-Württemberg kommt für den Quickcheck EnergizeBW infrage. Förderanträge sind vor der Beauftragung zu stellen; wir prüfen das vorab und unterstützen beim Antrag.',
+    a: 'Ein freiwilliges Energieaudit nach DIN EN 16247-1 fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro. Für gesetzlich vorgeschriebene Energieaudits gibt es grundsätzlich keine Förderung. Quickcheck und Potenzialanalysen fallen nicht unter dieses Programm. Beauftragt werden darf erst nach der Bewilligung; wir prüfen das vorab und unterstützen beim Antrag.',
   },
   {
     q: 'Wie läuft ein Energie-Quickcheck ab?',
@@ -134,8 +133,8 @@ const schema = [
 ---
 
 <Base
-  title="Energieeffizienzanalyse für Industrie und Gewerbe | BESS Consulting"
-  description="Energieeffizienzanalyse vom Ingenieur: Quickcheck mit Einsparpotenzialgarantie, Energieaudit nach DIN EN 16247-1 ab 4.800 €, Potenzialanalysen für Druckluft und Wärme."
+  title="Energieeffizienzanalyse für Unternehmen | BESS Consulting"
+  description="Energieeffizienzanalyse vom Ingenieur: Energie-Quickcheck, Energieaudit nach DIN EN 16247-1 ab 4.800 €, Potenzialanalysen für Druckluft, Dampf und Wärme."
   pfad={pfad}
   schema={schema}
 >
@@ -228,7 +227,7 @@ const schema = [
       <h2 id="potenzial-titel">Typische <span class="hl">Einspar­potenziale</span></h2>
       <p class="lead">So viel Energie lässt sich je nach Anlage typischerweise einsparen. Wo Ihr Betrieb liegt, zeigt die Analyse.</p>
     </div>
-    <div class="balken" role="img" aria-label={`Typische Einsparpotenziale: ${potenziale.map((p) => `${p.name} ${p.wert} Prozent`).join(', ')}. Datenbasis: dena`}>
+    <div class="balken" role="img" aria-label={`Typische Einsparpotenziale: ${potenziale.map((p) => `${p.name} ${p.wert} Prozent`).join(', ')}. Quelle: dena, 2013`}>
       {
         potenziale.map((p) => (
           <div class="balken-zeile" aria-hidden="true">
@@ -237,7 +236,7 @@ const schema = [
           </div>
         ))
       }
-      <p class="pf-quelle">Typische Einsparpotenziale, Datenbasis: dena</p>
+      <p class="pf-quelle">Häufig erreichbare Einsparpotenziale, jeweils bis zu; Quelle: dena, Energieeffizienz in KMU (2013)</p>
     </div>
   </section>
 

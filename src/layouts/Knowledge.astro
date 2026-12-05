@@ -3,7 +3,10 @@
 // und strukturierte Daten überall gleich sind.
 import Base from './Base.astro';
 const { title, description, pfad, schema = [], ogTyp = 'website' } = Astro.props;
+// Die Marke nur anhängen, wenn der Titel in der Suche nicht abgeschnitten wird.
+const TITEL_MAX = 60;
+const mitMarke = `${title} | BESS Consulting`;
 ---
-<Base title={`${title} | BESS Consulting`} description={description} pfad={pfad} schema={schema} ogTyp={ogTyp}>
+<Base title={mitMarke.length <= TITEL_MAX ? mitMarke : title} description={description} pfad={pfad} schema={schema} ogTitel={mitMarke} ogTyp={ogTyp}>
   <slot />
 </Base>

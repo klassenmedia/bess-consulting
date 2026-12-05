@@ -65,7 +65,7 @@ const leistungen = [
   },
   {
     t: 'Industriestrompreis',
-    c: 'Die Auflage, mindestens die Hälfte der Beihilfe zu investieren, lässt sich mit Dekarbonisierungsmaßnahmen erfüllen – geprüft im Tandem mit einem Juristen für Energierecht.',
+    c: 'Die Auflage, binnen 48 Monaten mindestens die Hälfte der Basis-Beihilfe in Dekarbonisierung zu investieren, lässt sich mit Maßnahmen aus dem Transformationsplan erfüllen – geprüft im Tandem mit einem Juristen für Energierecht.',
   },
 ];
 
@@ -81,7 +81,7 @@ const fragen = [
   },
   {
     q: 'Wie hoch ist die Förderung für einen Transformationsplan?',
-    a: 'Der Zuschuss nach EEW Modul 5 beträgt 40 Prozent der förderfähigen Kosten für große, 50 Prozent für mittlere und 60 Prozent für kleine Unternehmen, höchstens 60.000 Euro je Vorhaben. Teilnehmer an Energieeffizienz- und Klimaschutz-Netzwerken erhalten einen Aufschlag. Beantragt wird beim Projektträger VDI/VDE-IT vor Beginn des Vorhabens.',
+    a: 'Der Zuschuss nach EEW Modul 5 beträgt 40 Prozent der förderfähigen Kosten für große, 50 Prozent für mittlere und 60 Prozent für kleine Unternehmen, höchstens 60.000 Euro je Vorhaben. Für Teilnehmer an Energieeffizienz- und Klimaschutz-Netzwerken steigt die Quote um 10 Prozentpunkte und der Höchstbetrag auf 90.000 Euro. Der Antrag geht an den Projektträger VDI/VDE-IT; beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt.',
   },
   {
     q: 'Lohnt sich eine Großwärmepumpe in der Industrie?',
@@ -93,7 +93,7 @@ const fragen = [
   },
   {
     q: 'Was hat der Industriestrompreis mit Dekarbonisierung zu tun?',
-    a: 'Begünstigte Unternehmen müssen mindestens die Hälfte der Beihilfe in neue oder modernisierte Anlagen investieren, die Stromsystemkosten senken, ohne den Einsatz fossiler Brennstoffe zu erhöhen. Effizienz- und Dekarbonisierungsmaßnahmen aus einem Transformationsplan sind dafür ein naheliegender Weg.',
+    a: 'Begünstigte Unternehmen müssen binnen 48 Monaten nach Gewährung mindestens die Hälfte der Basis-Beihilfe in Dekarbonisierungsmaßnahmen investieren: erneuerbare Erzeugung, Energieeffizienz, nachfrageseitige Flexibilität oder Infrastruktur. Dieselbe Maßnahme darf keine weitere Beihilfe erhalten. Maßnahmen aus einem Transformationsplan sind dafür ein naheliegender Weg.',
   },
 ];
 
@@ -136,7 +136,7 @@ const schema = [
 ---
 
 <Base
-  title="Dekarbonisierung für Unternehmen: Transformationsplan | BESS Consulting"
+  title="Dekarbonisierung und Transformationsplan | BESS Consulting"
   description="Wirtschaftlich dekarbonisieren: geförderte Transformationspläne (bis 60 %), Großwärmepumpen, Abwärmenutzung und klimaneutrale Energieversorgungskonzepte."
   pfad={pfad}
   schema={schema}
@@ -196,7 +196,7 @@ const schema = [
   <section class="thema-block shell" id="foerderung" aria-labelledby="foerderung-titel">
     <div class="thema-kopf">
       <h2 id="foerderung-titel">Förderung im Überblick</h2>
-      <p class="lead">Welche Programme greifen, prüfen wir vor der Beauftragung. Anträge sind vor Vorhabensbeginn zu stellen.</p>
+      <p class="lead">Welche Programme greifen, prüfen wir vor der Beauftragung. In der Regel darf ein Auftrag erst nach der Bewilligung erteilt werden.</p>
     </div>
     <div class="vergleich-rahmen">
       <table class="vergleich">
@@ -208,22 +208,22 @@ const schema = [
           <tr>
             <th scope="row">EEW Modul 5</th>
             <td>Transformationsplan zur Treibhausgasneutralität</td>
-            <td><strong>40 / 50 / 60 Prozent</strong> für große, mittlere und kleine Unternehmen, höchstens 60.000 €; Aufschlag für Netzwerkteilnehmer</td>
+            <td><strong>40 / 50 / 60 Prozent</strong> für große, mittlere und kleine Unternehmen, höchstens 60.000 €; für Netzwerkteilnehmer 10 Prozentpunkte mehr, höchstens 90.000 €</td>
           </tr>
           <tr>
-            <th scope="row">EEW Module 1 bis 4</th>
-            <td>Investitionen: Querschnittstechnologien, Prozesswärme aus erneuerbaren Energien, Mess- und Regeltechnik, Anlagen- und Prozessoptimierung</td>
-            <td>Zuschuss oder Kredit mit Tilgungszuschuss, Quote je nach Modul und Unternehmensgröße</td>
+            <th scope="row">EEW Module 1 bis 4 und 6</th>
+            <td>Investitionen: Querschnittstechnologien, Prozesswärme aus erneuerbaren Energien, Mess-, Steuer- und Regeltechnik mit Energiemanagement-Software, Anlagen- und Prozessoptimierung, Elektrifizierung kleiner Unternehmen</td>
+            <td>Zuschuss (BAFA) oder Kredit mit Tilgungszuschuss (KfW), Quote je nach Modul und Unternehmensgröße; Modul 1 nur für KMU, Modul 6 nur für kleine Unternehmen</td>
           </tr>
           <tr>
             <th scope="row">Energieberatung für Nichtwohngebäude, Anlagen und Systeme</th>
-            <td>Freiwillige Energieberatung, etwa Energieaudit oder Sanierungskonzept</td>
-            <td><strong>50 Prozent</strong>, Höchstbetrag abhängig von den Energiekosten</td>
+            <td>Freiwilliges Energieaudit oder Sanierungskonzept für ein Nichtwohngebäude</td>
+            <td><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 €, beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>
           </tr>
           <tr>
             <th scope="row">EnergizeBW</th>
             <td>Energiefahrpläne für Standorte in Baden-Württemberg</td>
-            <td>Zuschuss für Beratungsleistungen; bei der Antragstellung unterstützen wir kostenlos</td>
+            <td>50 Prozent für KMU, 30 Prozent für größere Unternehmen, höchstens 50.000 €; Anträge im laufenden Aufruf bis 15.12.2026</td>
           </tr>
         </tbody>
       </table>
