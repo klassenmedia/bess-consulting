@@ -1,0 +1,94 @@
+# V9: Waldemars Fassung als Grundlage für die eigene Domain
+
+Stand: 05.12.2026 · Zweig `v9-waldemar` · Vorgänger: `docs/plans/V8-DESIGN-SEO-GEO.md`
+
+## Auftrag
+
+Waldemar Brauer hat die Seite im Dezember 2026 selbst überarbeitet (Ordner
+`Website_Relaunch_2027`, Notizen in `docs/UEBERARBEITUNG-2026-12.md`). Andreas hat am
+05.12.2026 entschieden: Waldemars Optik und Aufbau sind die Grundlage. Aus V8 kommen die
+Industriestrompreis-Seite mit Rechner und der korrigierte Fachbeitrag dazu, in seiner Optik.
+Die Mängel aus der Prüfung werden behoben, damit die Fassung auf die eigene Domain kann.
+
+## Ergebnis der Prüfung von Waldemars Fassung
+
+Trägt bereits: eine h1 je Seite, keine Überschriftensprünge, keine toten Links, gültige
+strukturierte Daten je Seite, Indexierung hängt am Schalter `PUBLIC_INDEXABLE`, robots.txt
+lässt im Livebetrieb Such- und KI-Crawler zu, keine Inline-Skripte, kein Überlauf am Handy.
+
+Zu beheben:
+
+| Nr. | Befund | Maßnahme |
+|---|---|---|
+| 1 | `llms.txt` und `sitemap.xml` geben in der Vorschau alle Preise und Adressen aus | an den Schalter hängen, Test `tests/vorschau.test.mjs` |
+| 2 | Seitentitel 62 bis 87 Zeichen, mehrere Beschreibungen über 160 | kürzen, Test auf Länge im gebauten Kopf |
+| 3 | Porträt 982 KB, Hallenbild 536 KB, beide ohne Breite und Höhe | verkleinern, Maße setzen |
+| 4 | Alter Fachbeitrag zum Industriestrompreis (Stand 10.09.2026, „5 Cent“) | korrigierten Beitrag aus V8 übernehmen |
+| 5 | Keine Seite zum Industriestrompreis, Feld 4 des Portfolios ohne Ziel | Seite mit Rechner aus V8 in Waldemars Optik |
+| 6 | Hinweis „Konzeptentwurf“ im Fuß steht auch im Livebetrieb | nur in der Vorschau zeigen |
+| 7 | Beschriftung im Energieflussbild am Handy sehr klein | Schrift im Bild vergrößern |
+| 8 | Preise und Garantie nur mit Teilbegriffen getestet | ganze Zeilen festhalten |
+| 9 | `site.js` und `isp.js` ein Jahr im Browser-Zwischenspeicher, ohne Versionsnamen | Laufzeit für Skripte auf einen Tag |
+| 10 | Rechtsseiten ohne Beschreibung, Kopf abweichend vom Rest | Beschreibung ergänzen, bleiben gesperrt |
+| 11 | Funde aus dem Faktencheck (Förderquoten, Schwellen, Fristen) | nach Eingang des Berichts einarbeiten |
+
+## Threat Model
+
+Statische Seite ohne Server-Logik, ohne Formulare, ohne Speicherung.
+
+(a) Angreifer-Szenarien
+- Fremder Quelltext: Waldemars Archiv bringt Code mit, der im Browser der Besucher läuft.
+- Präparierter Link: Sprungmarke oder Eingabe im Rechner soll Skript ausführen.
+- Vorschau wird gefunden: Suchmaschine oder KI-Dienst übernimmt Preise und Rechtstexte,
+  die nicht freigegeben sind.
+- Fehler statt Angriff: falscher Betrag, verlorene Bedingung oder falsche Frist landet beim Kunden.
+
+(b) Untrusted Inputs
+1. Archiv `BESS-Webseite-Quellcode-2026-12.zip` (Quelltext, Bilder)
+2. Eingaben im Rechner: Verbrauch, SPK-Mengen, Referenzpreis, Suchtext
+3. Sprungmarke in der Adresse (`site.js`, öffnet Aufklapper)
+4. Artikeltexte in `articles.json`, die als HTML eingesetzt werden
+5. Werte, die der Rechner in den E-Mail-Link schreibt
+
+(c) Worst Case
+Ein Kunde verlässt sich auf einen falschen Betrag oder eine verkürzte Zusage (Honorar,
+Garantie, Förderquote, Antragsfrist). Zweitschlimmster Fall: Skript eines Dritten läuft auf
+der Domain von BESS.
+
+(d) Gegenmaßnahmen je Input
+1. Archiv getrennt entpackt, `site.js` gegen den alten Stand verglichen (einzige Ergänzung:
+   Aufklapper öffnen), `package.json` und Lockfile unverändert, Semgrep und gitleaks über den
+   ganzen Zweig, `npm audit`.
+2. Rechner schreibt nur per `textContent`, Zahlen werden geparst und begrenzt; Formel in
+   `public/isp-formel.js` mit Tests gegen die BAFA-Beispiele.
+3. Sprungmarke geht nur in `getElementById`, kein Selektor, kein HTML.
+4. Artikeltexte kommen nur aus dem Repo; kein Fremdinhalt zur Laufzeit.
+5. E-Mail-Link wird mit `encodeURIComponent` gebaut.
+- Übergreifend: CSP `script-src 'self'` in `public/.htaccess`, keine Inline-Skripte (Test),
+  Vorschau gesperrt über Meta-Tag, robots.txt, leere Sitemap, leere llms.txt und
+  `X-Robots-Tag`. Zahlen und Zusagen als ganze Zeilen in `tests/inhalte.test.mjs`.
+  Security-Review im vollen Umfang vor dem Merge.
+
+## Arbeitsschritte
+
+1. Waldemars Fassung unverändert übernehmen (`b1b965e`)
+2. Gerüst: Vorschau-Sperre für llms.txt und Sitemap, Skripte und Vorschaubild je Seite,
+   Entwurfs-Hinweis nur in der Vorschau
+3. Industriestrompreis: Formel, Suche, Sektorliste und Tests aus V8, Seite in Waldemars Optik
+4. Fachbeitrag aus V8, Verweise in Portfolio, Fuß, Sitemap, llms.txt
+5. Titel, Beschreibungen, Bilder, Energieflussbild, Inhaltstests
+6. Faktencheck einarbeiten
+7. Scanner, Screenshots an Andreas, Security-Review, PR
+
+## Vor dem Livegang offen (nicht Teil dieses Zweigs)
+
+- Impressum und Datenschutz sind Arbeitsfassungen: USt-IdNr., Kammerangaben, Hoster, Calendly-AVV
+- Waldemar bestätigt Preise, Kontingente der 48-Monate-Begleitung, Garantietext
+- `X-Robots-Tag` aus `public/.htaccess` nehmen, mit `PUBLIC_INDEXABLE=true` bauen
+- Stand der EnEfG-Novelle am Veröffentlichungstag prüfen
+- Waldemars offene Punkte aus `docs/UEBERARBEITUNG-2026-12.md` (öffentliche E-Mail-Adresse,
+  Kundennamen, LinkedIn/Xing für `sameAs`, Logo als SVG, Herkunft `industrial.webp`)
+
+## Stand
+
+Wird am Ende des Zweigs ergänzt.
