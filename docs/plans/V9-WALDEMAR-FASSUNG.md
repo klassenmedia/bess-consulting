@@ -129,6 +129,10 @@ Offen, nicht blockierend:
 - Tests fehlen für `site.js`-Sprungmarke, Mail-Link-Kodierung, Inline-Skripte auf allen Seiten,
   EnergizeBW-Frist und Prüfungsvermerk-Anzeige
 - Mit dem Kurz-CTA auf der ISP-Seite entfiel „Ein Angebot, in dem der Umfang schriftlich festgehalten ist“
+- Preistabelle der Analyseseite nennt die Garantie nur kurz („ab 200.000 €“); volle Bedingungen stehen in der FAQ derselben Seite, kein Test auf die Zelle
+- EnergizeBW-Zeile auf der Dekarbonisierungs-Seite veraltet nach dem 15.12.2026
+
+Nachprüfung (voll): FREIGABE, 83/83 Tests, Scanner sauber.
 
 ## Vor dem Livegang offen (nicht Teil dieses Zweigs)
 
@@ -142,4 +146,6 @@ Offen, nicht blockierend:
 
 ## Stand
 
-Wird am Ende des Zweigs ergänzt.
+05.12.2026: Zweig `v9-waldemar` nach FREIGABE per PR in `main` gemergt; Vorschau auf GitHub Pages
+(noindex). Nächste Schritte: Antworten von Waldemar auf die Fragen oben, Rechtstexte, dann Livegang
+auf der eigenen Domain nach der Liste „Vor dem Livegang offen“.
