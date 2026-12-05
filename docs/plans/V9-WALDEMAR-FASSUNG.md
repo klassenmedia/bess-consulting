@@ -111,6 +111,25 @@ Rechtslage, Stand der Novelle, Bußgelder, Multi-Site und Modul-5-Quoten stimmte
 - Kälte/Kühlwasser −30 % war im Flyer; mit Quelle wieder aufnehmen oder weglassen
 - EnergizeBW: Nach dem 15.12.2026 Zeile entfernen oder neuen Aufruf eintragen
 
+## Security-Review vom 05.12.2026
+
+Erster Lauf (voll): BLOCKIERT wegen HOCH (llms.txt ohne Reisekosten, Standort-Ausnahme und
+Garantiebedingungen). Behoben samt MITTEL-Funden (JSON-LD, 600-€-Grenze, Garantie Analyseseite,
+Abnahmestellen). Sicherheit ohne Fund; Semgrep, gitleaks, npm audit sauber.
+
+Offen, nicht blockierend:
+- Jurist-Tandem: Waldemar bestätigt Kooperation; Rechtsberatung liegt beim Juristen (RDG)
+- `X-Robots-Tag` in `public/.htaccess` ist nicht an `PUBLIC_INDEXABLE` gekoppelt; beim Livegang
+  entfernen oder per Build-Schritt prüfen
+- Meta-Beschreibung Dekarbonisierung „bis 60 %“ ohne Netzwerk-Aufschlag
+- `scripts/bilder.py` erzeugt noch `og-start.png` mit „50+ Energieaudits“; anpassen oder entfernen
+- Calendly-iframe: `referrerPolicy` auf `strict-origin`, `sandbox` prüfen
+- Datenschutz-Entwurf nennt eine „Animationsbibliothek“, die es nicht gibt
+- `isp.js`: `waehle()` ruft `rechne()` auch, wenn der Rechner nicht gestartet ist (TypeError)
+- Tests fehlen für `site.js`-Sprungmarke, Mail-Link-Kodierung, Inline-Skripte auf allen Seiten,
+  EnergizeBW-Frist und Prüfungsvermerk-Anzeige
+- Mit dem Kurz-CTA auf der ISP-Seite entfiel „Ein Angebot, in dem der Umfang schriftlich festgehalten ist“
+
 ## Vor dem Livegang offen (nicht Teil dieses Zweigs)
 
 - Impressum und Datenschutz sind Arbeitsfassungen: USt-IdNr., Kammerangaben, Hoster, Calendly-AVV
