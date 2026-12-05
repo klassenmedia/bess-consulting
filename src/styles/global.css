@@ -1178,7 +1178,7 @@ details .pf-novelle,
 .pflicht-tabelle tbody th { font-weight: 600; color: var(--ink); }
 .pflicht-tabelle td {
   font-family: var(--font-kopf); font-weight: 700; color: var(--deep);
-  white-space: nowrap; font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; overflow-wrap: break-word;
 }
 .pflicht-tabelle td:last-child { color: var(--teal-dark); }
 
@@ -1285,8 +1285,8 @@ details .pf-novelle,
 .thema-kopf p { margin: 0; max-width: 60ch; }
 
 .vergleich-rahmen { overflow-x: auto; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow-md); }
-.vergleich { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
-.vergleich th, .vergleich td { padding: 16px 18px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.vergleich { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.vergleich th, .vergleich td { padding: 16px 18px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); hyphens: auto; overflow-wrap: break-word; }
 .vergleich thead th {
   border-top: 0; background: var(--deep); color: #fff;
   font-family: var(--font-kopf); font-size: 18px; font-weight: 700;
@@ -1295,6 +1295,17 @@ details .pf-novelle,
 .vergleich tbody th { width: 18%; font-family: var(--font-kopf); font-size: 15px; font-weight: 600; color: var(--teal-dark); }
 .vergleich td { color: var(--muted); }
 .vergleich td strong { color: var(--ink); }
+
+/* Am Handy stapeln sich die Spalten, jede Zelle trägt ihre Spaltenüberschrift selbst */
+@media (max-width: 720px) {
+  .vergleich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .vergleich, .vergleich tbody, .vergleich tr, .vergleich th, .vergleich td { display: block; width: auto; }
+  .vergleich tr { border-top: 1px solid var(--line); padding-bottom: 10px; }
+  .vergleich tr:first-child { border-top: 0; }
+  .vergleich tbody th { width: auto; padding: 14px 16px 6px; border-top: 0; font-size: 16px; color: var(--deep); hyphens: manual; }
+  .vergleich td { border-top: 0; padding: 6px 16px; }
+  .vergleich td::before { content: attr(data-label); display: block; font-family: var(--font-kopf); font-size: 13px; font-weight: 600; color: var(--teal-dark); }
+}
 
 /* Typische Einsparpotenziale als waagerechte Balken mit Quelle */
 .balken { max-width: 760px; display: grid; gap: 10px; }

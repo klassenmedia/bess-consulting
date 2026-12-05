@@ -125,8 +125,8 @@ test('Garantietext mit allen Bedingungen', () => {
 
 test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
   for (const zeile of [
-    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort jeder Größe, feste Laufzeit vier Jahre, insgesamt 10.000 €, Audit enthalten)</td>',
-    '<td><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
+    '<td data-label="Energieaudit DIN EN 16247-1"><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort jeder Größe, feste Laufzeit vier Jahre, insgesamt 10.000 €, Audit enthalten)</td>',
+    '<td data-label="Energie-Quickcheck"><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
     '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
   ]) {
     assert.ok(analyseSeite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
@@ -146,7 +146,7 @@ const dekarbSeite = ohneNbsp('../src/pages/dekarbonisierung/index.astro');
 test('Förderaussagen mit Deckel und Zeitpunkt der Beauftragung', () => {
   const alle = startseite + analyseSeite + dekarbSeite + artikelText.replace(/\u00a0/g, ' ');
   assert.ok(analyseSeite.includes('Ein freiwilliges Energieaudit nach DIN EN 16247-1 fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro (bei Energiekosten bis 10.000 Euro netto höchstens 600 Euro).'));
-  assert.ok(dekarbSeite.includes('<td><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 € (bei Energiekosten bis 10.000 € netto höchstens 600 €), beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>'));
+  assert.ok(dekarbSeite.includes('<td data-label="Förderung"><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 € (bei Energiekosten bis 10.000 € netto höchstens 600 €), beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>'));
   assert.ok(dekarbSeite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
   assert.ok(startseite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
   assert.doesNotMatch(alle, /Energieberatungsförderung mit 50 Prozent|vor Beginn des Vorhabens|Vorhabensbeginn|Quickcheck EnergizeBW|über EnergizeBW förderfähig/);
@@ -226,7 +226,7 @@ test('Einsparpotenziale mit Kälte/Kühlwasser und bestätigter Quelle', () => {
 });
 
 test('EnergizeBW: Energiefahrplan, Stichtage mehrmals im Jahr, kein Enddatum', () => {
-  assert.ok(dekarbSeite.includes('<td>50 Prozent für KMU, 30 Prozent für größere Unternehmen, höchstens 50.000 €; Anträge zu mehreren Stichtagen im Jahr</td>'));
+  assert.ok(dekarbSeite.includes('<td data-label="Förderung">50 Prozent für KMU, 30 Prozent für größere Unternehmen, höchstens 50.000 €; Anträge zu mehreren Stichtagen im Jahr</td>'));
   assert.doesNotMatch(dekarbSeite, /15\.12\.2026/);
 });
 
@@ -260,7 +260,7 @@ test('Datenschutz behauptet keine noch nicht geschlossenen Verträge', () => {
 
 test('Keine Förderzusage beim Quickcheck, auch nicht in Fachbeiträgen', () => {
   assert.ok(analyseSeite.includes('Quickcheck und Potenzialanalysen fallen nicht unter dieses Programm.'));
-  assert.ok(dekarbSeite.includes('<td>Energiefahrpläne für Standorte in Baden-Württemberg</td>'));
+  assert.ok(dekarbSeite.includes('<td data-label="Wofür">Energiefahrpläne für Standorte in Baden-Württemberg</td>'));
   const artikel = artikelText.replace(/ /g, ' ');
   for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite], ['llms.txt', llmsText], ['Artikel', artikel]]) {
     assert.doesNotMatch(text, /Quick-?check[^.]{0,120}(\bgefördert\b|förderfähig|Förderung über|zuschuss|bezuschuss)/i, `${name}: Förderzusage beim Quickcheck`);
@@ -384,4 +384,18 @@ test('Zertifikate neueste zuerst, Weiterbildung ohne „laufend“', () => {
   assert.deepEqual(jahre, [...jahre].sort((a, b) => b - a), `Reihenfolge ${jahre.join(', ')}`);
   assert.ok(datenText.includes("{ zeit: '2026', text: 'Contracting-Orientierungsberatung (DEN-Akademie)' },"));
   assert.doesNotMatch(datenText, /laufend\)/);
+});
+
+// Tabellen dürfen nicht aus dem Rahmen laufen (Hinweis A. Klassen, 05.12.2026)
+test('Tabellen brechen um und stapeln sich am Handy', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  const tdRegeln = [...css.matchAll(/\.pflicht-tabelle td\s*\{([^}]*)\}/g)].map((m) => m[1]).join(' ');
+  assert.doesNotMatch(tdRegeln, /nowrap/, 'Pflichttabelle: Zellen ohne Umbruch');
+  assert.match(css, /@media \(max-width: 720px\)\s*\{[^@]*\.vergleich td::before\s*\{[^}]*content: attr\(data-label\)/, 'Vergleichstabellen stapeln sich nicht');
+  for (const [name, seite] of [['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite]]) {
+    const tabelle = seite.slice(seite.indexOf('<table class="vergleich"'), seite.indexOf('</table>'));
+    const zellen = [...tabelle.matchAll(/<td\b[^>]*>/g)].map((m) => m[0]);
+    assert.ok(zellen.length > 0, `${name}: keine Zellen`);
+    for (const zelle of zellen) assert.match(zelle, /data-label="[^"]+"/, `${name}: Zelle ohne Beschriftung`);
+  }
 });
