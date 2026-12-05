@@ -218,3 +218,14 @@ Stand 05.12.2026: V10 per PR https://github.com/klassenmedia/bess-consulting/pul
 Threat Model wie V10 (nur Inhalte). Worst Case: Preis 10.000 € gilt laut Seite für jede Betriebsgröße.
 Geklärt (Waldemar): Der Begleitungspreis gilt für einen Standort jeder Betriebsgröße; bei mehreren
 Standorten individuelles Angebot. Überall so formuliert und getestet.
+
+### Security-Review V11 (05.12.2026)
+
+Voll, Stand e8cfa12: FREIGABE, 97/97 Tests, Scanner sauber. Offen, nicht blockierend (vor dem Livegang):
+- MITTEL: AVV-Verbotsmuster erkennt „AVV … abgeschlossen“ und „Auftragsverarbeitung … ist abgeschlossen“
+  noch nicht (V10-Notiz „breiter gefasst“ reicht nicht); Muster um `\bAVV\b` und nachgestellte Verben erweitern
+- NIEDRIG: Verbote für „8.500“/„w.brauer@“ über alle Dateien in `src/` und `public/` laufen lassen
+- NIEDRIG: Verbotstest „Festpreis/einmalig … 10.000“
+- NIEDRIG: Analyse-Tabelle „ein Standort jeder Größe“ statt „ein Standort“
+- NIEDRIG: Laufzeit/Kündigung der 2.500 € pro Jahr mit Waldemar klären (Seite oder nur Angebot/AGB)
+- NIEDRIG, optional: JSON-LD als `UnitPriceSpecification` (2.500 €, Jahr)
