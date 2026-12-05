@@ -249,3 +249,24 @@ test('Werdegang: ehemaliger Bosch-Ingenieur überall gleich benannt', () => {
   assert.ok(llmsText.includes(BOSCH), 'llms.txt');
   assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur'), 'Industriestrompreis');
 });
+
+// Security-Review V10: AVV erst behaupten, wenn er abgeschlossen ist; Förderzusagen beim
+// Quickcheck in jeder Formulierung ausschließen; Fachbeiträge mitprüfen.
+test('Datenschutz behauptet keine noch nicht geschlossenen Verträge', () => {
+  assert.doesNotMatch(datenschutz, /Mit Calendly besteht ein Vertrag|ALL-INKL verarbeitet die genannten Verbindungsdaten in unserem Auftrag/);
+  assert.ok(datenschutz.includes('Mit Calendly schließen wir vor der Veröffentlichung einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'));
+});
+
+test('Keine Förderzusage beim Quickcheck, auch nicht in Fachbeiträgen', () => {
+  assert.ok(analyseSeite.includes('Quickcheck und Potenzialanalysen fallen nicht unter dieses Programm.'));
+  assert.ok(dekarbSeite.includes('<td>Energiefahrpläne für Standorte in Baden-Württemberg</td>'));
+  const artikel = artikelText.replace(/ /g, ' ');
+  for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite], ['llms.txt', llmsText], ['Artikel', artikel]]) {
+    assert.doesNotMatch(text, /Quick-?[Cc]heck[^.]{0,120}(\bgefördert\b|förderfähig|Förderung über)/, `${name}: Förderzusage beim Quickcheck`);
+    assert.doesNotMatch(text, /Energiefahrpläne und Energie-Quickcheck|Quickcheck auf Anfrage|vier Stunden Beratung je Quartal/i, `${name}: Altlast`);
+  }
+});
+
+test('Quickcheck im JSON-LD mit Reisekosten', () => {
+  assert.ok(datenText.includes("Andernfalls verzichten wir auf das Honorar. Zzgl. USt. und Reisekosten.', { minPrice: 2900 }),"));
+});

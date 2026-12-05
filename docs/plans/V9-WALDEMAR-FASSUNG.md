@@ -181,3 +181,19 @@ Noch offen bei Waldemar:
 - Zeitraum bei Bosch für den Werdegang (Liste „Erfahrung“ hat Jahreszahlen).
 - Unterlagen: Logo als SVG, Logos DEN, DENEFF, Contracting Baden-Württemberg, LinkedIn-Links (Person und Firmenseite).
 - Calendly-AVV und ALL-INKL-AVV abschließen; Speicherdauer der Protokolldaten bei ALL-INKL ablesen.
+
+### Security-Review V10 (05.12.2026)
+
+Erster Lauf (voll): BLOCKIERT wegen HOCH: Datenschutz behauptete einen Calendly-AVV, der noch nicht
+abgeschlossen ist. Behoben (Formulierung „schließen wir vor der Veröffentlichung“, ALL-INKL im Futur,
+Verbotstest). Dazu MITTEL behoben: Verbotsmuster für Förderzusagen beim Quickcheck auf allen Seiten,
+in llms.txt und in den Fachbeiträgen; Analyse-FAQ und EnergizeBW-Zeile als ganze Zeilen; NIEDRIG
+behoben: Reisekosten im JSON-LD des Quickchecks. 93/93 Tests.
+
+Offen, nicht blockierend:
+- 8.500 € für die 48-Monate-Begleitung: vor dem Livegang Blocker, bis Waldemar das Preismodell bestätigt
+- „16 Stunden pro Jahr“: Verfall nicht genutzter Stunden, Fahrzeit, Vor-Ort-Zeit klären
+- Datenschutz Abschnitt 7 und 8: alte Platzhalter (Empfänger, Behörde) aufräumen
+- Analyse-Tabelle „Bedingungen unten“ ohne Sprungmarke zur Garantie-FAQ
+- Bosch steht in „Über uns“ am Ende der Aufzählung, Zeitraum fehlt noch
+- EnergizeBW-Fördersätze am Veröffentlichungstag gegen die Primärquelle prüfen
