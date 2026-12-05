@@ -348,3 +348,16 @@ test('Energiefluss: Beschriftung ohne Tiefenversatz', () => {
   assert.ok(regeln.length > 0, 'Regel .fluss-texte fehlt');
   for (const regel of regeln) assert.doesNotMatch(regel, /translateZ/, 'Beschriftung schwebt vor den Bändern');
 });
+
+// Logo als Vektor (Datei von W. Brauer, 05.12.2026): sauber für das Web, ohne Editor-Reste.
+test('Logo: bereinigte SVG, überall eingebunden', () => {
+  const svg = readFileSync(new URL('../public/assets/bess-logo.svg', import.meta.url), 'utf8');
+  assert.match(svg, /^<svg[^>]*viewBox="[\d. ]+"/);
+  assert.doesNotMatch(svg, /<script|\son\w+=|<foreignObject|<image|href="(?!#)|inkscape|sodipodi|<metadata|Bilderprojekte|<text/i);
+  assert.ok(svg.length < 30000, 'Logo zu groß');
+  for (const pfad of ['../src/layouts/Base.astro', '../src/layouts/Legal.astro', '../src/pages/404.astro']) {
+    const quelle = readFileSync(new URL(pfad, import.meta.url), 'utf8');
+    assert.ok(quelle.includes('/assets/bess-logo.svg'), `${pfad}: SVG-Logo fehlt`);
+    assert.doesNotMatch(quelle, /<img[^>]*bess-logo\.webp/, `${pfad}: altes Rasterlogo`);
+  }
+});
