@@ -197,3 +197,10 @@ Offen, nicht blockierend:
 - Analyse-Tabelle „Bedingungen unten“ ohne Sprungmarke zur Garantie-FAQ
 - Bosch steht in „Über uns“ am Ende der Aufzählung, Zeitraum fehlt noch
 - EnergizeBW-Fördersätze am Veröffentlichungstag gegen die Primärquelle prüfen
+
+Nachprüfung V10 (voll): FREIGABE, 93/93 Tests. Zusätzlich offen:
+- MITTEL: Quickcheck-Karte der Startseite als ganzen Block festschreiben; Verbotsmuster mit Flag `i`
+  und „Zuschuss/bezuschusst“ (heute bliebe eine dort ergänzte Förderzusage unbemerkt)
+- NIEDRIG: AVV-Verbotsmuster breiter fassen („liegt vor“, „abgeschlossen“)
+
+Stand 05.12.2026: V10 per PR https://github.com/klassenmedia/bess-consulting/pull/3 gemergt.
