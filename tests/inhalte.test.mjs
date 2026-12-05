@@ -339,3 +339,12 @@ test('Begleitung: feste Laufzeit vier Jahre überall genannt', () => {
     assert.match(text, /feste[rn]? Laufzeit/, `${name}: Laufzeit fehlt`);
   }
 });
+
+// Energieflussbild: Die Beschriftung muss in derselben Ebene wie die Bänder liegen.
+// Ein Tiefenversatz (translateZ) verschiebt sie im gekippten Bild in die Lücken (Hinweis A. Klassen, 05.12.2026).
+test('Energiefluss: Beschriftung ohne Tiefenversatz', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  const regeln = [...css.matchAll(/\.fluss-texte\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.ok(regeln.length > 0, 'Regel .fluss-texte fehlt');
+  for (const regel of regeln) assert.doesNotMatch(regel, /translateZ/, 'Beschriftung schwebt vor den Bändern');
+});
