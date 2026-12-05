@@ -48,7 +48,7 @@ Der Entwurf steht bewusst auf `noindex` — `robots.txt` (erzeugt aus
 `src/pages/robots.txt.ts`) sperrt zusätzlich alle Crawler. Vor dem Go-Live:
 
 - Rechtstexte durch BESS freigeben (Impressum und Datenschutz sind Arbeitsfassungen)
-- Zahlen bestätigen: „50+ Audits", „European Energy Manager", Preise 2.500 € / 8.500 €
+- Zahlen und Preise sind von Waldemar bestätigt (05.12.2026): über 105 Analysen, über 60 Audits; Quickcheck ab 2.900 €, Audit 4.800/5.800 €, Audit + 48 Monate 2.500 € pro Jahr (feste Laufzeit, ein Standort, insgesamt 10.000 €)
 - BAFA-Förderquoten und Eigenanteil-Spanne fachlich prüfen
 - `PUBLIC_INDEXABLE=true` setzen (schaltet robots.txt, Canonicals und Meta-Robots um) und den `X-Robots-Tag` in `.htaccess` entfernen
 - Go-live-Checkliste Auffindbarkeit in `docs/UEBERARBEITUNG-2026-12.md` abarbeiten

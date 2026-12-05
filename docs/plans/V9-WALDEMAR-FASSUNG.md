@@ -237,3 +237,14 @@ Voll, Stand e8cfa12: FREIGABE, 97/97 Tests, Scanner sauber. Offen, nicht blockie
 - Review V11 geschlossen: AVV-Verbotsmuster mit `AVV` und nachgestellten Verben (M1); Verbot von
   „8.500 €“, „8500“, „w.brauer@“ und „Festpreis/einmalig … 10.000“ in allen Textdateien unter `src/` und `public/` (N1, N2);
   Analyse-Tabelle eindeutig (N3); Laufzeit geklärt (N4). Offen bleibt optional N5 (JSON-LD als Jahrespreis).
+
+### Security-Review V12 (05.12.2026)
+
+Kurz/voll für Preise, Stand 5e01213: FREIGABE, 99/99 Tests. Offen, nicht blockierend (NIEDRIG):
+- Verbotsmuster enger als beschrieben: „8.500 Euro“, „Einmalzahlung“, „pauschal“, „jederzeit kündbar“ rutschen durch;
+  `8500\b` ohne Wortgrenze vorn (Fehlalarm bei 38500)
+- Mindestzahl „> 20 Dateien“ zu grob; besser bestimmte Dateien je Ordner prüfen
+- Dateipfade über `new URL` (Namen mit #, ?, %); Endungsliste ohne .svg, .yml, .webmanifest
+- `engines.node >= 20.1` in package.json fehlt (recursive readdirSync)
+- `PRAESENTATION.md` nennt noch „ca. 8.500 €“ (historisch); README nachgezogen
+- JSON-LD-Preis als Jahrespreis (N5, optional)
