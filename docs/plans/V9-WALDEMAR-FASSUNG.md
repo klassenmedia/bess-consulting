@@ -248,3 +248,10 @@ Kurz/voll für Preise, Stand 5e01213: FREIGABE, 99/99 Tests. Offen, nicht blocki
 - `engines.node >= 20.1` in package.json fehlt (recursive readdirSync)
 - `PRAESENTATION.md` nennt noch „ca. 8.500 €“ (historisch); README nachgezogen
 - JSON-LD-Preis als Jahrespreis (N5, optional)
+
+## V13: Beschriftung Energieflussbild (05.12.2026)
+
+Die Namen schwebten per `translateZ(60px)` vor den Bändern und rutschten im gekippten Bild in die Lücken.
+Jetzt in derselben Ebene; Test verbietet translateZ in `.fluss-texte`. Kurz-Review: FREIGABE, 100/100.
+Offen (NIEDRIG): Test erkennt translate3d, `translate:`, andere Selektoren und Inline-Styles nicht;
+Darstellung in Safari/iOS mit Maus-Tilt vor dem Livegang einmal ansehen (zwei Ebenen bei gleicher Tiefe).
