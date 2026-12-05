@@ -124,13 +124,13 @@ Offen, nicht blockierend:
 - Meta-Beschreibung Dekarbonisierung „bis 60 %“ ohne Netzwerk-Aufschlag
 - `scripts/bilder.py` erzeugt noch `og-start.png` mit „50+ Energieaudits“; anpassen oder entfernen
 - Calendly-iframe: `referrerPolicy` auf `strict-origin`, `sandbox` prüfen
-- Datenschutz-Entwurf nennt eine „Animationsbibliothek“, die es nicht gibt
+- ~~Datenschutz-Entwurf nennt eine „Animationsbibliothek“~~ (V10 behoben)
 - `isp.js`: `waehle()` ruft `rechne()` auch, wenn der Rechner nicht gestartet ist (TypeError)
 - Tests fehlen für `site.js`-Sprungmarke, Mail-Link-Kodierung, Inline-Skripte auf allen Seiten,
   EnergizeBW-Frist und Prüfungsvermerk-Anzeige
 - Mit dem Kurz-CTA auf der ISP-Seite entfiel „Ein Angebot, in dem der Umfang schriftlich festgehalten ist“
 - Preistabelle der Analyseseite nennt die Garantie nur kurz („ab 200.000 €“); volle Bedingungen stehen in der FAQ derselben Seite, kein Test auf die Zelle
-- EnergizeBW-Zeile auf der Dekarbonisierungs-Seite veraltet nach dem 15.12.2026
+- ~~EnergizeBW-Zeile veraltet nach dem 15.12.2026~~ (V10: Stichtage mehrmals im Jahr, ohne Enddatum)
 
 Nachprüfung (voll): FREIGABE, 83/83 Tests, Scanner sauber.
 
@@ -149,3 +149,58 @@ Nachprüfung (voll): FREIGABE, 83/83 Tests, Scanner sauber.
 05.12.2026: Zweig `v9-waldemar` nach FREIGABE per PR in `main` gemergt; Vorschau auf GitHub Pages
 (noindex). Nächste Schritte: Antworten von Waldemar auf die Fragen oben, Rechtstexte, dann Livegang
 auf der eigenen Domain nach der Liste „Vor dem Livegang offen“.
+
+## V10: Antworten von Waldemar (05.12.2026, Zweig `v10-waldemar-antworten`)
+
+Andreas hat die Fragen mit Waldemar im Gespräch geklärt. Eingebaut:
+
+- Quickcheck „ab 2.900 €“, individuell nach Betrieb (Startseite, Analyse-Tabelle, JSON-LD `minPrice`, llms.txt).
+  Der Satz „Förderung prüfen wir … unterstützen beim Antrag kostenlos“ entfällt beim Quickcheck:
+  EnergizeBW fördert laut Waldemar nur den Energiefahrplan, nicht den Quickcheck.
+- 48-Monate-Begleitung: statt einzelner Kontingente „bis zu 16 Stunden Serviceleistung pro Jahr“.
+- Kälte/Kühlwasser 30 % wieder in der Potenzialliste, Quelle „Werte aus dena-Publikationen und eigenen Erfahrungen“.
+- EnergizeBW: Stichtage mehrmals im Jahr, kein Enddatum.
+- Impressum: keine USt-IdNr. (Einzelunternehmer); Hinweis auf eine spätere Wirtschafts-IdNr. bleibt.
+- Datenschutz: Hoster ALL-INKL (Anschrift laut all-inkl.com/impressum), Calendly-AVV, kein Datenschutzbeauftragter,
+  „Animationsbibliothek“ gestrichen. Domain liegt bei Hetzner; für die Erklärung ohne Belang, daher nicht genannt.
+- Werdegang: ehemaliger Bosch-Ingenieur, Projektentwickler für Energie- und Ressourceneffizienz
+  (Hero, Über uns, Personen-Schema, llms.txt, Industriestrompreis-Seite).
+- Bestätigt ohne Änderung: über 105 Energieanalysen, über 60 Audits (nicht 165), 10 ISO-50001-Systeme,
+  TÜV Nord, 5–30 % als eigene Erfahrung, Garantie ab 200.000 €, Jurist ohne Namen, effiDEcarb weglassen,
+  Kundennamen nur ISAR Klinikum (geprüft: keine weiteren auf der Seite).
+
+Threat Model (nur Inhalte, keine neue Logik):
+(a) Angreifer: keiner neu; Risiko ist eine falsche Zusage beim Kunden.
+(b) Untrusted Inputs: keine neuen; Texte stammen von Waldemar über Andreas.
+(c) Worst Case: Preis oder Leistungsumfang stehen an einer Stelle anders als an einer anderen (Seite, JSON-LD, llms.txt).
+(d) Gegenmaßnahme: ganze Zeilen in `tests/inhalte.test.mjs`, Verbotsmuster für alte Kontingente und „auf Anfrage“.
+
+Noch offen bei Waldemar:
+- 48 Monate „2.500 € pro Jahr für 4 Jahre“: Audit enthalten (10.000 € gesamt) oder zusätzlich? Bis dahin bleibt 8.500 €.
+- Gibt es das Postfach info@bess-consulting.de? Bis dahin bleibt w.brauer@ öffentlich.
+- Zeitraum bei Bosch für den Werdegang (Liste „Erfahrung“ hat Jahreszahlen).
+- Unterlagen: Logo als SVG, Logos DEN, DENEFF, Contracting Baden-Württemberg, LinkedIn-Links (Person und Firmenseite).
+- Calendly-AVV und ALL-INKL-AVV abschließen; Speicherdauer der Protokolldaten bei ALL-INKL ablesen.
+
+### Security-Review V10 (05.12.2026)
+
+Erster Lauf (voll): BLOCKIERT wegen HOCH: Datenschutz behauptete einen Calendly-AVV, der noch nicht
+abgeschlossen ist. Behoben (Formulierung „schließen wir vor der Veröffentlichung“, ALL-INKL im Futur,
+Verbotstest). Dazu MITTEL behoben: Verbotsmuster für Förderzusagen beim Quickcheck auf allen Seiten,
+in llms.txt und in den Fachbeiträgen; Analyse-FAQ und EnergizeBW-Zeile als ganze Zeilen; NIEDRIG
+behoben: Reisekosten im JSON-LD des Quickchecks. 93/93 Tests.
+
+Offen, nicht blockierend:
+- 8.500 € für die 48-Monate-Begleitung: vor dem Livegang Blocker, bis Waldemar das Preismodell bestätigt
+- „16 Stunden pro Jahr“: Verfall nicht genutzter Stunden, Fahrzeit, Vor-Ort-Zeit klären
+- Datenschutz Abschnitt 7 und 8: alte Platzhalter (Empfänger, Behörde) aufräumen
+- Analyse-Tabelle „Bedingungen unten“ ohne Sprungmarke zur Garantie-FAQ
+- Bosch steht in „Über uns“ am Ende der Aufzählung, Zeitraum fehlt noch
+- EnergizeBW-Fördersätze am Veröffentlichungstag gegen die Primärquelle prüfen
+
+Nachprüfung V10 (voll): FREIGABE, 93/93 Tests. Zusätzlich offen:
+- MITTEL: Quickcheck-Karte der Startseite als ganzen Block festschreiben; Verbotsmuster mit Flag `i`
+  und „Zuschuss/bezuschusst“ (heute bliebe eine dort ergänzte Förderzusage unbemerkt)
+- NIEDRIG: AVV-Verbotsmuster breiter fassen („liegt vor“, „abgeschlossen“)
+
+Stand 05.12.2026: V10 per PR https://github.com/klassenmedia/bess-consulting/pull/3 gemergt.

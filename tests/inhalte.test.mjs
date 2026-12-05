@@ -9,7 +9,7 @@ const startseite = readFileSync(new URL('../src/pages/index.astro', import.meta.
 const artikelText = readFileSync(new URL('../src/content/articles.json', import.meta.url), 'utf8');
 
 test('Preise der drei Angebote', () => {
-  for (const preis of ['auf Anfrage', 'ab 4.800 €', '8.500 €']) {
+  for (const preis of ['ab 2.900 €', 'ab 4.800 €', '8.500 €']) {
     assert.ok(startseite.includes(preis), `Preis "${preis}" fehlt`);
   }
 });
@@ -102,11 +102,11 @@ test('Honorarzeilen der Startseite vollständig', () => {
   for (const zeile of [
     "priceNote: 'zzgl. USt. und Reisekosten · Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten erstellen wir ein individuelles Angebot.'",
     "priceNote: 'zzgl. USt. und Reisekosten · Pflichtaudits fördert das BAFA nur in Ausnahmefällen. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
-    "priceNote: 'zzgl. USt. und Reisekosten · Ob eine Förderung infrage kommt, prüfen wir vor der Beauftragung und unterstützen beim Antrag kostenlos.'",
     "'Rückfragen zum Bericht bis drei Monate nach der Abschlussbesprechung inklusive'",
-    "'Bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr'",
-    "'Erstellung von bis zu zwei Förderanträgen'",
-    "'Jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)'",
+    "'Bis zu 16 Stunden Serviceleistung pro Jahr'",
+    "'Einsetzbar für Umsetzung, Förderanträge und die jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)'",
+    "price: 'ab 2.900 €'",
+    "priceNote: 'zzgl. USt. und Reisekosten · Den genauen Preis stimmen wir nach Größe und Aufbau Ihres Betriebs im Vorgespräch ab.'",
     'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet 8.500 €.',
   ]) {
     assert.ok(startseite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
@@ -126,6 +126,7 @@ test('Garantietext mit allen Bedingungen', () => {
 test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
   for (const zeile of [
     '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 8.500 €</td>',
+    '<td><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
     '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
   ]) {
     assert.ok(analyseSeite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
@@ -135,7 +136,8 @@ test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
 test('Strukturierte Daten nennen dieselben Preise wie die Seite', () => {
   assert.match(datenText, /minPrice: 4800\b/);
   assert.match(datenText, /\{ price: 8500 \}/);
-  assert.doesNotMatch(datenText, /price: (?!4800|5800|8500)\d{3,}/, 'unbekannter Preis in den strukturierten Daten');
+  assert.match(datenText, /\{ minPrice: 2900 \}/);
+  assert.doesNotMatch(datenText, /price: (?!2900|4800|5800|8500)\d{3,}/i, 'unbekannter Preis in den strukturierten Daten');
 });
 
 // Faktencheck 05.12.2026: Förderdeckel, Beauftragung erst nach Bewilligung, Auflage beim Industriestrompreis
@@ -161,14 +163,14 @@ test('Auflage beim Industriestrompreis: Basis-Beihilfe, 48 Monate, keine Doppelf
 test('Entwurf zu § 9 EnEfG mit Spanne, Frist und Ausnahme; dena-Werte ohne unbelegte Balken', () => {
   assert.match(startseite, /<td>2,77 bis 23,6 GWh, binnen drei Monaten nach dem Audit, jährlich fortschreiben<\/td>/);
   assert.ok(startseite.includes('nach dem Entwurf entfällt mit einem solchen System auch die Pflicht zum Umsetzungsplan'));
-  assert.doesNotMatch(analyseSeite, /Kälte, Kühlwasser', wert|Wärmeversorgung', wert|Datenbasis: dena/);
+  assert.doesNotMatch(analyseSeite, /Wärmeversorgung', wert|Datenbasis: dena/);
   assert.doesNotMatch(startseite, /Im BAFA-Beispiel reduziert/);
 });
 
 // Security-Review V9: Honorare, Garantie und Förderdeckel überall in voller Länge,
 // auch dort, wo KI-Dienste und Suchmaschinen lesen (llms.txt, strukturierte Daten).
 const llmsText = ohneNbsp('../src/pages/llms.txt.ts');
-const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge) 8.500 €. Alle Preise zzgl. USt. und Reisekosten.';
+const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu 16 Stunden Serviceleistung pro Jahr) 8.500 €. Alle Preise zzgl. USt. und Reisekosten.';
 const GARANTIE = 'Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.';
 
 test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
@@ -179,7 +181,7 @@ test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
 test('Strukturierte Daten: Leistungsbeschreibungen mit Bedingungen', () => {
   assert.ok(datenText.includes(GARANTIE), 'Garantiesatz im Quickcheck-Angebot fehlt');
   assert.ok(datenText.includes('Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Zzgl. USt. und Reisekosten.'));
-  assert.ok(datenText.includes('bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge. Zzgl. USt. und Reisekosten.'));
+  assert.ok(datenText.includes('Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderung und Umsetzungsplan, bis zu 16 Stunden Serviceleistung pro Jahr. Zzgl. USt. und Reisekosten.'));
 });
 
 test('Förderdeckel überall mit der 600-Euro-Grenze', () => {
@@ -195,4 +197,76 @@ test('Förderdeckel überall mit der 600-Euro-Grenze', () => {
 test('Analyseseite: Garantie mit allen Bedingungen; FAQ nennt Abnahmestellen', () => {
   assert.ok(analyseSeite.replace(/\s+/g, ' ').includes('Ab 200.000 Euro Energiekosten pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 Euro pro Jahr und einer Amortisation unter einem Jahr ausweist; andernfalls verzichten wir auf das Honorar.'));
   assert.ok(startseite.includes('Berechtigt sind Abnahmestellen aus 91 festgelegten Wirtschaftszweigen'));
+});
+
+// Antworten W. Brauer vom 05.12.2026 (im Gespräch mit A. Klassen)
+const impressum = ohneNbsp('../src/pages/impressum/index.astro');
+const datenschutz = ohneNbsp('../src/pages/datenschutzerklaerung/index.astro');
+const ispSeite = ohneNbsp('../src/pages/industriestrompreis/index.astro');
+const BOSCH = 'Projektentwickler für Energie- und Ressourceneffizienz bei Bosch';
+
+test('Quickcheck ab 2.900 €, ohne Förderzusage und ohne „auf Anfrage“', () => {
+  assert.ok(llmsText.includes('Energie-Quickcheck (ein Tag Begehung, Maßnahmen- und Investitionsplan, Honorar ab 2.900 €, individuell nach Betrieb)'));
+  for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['llms.txt', llmsText]]) {
+    assert.doesNotMatch(text, /auf Anfrage/i, `${name}: Quickcheck noch „auf Anfrage“`);
+  }
+  assert.doesNotMatch(startseite, /unterstützen beim Antrag kostenlos/);
+});
+
+test('Begleitung: 16 Stunden pro Jahr statt einzelner Kontingente', () => {
+  for (const [name, text] of [['Startseite', startseite], ['Daten', datenText], ['llms.txt', llmsText]]) {
+    assert.doesNotMatch(text, /vier Stunden Beratung je Quartal|Vor-Ort-Termin im Jahr|zwei Förderanträge/i, `${name}: alte Kontingente`);
+  }
+});
+
+test('Einsparpotenziale mit Kälte/Kühlwasser und bestätigter Quelle', () => {
+  assert.ok(analyseSeite.includes("{ name: 'Kälte, Kühlwasser', wert: 30 }"));
+  assert.ok(analyseSeite.includes('Werte aus dena-Publikationen und eigenen Erfahrungen'));
+  assert.doesNotMatch(analyseSeite, /Quelle: dena, Energieeffizienz in KMU \(2013\)|Quelle: dena, 2013/);
+});
+
+test('EnergizeBW: Energiefahrplan, Stichtage mehrmals im Jahr, kein Enddatum', () => {
+  assert.ok(dekarbSeite.includes('<td>50 Prozent für KMU, 30 Prozent für größere Unternehmen, höchstens 50.000 €; Anträge zu mehreren Stichtagen im Jahr</td>'));
+  assert.doesNotMatch(dekarbSeite, /15\.12\.2026/);
+});
+
+test('Impressum ohne USt-IdNr.-Platzhalter', () => {
+  assert.doesNotMatch(impressum, /Umsatzsteuer-Identifikationsnummer/);
+  assert.ok(impressum.includes('Wirtschafts-Identifikationsnummer'), 'Hinweis auf spätere W-IdNr. fehlt');
+});
+
+test('Datenschutz: ALL-INKL, Calendly-AVV, kein DSB, keine Animationsbibliothek', () => {
+  assert.ok(datenschutz.includes('ALL-INKL.COM – Neue Medien Münnich'));
+  assert.ok(datenschutz.includes('Vertrag zur Auftragsverarbeitung'));
+  assert.ok(datenschutz.includes('Ein Datenschutzbeauftragter ist nicht benannt.'));
+  assert.doesNotMatch(datenschutz, /Animationsbibliothek|Prüfen, ob ein Datenschutzbeauftragter/);
+});
+
+test('Werdegang: ehemaliger Bosch-Ingenieur überall gleich benannt', () => {
+  assert.ok(startseite.includes('ehemaliger Bosch-Ingenieur'), 'Startseite Hero');
+  assert.ok(startseite.replace(/\s+/g, ' ').includes(BOSCH), 'Startseite Über uns');
+  assert.ok(datenText.includes(BOSCH), 'Personen-Schema');
+  assert.ok(llmsText.includes(BOSCH), 'llms.txt');
+  assert.ok(ispSeite.replace(/\s+/g, ' ').includes('Ehemaliger Bosch-Ingenieur'), 'Industriestrompreis');
+});
+
+// Security-Review V10: AVV erst behaupten, wenn er abgeschlossen ist; Förderzusagen beim
+// Quickcheck in jeder Formulierung ausschließen; Fachbeiträge mitprüfen.
+test('Datenschutz behauptet keine noch nicht geschlossenen Verträge', () => {
+  assert.doesNotMatch(datenschutz, /Mit Calendly besteht ein Vertrag|ALL-INKL verarbeitet die genannten Verbindungsdaten in unserem Auftrag/);
+  assert.ok(datenschutz.includes('Mit Calendly schließen wir vor der Veröffentlichung einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'));
+});
+
+test('Keine Förderzusage beim Quickcheck, auch nicht in Fachbeiträgen', () => {
+  assert.ok(analyseSeite.includes('Quickcheck und Potenzialanalysen fallen nicht unter dieses Programm.'));
+  assert.ok(dekarbSeite.includes('<td>Energiefahrpläne für Standorte in Baden-Württemberg</td>'));
+  const artikel = artikelText.replace(/ /g, ' ');
+  for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite], ['llms.txt', llmsText], ['Artikel', artikel]]) {
+    assert.doesNotMatch(text, /Quick-?[Cc]heck[^.]{0,120}(\bgefördert\b|förderfähig|Förderung über)/, `${name}: Förderzusage beim Quickcheck`);
+    assert.doesNotMatch(text, /Energiefahrpläne und Energie-Quickcheck|Quickcheck auf Anfrage|vier Stunden Beratung je Quartal/i, `${name}: Altlast`);
+  }
+});
+
+test('Quickcheck im JSON-LD mit Reisekosten', () => {
+  assert.ok(datenText.includes("Andernfalls verzichten wir auf das Honorar. Zzgl. USt. und Reisekosten.', { minPrice: 2900 }),"));
 });
