@@ -204,3 +204,28 @@ Nachprüfung V10 (voll): FREIGABE, 93/93 Tests. Zusätzlich offen:
 - NIEDRIG: AVV-Verbotsmuster breiter fassen („liegt vor“, „abgeschlossen“)
 
 Stand 05.12.2026: V10 per PR https://github.com/klassenmedia/bess-consulting/pull/3 gemergt.
+
+## V11: zweite Antwortrunde (05.12.2026, Zweig `v11-waldemar-preis-mail`)
+
+- 48 Monate: Audit ist enthalten. Seite zeigt „2.500 € pro Jahr“, Hinweis „vier Jahre, insgesamt
+  10.000 €, Energieaudit enthalten“; JSON-LD `price: 10000`; FAQ, Analyse-Tabelle, llms.txt gleichlautend.
+- Postfach info@bess-consulting.de existiert: öffentliche Adresse überall (auch Impressum, Datenschutz).
+- Bosch: „vier Jahre“, ohne Jahreszahlen (Waldemar: Zeitraum irrelevant); kein Eintrag in der Werdegang-Liste.
+- Review V10 MITTEL/NIEDRIG geschlossen: Quickcheck-Karte als ganzer Block getestet, Förder-Verbotsmuster
+  ohne Groß/Klein mit „Zuschuss“, AVV-Verbotsmuster breiter.
+- AVVs (Calendly, ALL-INKL) und Logos besorgt Waldemar noch.
+
+Threat Model wie V10 (nur Inhalte). Worst Case: Preis 10.000 € gilt laut Seite für jede Betriebsgröße.
+Geklärt (Waldemar): Der Begleitungspreis gilt für einen Standort jeder Betriebsgröße; bei mehreren
+Standorten individuelles Angebot. Überall so formuliert und getestet.
+
+### Security-Review V11 (05.12.2026)
+
+Voll, Stand e8cfa12: FREIGABE, 97/97 Tests, Scanner sauber. Offen, nicht blockierend (vor dem Livegang):
+- MITTEL: AVV-Verbotsmuster erkennt „AVV … abgeschlossen“ und „Auftragsverarbeitung … ist abgeschlossen“
+  noch nicht (V10-Notiz „breiter gefasst“ reicht nicht); Muster um `\bAVV\b` und nachgestellte Verben erweitern
+- NIEDRIG: Verbote für „8.500“/„w.brauer@“ über alle Dateien in `src/` und `public/` laufen lassen
+- NIEDRIG: Verbotstest „Festpreis/einmalig … 10.000“
+- NIEDRIG: Analyse-Tabelle „ein Standort jeder Größe“ statt „ein Standort“
+- NIEDRIG: Laufzeit/Kündigung der 2.500 € pro Jahr mit Waldemar klären (Seite oder nur Angebot/AGB)
+- NIEDRIG, optional: JSON-LD als `UnitPriceSpecification` (2.500 €, Jahr)
