@@ -227,9 +227,9 @@ export function organisationSchema() {
       '@type': 'OfferCatalog',
       name: 'Portfolio von BESS Consulting',
       itemListElement: [
-        leistung('Energie-Quickcheck', 'Online-Abstimmung, ein Tag Begehung, Maßnahmen- und Investitionsplan mit Rangfolge. Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr.'),
-        leistung('Energieaudit nach DIN EN 16247-1', 'Vollständiges Energieaudit nach DIN EN 16247-1 (Ausgabe November 2022), erfüllt die Pflicht nach EDL-G.', { minPrice: 4800 }),
-        leistung('Energieaudit mit 48 Monaten Umsetzungsbegleitung', 'Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderanträgen und Umsetzungsplänen nach § 9 EnEfG.', { price: 8500 }),
+        leistung('Energie-Quickcheck', 'Online-Abstimmung, ein Tag Begehung, Maßnahmen- und Investitionsplan mit Rangfolge. Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.'),
+        leistung('Energieaudit nach DIN EN 16247-1', 'Vollständiges Energieaudit nach DIN EN 16247-1 (Ausgabe November 2022), erfüllt die Pflicht nach EDL-G. Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Zzgl. USt. und Reisekosten.', { minPrice: 4800 }),
+        leistung('Energieaudit mit 48 Monaten Umsetzungsbegleitung', 'Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderung und Umsetzungsplan: bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge. Zzgl. USt. und Reisekosten.', { price: 8500 }),
         leistung('Transformationsplan (EEW Modul 5)', 'Geförderter Transformationsplan zur Treibhausgasneutralität mit Ist-Analyse, CO₂-Bilanz, Maßnahmen und Reduktionspfad.'),
         leistung('Klimaneutrale Energieversorgungskonzepte', 'Konzepte für Wärme- und Kälteversorgung mit Großwärmepumpen, Abwärmenutzung und erneuerbaren Energien.'),
         leistung('Abwärmeberatung', 'Abwärme vermeiden, reduzieren und nutzen, inklusive Abwärme- und Energiekonzept.'),
