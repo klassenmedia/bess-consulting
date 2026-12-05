@@ -80,12 +80,44 @@ der Domain von BESS.
 6. Faktencheck einarbeiten
 7. Scanner, Screenshots an Andreas, Security-Review, PR
 
+## Faktencheck vom 05.12.2026 (eingearbeitet)
+
+Ein Recherche-Agent hat Förder-, Pflicht- und Normangaben gegen BAFA, BMWE, PTKA, Bundestag (DIP,
+BT-Drs. 21/8027), gesetze-im-internet.de und die dena-Broschüre 12/2013 geprüft.
+Rechtslage, Stand der Novelle, Bußgelder, Multi-Site und Modul-5-Quoten stimmten. Korrigiert:
+
+- EBN-Energieaudit: 50 % mit Deckel 3.000 € (600 € bei kleinen Energiekosten), nur für normgerechte
+  Audits, Beauftragung erst nach Bewilligung; Quickcheck und Potenzialanalyse nicht förderfähig
+- EEW Modul 5: Netzwerk-Aufschlag konkret (+10 Prozentpunkte, bis 90.000 €), Beauftragung erst nach
+  Zuwendungsbescheid; Module 1 bis 4 und 6 genauer beschrieben
+- EnergizeBW: Aussage „Quickcheck förderfähig“ entfernt (gefördert wird ein Energiefahrplan),
+  Tabellenzeile mit Quote und Antragsschluss 15.12.2026
+- Paket 8.500 €: „Eine Förderung kann den Eigenanteil senken“ ersetzt (Pflichtaudits nicht gefördert);
+  „jährliche Fortschreibung nach § 9 EnEfG“ als künftige Pflicht nach Entwurf gekennzeichnet
+- Industriestrompreis: Auflage nach Richtlinie (Basis-Beihilfe, 48 Monate, keine Doppelförderung),
+  FAQ ohne Anspruchs-Missverständnis, alter Beitrag durch den Stand 04.12.2026 ersetzt
+- § 9 EnEfG-Entwurf: Spanne 2,77 bis 23,6 GWh, Drei-Monats-Frist, Ausnahme mit Managementsystem
+- dena-Balken: Wärmeversorgung → Prozesswärme, Kälte/Kühlwasser entfernt (nicht in der Quelle),
+  Quellenangabe mit Jahr; Multi-Site „BAFA-Beispiel“ als eigenes Rechenbeispiel gekennzeichnet;
+  Kapitalwertmethode als Vorgabe des § 8a EDL-G; VALERI-Schreibweise
+
+## Fragen an Waldemar (nicht eigenmächtig geändert)
+
+- „10 × ISO 50001 eingeführt und betreut“: In FAKTEN-WALDEMAR.md steht „> 10 Jahre Erfahrung“. Anzahl oder Jahre?
+- „über 105 Energieanalysen“, „über 60 Energieaudits“: laut seiner Notiz am 05.12.2026 bestätigt,
+  FAKTEN-WALDEMAR.md nennt noch > 90 und > 50; Datei nachziehen
+- Aussteller „TÜV Nord“ beim Energiemanagement-Beauftragten: Zertifikat liegt nicht vor
+- „Umgesetzte Maßnahmen senken die Energiekosten um etwa 5 bis 30 Prozent“: eigene Erfahrung bestätigen
+- Kälte/Kühlwasser −30 % war im Flyer; mit Quelle wieder aufnehmen oder weglassen
+- EnergizeBW: Nach dem 15.12.2026 Zeile entfernen oder neuen Aufruf eintragen
+
 ## Vor dem Livegang offen (nicht Teil dieses Zweigs)
 
 - Impressum und Datenschutz sind Arbeitsfassungen: USt-IdNr., Kammerangaben, Hoster, Calendly-AVV
 - Waldemar bestätigt Preise, Kontingente der 48-Monate-Begleitung, Garantietext
 - `X-Robots-Tag` aus `public/.htaccess` nehmen, mit `PUBLIC_INDEXABLE=true` bauen
 - Stand der EnEfG-Novelle am Veröffentlichungstag prüfen
+- Förderangaben (EnergizeBW-Frist, BAFA-Deckel) am Veröffentlichungstag prüfen
 - Waldemars offene Punkte aus `docs/UEBERARBEITUNG-2026-12.md` (öffentliche E-Mail-Adresse,
   Kundennamen, LinkedIn/Xing für `sameAs`, Logo als SVG, Herkunft `industrial.webp`)
 
