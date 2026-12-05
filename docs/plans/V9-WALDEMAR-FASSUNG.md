@@ -1,0 +1,151 @@
+# V9: Waldemars Fassung als Grundlage für die eigene Domain
+
+Stand: 05.12.2026 · Zweig `v9-waldemar` · Vorgänger: `docs/plans/V8-DESIGN-SEO-GEO.md`
+
+## Auftrag
+
+Waldemar Brauer hat die Seite im Dezember 2026 selbst überarbeitet (Ordner
+`Website_Relaunch_2027`, Notizen in `docs/UEBERARBEITUNG-2026-12.md`). Andreas hat am
+05.12.2026 entschieden: Waldemars Optik und Aufbau sind die Grundlage. Aus V8 kommen die
+Industriestrompreis-Seite mit Rechner und der korrigierte Fachbeitrag dazu, in seiner Optik.
+Die Mängel aus der Prüfung werden behoben, damit die Fassung auf die eigene Domain kann.
+
+## Ergebnis der Prüfung von Waldemars Fassung
+
+Trägt bereits: eine h1 je Seite, keine Überschriftensprünge, keine toten Links, gültige
+strukturierte Daten je Seite, Indexierung hängt am Schalter `PUBLIC_INDEXABLE`, robots.txt
+lässt im Livebetrieb Such- und KI-Crawler zu, keine Inline-Skripte, kein Überlauf am Handy.
+
+Zu beheben:
+
+| Nr. | Befund | Maßnahme |
+|---|---|---|
+| 1 | `llms.txt` und `sitemap.xml` geben in der Vorschau alle Preise und Adressen aus | an den Schalter hängen, Test `tests/vorschau.test.mjs` |
+| 2 | Seitentitel 62 bis 87 Zeichen, mehrere Beschreibungen über 160 | kürzen, Test auf Länge im gebauten Kopf |
+| 3 | Porträt 982 KB, Hallenbild 536 KB, beide ohne Breite und Höhe | verkleinern, Maße setzen |
+| 4 | Alter Fachbeitrag zum Industriestrompreis (Stand 10.09.2026, „5 Cent“) | korrigierten Beitrag aus V8 übernehmen |
+| 5 | Keine Seite zum Industriestrompreis, Feld 4 des Portfolios ohne Ziel | Seite mit Rechner aus V8 in Waldemars Optik |
+| 6 | Hinweis „Konzeptentwurf“ im Fuß steht auch im Livebetrieb | nur in der Vorschau zeigen |
+| 7 | Beschriftung im Energieflussbild am Handy sehr klein | Schrift im Bild vergrößern |
+| 8 | Preise und Garantie nur mit Teilbegriffen getestet | ganze Zeilen festhalten |
+| 9 | `site.js` und `isp.js` ein Jahr im Browser-Zwischenspeicher, ohne Versionsnamen | Laufzeit für Skripte auf einen Tag |
+| 10 | Rechtsseiten ohne Beschreibung, Kopf abweichend vom Rest | Beschreibung ergänzen, bleiben gesperrt |
+| 11 | Funde aus dem Faktencheck (Förderquoten, Schwellen, Fristen) | nach Eingang des Berichts einarbeiten |
+
+## Threat Model
+
+Statische Seite ohne Server-Logik, ohne Formulare, ohne Speicherung.
+
+(a) Angreifer-Szenarien
+- Fremder Quelltext: Waldemars Archiv bringt Code mit, der im Browser der Besucher läuft.
+- Präparierter Link: Sprungmarke oder Eingabe im Rechner soll Skript ausführen.
+- Vorschau wird gefunden: Suchmaschine oder KI-Dienst übernimmt Preise und Rechtstexte,
+  die nicht freigegeben sind.
+- Fehler statt Angriff: falscher Betrag, verlorene Bedingung oder falsche Frist landet beim Kunden.
+
+(b) Untrusted Inputs
+1. Archiv `BESS-Webseite-Quellcode-2026-12.zip` (Quelltext, Bilder)
+2. Eingaben im Rechner: Verbrauch, SPK-Mengen, Referenzpreis, Suchtext
+3. Sprungmarke in der Adresse (`site.js`, öffnet Aufklapper)
+4. Artikeltexte in `articles.json`, die als HTML eingesetzt werden
+5. Werte, die der Rechner in den E-Mail-Link schreibt
+
+(c) Worst Case
+Ein Kunde verlässt sich auf einen falschen Betrag oder eine verkürzte Zusage (Honorar,
+Garantie, Förderquote, Antragsfrist). Zweitschlimmster Fall: Skript eines Dritten läuft auf
+der Domain von BESS.
+
+(d) Gegenmaßnahmen je Input
+1. Archiv getrennt entpackt, `site.js` gegen den alten Stand verglichen (einzige Ergänzung:
+   Aufklapper öffnen), `package.json` und Lockfile unverändert, Semgrep und gitleaks über den
+   ganzen Zweig, `npm audit`.
+2. Rechner schreibt nur per `textContent`, Zahlen werden geparst und begrenzt; Formel in
+   `public/isp-formel.js` mit Tests gegen die BAFA-Beispiele.
+3. Sprungmarke geht nur in `getElementById`, kein Selektor, kein HTML.
+4. Artikeltexte kommen nur aus dem Repo; kein Fremdinhalt zur Laufzeit.
+5. E-Mail-Link wird mit `encodeURIComponent` gebaut.
+- Übergreifend: CSP `script-src 'self'` in `public/.htaccess`, keine Inline-Skripte (Test),
+  Vorschau gesperrt über Meta-Tag, robots.txt, leere Sitemap, leere llms.txt und
+  `X-Robots-Tag`. Zahlen und Zusagen als ganze Zeilen in `tests/inhalte.test.mjs`.
+  Security-Review im vollen Umfang vor dem Merge.
+
+## Arbeitsschritte
+
+1. Waldemars Fassung unverändert übernehmen (`b1b965e`)
+2. Gerüst: Vorschau-Sperre für llms.txt und Sitemap, Skripte und Vorschaubild je Seite,
+   Entwurfs-Hinweis nur in der Vorschau
+3. Industriestrompreis: Formel, Suche, Sektorliste und Tests aus V8, Seite in Waldemars Optik
+4. Fachbeitrag aus V8, Verweise in Portfolio, Fuß, Sitemap, llms.txt
+5. Titel, Beschreibungen, Bilder, Energieflussbild, Inhaltstests
+6. Faktencheck einarbeiten
+7. Scanner, Screenshots an Andreas, Security-Review, PR
+
+## Faktencheck vom 05.12.2026 (eingearbeitet)
+
+Ein Recherche-Agent hat Förder-, Pflicht- und Normangaben gegen BAFA, BMWE, PTKA, Bundestag (DIP,
+BT-Drs. 21/8027), gesetze-im-internet.de und die dena-Broschüre 12/2013 geprüft.
+Rechtslage, Stand der Novelle, Bußgelder, Multi-Site und Modul-5-Quoten stimmten. Korrigiert:
+
+- EBN-Energieaudit: 50 % mit Deckel 3.000 € (600 € bei kleinen Energiekosten), nur für normgerechte
+  Audits, Beauftragung erst nach Bewilligung; Quickcheck und Potenzialanalyse nicht förderfähig
+- EEW Modul 5: Netzwerk-Aufschlag konkret (+10 Prozentpunkte, bis 90.000 €), Beauftragung erst nach
+  Zuwendungsbescheid; Module 1 bis 4 und 6 genauer beschrieben
+- EnergizeBW: Aussage „Quickcheck förderfähig“ entfernt (gefördert wird ein Energiefahrplan),
+  Tabellenzeile mit Quote und Antragsschluss 15.12.2026
+- Paket 8.500 €: „Eine Förderung kann den Eigenanteil senken“ ersetzt (Pflichtaudits nicht gefördert);
+  „jährliche Fortschreibung nach § 9 EnEfG“ als künftige Pflicht nach Entwurf gekennzeichnet
+- Industriestrompreis: Auflage nach Richtlinie (Basis-Beihilfe, 48 Monate, keine Doppelförderung),
+  FAQ ohne Anspruchs-Missverständnis, alter Beitrag durch den Stand 04.12.2026 ersetzt
+- § 9 EnEfG-Entwurf: Spanne 2,77 bis 23,6 GWh, Drei-Monats-Frist, Ausnahme mit Managementsystem
+- dena-Balken: Wärmeversorgung → Prozesswärme, Kälte/Kühlwasser entfernt (nicht in der Quelle),
+  Quellenangabe mit Jahr; Multi-Site „BAFA-Beispiel“ als eigenes Rechenbeispiel gekennzeichnet;
+  Kapitalwertmethode als Vorgabe des § 8a EDL-G; VALERI-Schreibweise
+
+## Fragen an Waldemar (nicht eigenmächtig geändert)
+
+- „10 × ISO 50001 eingeführt und betreut“: In FAKTEN-WALDEMAR.md steht „> 10 Jahre Erfahrung“. Anzahl oder Jahre?
+- „über 105 Energieanalysen“, „über 60 Energieaudits“: laut seiner Notiz am 05.12.2026 bestätigt,
+  FAKTEN-WALDEMAR.md nennt noch > 90 und > 50; Datei nachziehen
+- Aussteller „TÜV Nord“ beim Energiemanagement-Beauftragten: Zertifikat liegt nicht vor
+- „Umgesetzte Maßnahmen senken die Energiekosten um etwa 5 bis 30 Prozent“: eigene Erfahrung bestätigen
+- Kälte/Kühlwasser −30 % war im Flyer; mit Quelle wieder aufnehmen oder weglassen
+- EnergizeBW: Nach dem 15.12.2026 Zeile entfernen oder neuen Aufruf eintragen
+
+## Security-Review vom 05.12.2026
+
+Erster Lauf (voll): BLOCKIERT wegen HOCH (llms.txt ohne Reisekosten, Standort-Ausnahme und
+Garantiebedingungen). Behoben samt MITTEL-Funden (JSON-LD, 600-€-Grenze, Garantie Analyseseite,
+Abnahmestellen). Sicherheit ohne Fund; Semgrep, gitleaks, npm audit sauber.
+
+Offen, nicht blockierend:
+- Jurist-Tandem: Waldemar bestätigt Kooperation; Rechtsberatung liegt beim Juristen (RDG)
+- `X-Robots-Tag` in `public/.htaccess` ist nicht an `PUBLIC_INDEXABLE` gekoppelt; beim Livegang
+  entfernen oder per Build-Schritt prüfen
+- Meta-Beschreibung Dekarbonisierung „bis 60 %“ ohne Netzwerk-Aufschlag
+- `scripts/bilder.py` erzeugt noch `og-start.png` mit „50+ Energieaudits“; anpassen oder entfernen
+- Calendly-iframe: `referrerPolicy` auf `strict-origin`, `sandbox` prüfen
+- Datenschutz-Entwurf nennt eine „Animationsbibliothek“, die es nicht gibt
+- `isp.js`: `waehle()` ruft `rechne()` auch, wenn der Rechner nicht gestartet ist (TypeError)
+- Tests fehlen für `site.js`-Sprungmarke, Mail-Link-Kodierung, Inline-Skripte auf allen Seiten,
+  EnergizeBW-Frist und Prüfungsvermerk-Anzeige
+- Mit dem Kurz-CTA auf der ISP-Seite entfiel „Ein Angebot, in dem der Umfang schriftlich festgehalten ist“
+- Preistabelle der Analyseseite nennt die Garantie nur kurz („ab 200.000 €“); volle Bedingungen stehen in der FAQ derselben Seite, kein Test auf die Zelle
+- EnergizeBW-Zeile auf der Dekarbonisierungs-Seite veraltet nach dem 15.12.2026
+
+Nachprüfung (voll): FREIGABE, 83/83 Tests, Scanner sauber.
+
+## Vor dem Livegang offen (nicht Teil dieses Zweigs)
+
+- Impressum und Datenschutz sind Arbeitsfassungen: USt-IdNr., Kammerangaben, Hoster, Calendly-AVV
+- Waldemar bestätigt Preise, Kontingente der 48-Monate-Begleitung, Garantietext
+- `X-Robots-Tag` aus `public/.htaccess` nehmen, mit `PUBLIC_INDEXABLE=true` bauen
+- Stand der EnEfG-Novelle am Veröffentlichungstag prüfen
+- Förderangaben (EnergizeBW-Frist, BAFA-Deckel) am Veröffentlichungstag prüfen
+- Waldemars offene Punkte aus `docs/UEBERARBEITUNG-2026-12.md` (öffentliche E-Mail-Adresse,
+  Kundennamen, LinkedIn/Xing für `sameAs`, Logo als SVG, Herkunft `industrial.webp`)
+
+## Stand
+
+05.12.2026: Zweig `v9-waldemar` nach FREIGABE per PR in `main` gemergt; Vorschau auf GitHub Pages
+(noindex). Nächste Schritte: Antworten von Waldemar auf die Fragen oben, Rechtstexte, dann Livegang
+auf der eigenen Domain nach der Liste „Vor dem Livegang offen“.

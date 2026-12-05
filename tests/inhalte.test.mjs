@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const startseite = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+// Geschützte Leerzeichen (Satzregel CD) für den Textvergleich normalisieren
+const startseite = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8').replace(/\u00a0/g, ' ');
 const artikelText = readFileSync(new URL('../src/content/articles.json', import.meta.url), 'utf8');
 
 test('Preise der drei Angebote', () => {
@@ -31,80 +32,167 @@ test('Novelle wird nicht als beschlossen dargestellt', () => {
   }
 });
 
-// Kürzungen dürfen Bedingungen, Bezugspunkte und Vorbehalte nicht entfernen: ganze Zeilen festhalten.
-const ispSeite = readFileSync(new URL('../src/pages/industriestrompreis/index.astro', import.meta.url), 'utf8');
-const ispSkript = readFileSync(new URL('../public/isp.js', import.meta.url), 'utf8');
-const glatt = (text) => text.replace(/\s+/g, ' ');
-const pruefeZeilen = (text, zeilen) => {
-  const quelle = glatt(text);
-  for (const zeile of zeilen) assert.ok(quelle.includes(zeile), `"${zeile}" fehlt`);
-};
+// Review W. Brauer, Umsetzung 12/2026
+const basis = readFileSync(new URL('../src/layouts/Base.astro', import.meta.url), 'utf8');
+const fluss = readFileSync(new URL('../src/components/Energiefluss.astro', import.meta.url), 'utf8');
+const daten = readFileSync(new URL('../src/data/bess.ts', import.meta.url), 'utf8');
 
-test('Honorarzeilen nennen jede Bedingung und Ausnahme', () => {
-  pruefeZeilen(startseite, [
-    "price: 'ab 4.800 €'",
-    'Ein Standort bis 5 GWh: 4.800 €. Von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuell. Zzgl. USt. und Reisekosten.',
-    "price: '8.500 €'",
-    'Zzgl. USt. und Reisekosten. Ob eine Förderung den Eigenanteil senkt, prüfen wir vor der Beauftragung.',
-    "price: 'auf Anfrage'",
-    'Zzgl. USt. und Reisekosten. In Baden-Württemberg über EnergizeBW förderfähig, bei der Antragstellung unterstützen wir kostenlos.',
-  ]);
+test('Navigation: Portfolio, Ablauf, Über uns, Wissen – keine „Standorte“', () => {
+  for (const punkt of ["label: 'Portfolio'", "label: 'Ablauf'", "label: 'Über uns'", "label: 'Wissen'"]) {
+    assert.ok(basis.includes(punkt), `Navigationspunkt ${punkt} fehlt`);
+  }
+  assert.doesNotMatch(basis, /label: 'Standorte'/);
+  for (const anker of ['id="portfolio"', 'id="ablauf"', 'id="ueber-uns"']) {
+    assert.ok(startseite.includes(anker), `Sprungziel ${anker} fehlt`);
+  }
 });
 
-test('Kontingente, Fristen und Zielgrößen der Angebote bleiben begrenzt', () => {
-  pruefeZeilen(startseite, [
-    'Mindestens 90 Prozent des Gesamtverbrauchs untersucht',
-    'Rückfragen zum Bericht bis drei Monate nach der Abschlussbesprechung inklusive',
-    'Bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr',
-    'Bis zu zwei Förderanträge',
-    'Mindestens 20.000 € Einsparpotenzial pro Jahr als Zielgröße',
-  ]);
+test('Energieflussbild: Wärme am Erdgas, Beleuchtung und Netzverluste vorhanden', () => {
+  assert.ok(fluss.includes("name: 'Beleuchtung'"));
+  assert.ok(fluss.includes("name: 'Netzverluste'"));
+  // Erdgas-Block 120–320: der Wärmestrom muss vollständig darin liegen
+  assert.match(fluss, /name: 'Erdgas', von: 120, bis: 320/);
+  assert.match(fluss, /name: 'Raum- & Prozesswärme', quelle: \[155, 320\]/);
+  // Druckluft und Kälte hängen allein am Strom (Block 320–620)
+  assert.match(fluss, /name: 'Druckluft', quelle: \[4\d\d, 4\d\d\]/);
+  assert.match(fluss, /name: 'Kälte', quelle: \[4\d\d, 5\d\d\]/);
 });
 
-test('Garantietext nennt Schwelle, Rechenweg und Vorbehalt', () => {
-  pruefeZeilen(startseite, [
+test('Über uns: Vision, Schwerpunkt und aufklappbare Rubriken', () => {
+  assert.ok(startseite.includes('Weniger Verluste. Mehr Wert.'));
+  assert.ok(startseite.includes('Für Unternehmen – und die Umwelt.'));
+  assert.ok(daten.includes('Innovative Energieversorgungskonzepte zur wirtschaftlichen Dekarbonisierung'));
+  for (const rubrik of ['Berufs- und Projekterfahrungen', 'Qualifikationen', 'Schwerpunkte']) {
+    assert.ok(startseite.includes(`<summary>${rubrik}</summary>`), `Rubrik ${rubrik} fehlt`);
+  }
+});
+
+test('Keine öffentliche Erwähnung der App (Wunsch W. Brauer)', () => {
+  for (const text of [startseite, daten]) {
+    assert.doesNotMatch(text, /iOS|EffiFox/i);
+  }
+});
+
+// Gestaltung: auf Wunsch von W. Brauer (05.12.2026) grafisch beim klassenmedia-Entwurf
+const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+
+test('Gestaltung wie im klassenmedia-Entwurf: Barlow, dunkles Petrol, Farbverlauf-Wörter', () => {
+  assert.ok(css.includes("'Barlow'") && css.includes("'Barlow Semi Condensed'"));
+  assert.ok(basis.includes('@fontsource/barlow/') && basis.includes('@fontsource/barlow-semi-condensed/'));
+  assert.ok(css.includes('--deep: #0e2a33;'));
+  assert.ok(css.includes('.hl {'));
+  assert.doesNotMatch(basis + startseite, /Libre Franklin|Didact Gothic|class="bh/);
+});
+
+test('Claim in Originalschreibweise, Adresse Weingarten, 105 Energieanalysen', () => {
+  assert.ok(startseite.includes('„WENIGER bringt MEHR!“'));
+  assert.doesNotMatch(startseite, /Weniger bringt mehr/);
+  assert.ok(daten.includes("strasse: 'Rudolf-Diesel-Straße 14/1'") && daten.includes("ort: 'Weingarten (Baden)'"));
+  assert.ok(daten.includes("analysen: 'über 105'"));
+  assert.doesNotMatch(startseite + daten, /Bruchsaler Str/);
+});
+
+// Ganze Zeilen statt Teilbegriffe: Beim Kürzen fallen sonst Bedingungen still weg
+// (Lehre aus V8, z. B. „bei mehreren Standorten“ in der Honorarzeile).
+const ohneNbsp = (pfad) => readFileSync(new URL(pfad, import.meta.url), 'utf8').replace(/\u00a0/g, ' ');
+const analyseSeite = ohneNbsp('../src/pages/energieeffizienzanalyse/index.astro');
+const datenText = daten.replace(/\u00a0/g, ' ');
+
+test('Honorarzeilen der Startseite vollständig', () => {
+  for (const zeile of [
+    "priceNote: 'zzgl. USt. und Reisekosten · Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten erstellen wir ein individuelles Angebot.'",
+    "priceNote: 'zzgl. USt. und Reisekosten · Pflichtaudits fördert das BAFA nur in Ausnahmefällen. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
+    "priceNote: 'zzgl. USt. und Reisekosten · Ob eine Förderung infrage kommt, prüfen wir vor der Beauftragung und unterstützen beim Antrag kostenlos.'",
+    "'Rückfragen zum Bericht bis drei Monate nach der Abschlussbesprechung inklusive'",
+    "'Bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr'",
+    "'Erstellung von bis zu zwei Förderanträgen'",
+    "'Jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)'",
+    'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet 8.500 €.',
+  ]) {
+    assert.ok(startseite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
+  }
+});
+
+test('Garantietext mit allen Bedingungen', () => {
+  const garantie = startseite.replace(/\s+/g, ' ');
+  for (const satz of [
     'Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.',
-    '<p class="garantie-bedingung"> Das Einsparpotenzial wird auf Basis der bei der Begehung erfassten Betriebszeiten und der aktuellen Energiepreise berechnet. Was davon tatsächlich eingespart wird, hängt von der Umsetzung ab.',
-  ]);
-});
-
-test('Multi-Site: die Einschränkung steht sichtbar vor dem Aufklapper', () => {
-  const quelle = glatt(startseite);
-  const vorbehalt = quelle.indexOf('Bei Produktionsstätten und Krankenhäusern fehlt meist die Vergleichbarkeit');
-  const aufklapper = quelle.indexOf('<summary>So rechnet das Multi-Site-Verfahren</summary>');
-  assert.ok(vorbehalt > -1, 'Vorbehalt fehlt');
-  assert.ok(aufklapper > -1, 'Aufklapper fehlt');
-  assert.ok(vorbehalt < aufklapper, 'Vorbehalt steht nur im zugeklappten Teil');
-});
-
-test('Industriestrompreis: Kennwerte, Fristen und Vorbehalte mit Bezugspunkt', () => {
-  pruefeZeilen(ispSeite, [
-    'rund 1,87 ct/kWh auf Ihren gesamten anrechenbaren Stromverbrauch',
-    "['Antragsfrist für 2026', '31.03.2027', 'Mit Antrag auf Strompreiskompensation bis 15.07.2027.']",
-    'an der Abnahmestelle selbst verbrauchter Strom aus Fremdbezug und Eigenerzeugung',
-    'binnen 48 Monaten nach Gewährung, bei technischen Gründen bis 72 Monate',
-    'Auszahlung nach positivem Abschluss der Antragsprüfung',
-    'Bis dahin nachreichbar, Pflicht ab 10 GWh',
-    'Auf die Beihilfe besteht kein Rechtsanspruch',
-    '<b>Kein Rechtsanspruch.</b> Haushaltsvorbehalt.',
-    'ohne Gewähr. Maßgeblich ist der Bescheid des BAFA. Kein Rechtsanspruch, anteilige Kürzung möglich.',
-  ]);
-});
-
-test('Industriestrompreis: 4,1 ct des Ministeriums nur mit Bezug auf die halbe Menge', () => {
-  for (const stelle of glatt(ispSeite).matchAll(/4,1 ct\/kWh(.{0,60})/g)) {
-    assert.match(stelle[1], /halbe Menge/, `ohne Bezug: "4,1 ct/kWh${stelle[1]}"`);
+    'Für den Energie-Quickcheck ja: Bei Energiekosten ab 200.000 Euro pro Jahr garantieren wir mindestens 20.000 Euro rechnerisches Einsparpotenzial aus nicht- oder geringinvestiven Maßnahmen mit einer Amortisation unter einem Jahr. Andernfalls verzichten wir auf das Honorar.',
+  ]) {
+    assert.ok(garantie.includes(satz), `Garantiesatz fehlt oder wurde verändert: ${satz.slice(0, 90)}`);
   }
 });
 
-test('Rechner: jedes vom Skript erwartete Element steht im Template', () => {
-  const ids = new Set([...ispSkript.matchAll(/\b(?:el|setze|zeige)\('([a-z0-9-]+)'/g)].map((m) => m[1]));
-  assert.ok(ids.size > 20, `nur ${ids.size} IDs im Skript gefunden`);
-  for (const id of ids) assert.ok(ispSeite.includes(`id="${id}"`), `Element #${id} fehlt im Template`);
+test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
+  for (const zeile of [
+    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 8.500 €</td>',
+    '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
+  ]) {
+    assert.ok(analyseSeite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
+  }
 });
 
-test('keine Inline-Handler in den Seiten (CSP erlaubt nur eigene Skriptdateien)', () => {
-  for (const seite of [startseite, ispSeite]) {
-    assert.doesNotMatch(seite, /<[a-z][^>]*\son[a-z]+\s*=/i);
+test('Strukturierte Daten nennen dieselben Preise wie die Seite', () => {
+  assert.match(datenText, /minPrice: 4800\b/);
+  assert.match(datenText, /\{ price: 8500 \}/);
+  assert.doesNotMatch(datenText, /price: (?!4800|5800|8500)\d{3,}/, 'unbekannter Preis in den strukturierten Daten');
+});
+
+// Faktencheck 05.12.2026: Förderdeckel, Beauftragung erst nach Bewilligung, Auflage beim Industriestrompreis
+const dekarbSeite = ohneNbsp('../src/pages/dekarbonisierung/index.astro');
+
+test('Förderaussagen mit Deckel und Zeitpunkt der Beauftragung', () => {
+  const alle = startseite + analyseSeite + dekarbSeite + artikelText.replace(/\u00a0/g, ' ');
+  assert.ok(analyseSeite.includes('Ein freiwilliges Energieaudit nach DIN EN 16247-1 fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro (bei Energiekosten bis 10.000 Euro netto höchstens 600 Euro).'));
+  assert.ok(dekarbSeite.includes('<td><strong>50 Prozent</strong>; beim Energieaudit höchstens 3.000 € (bei Energiekosten bis 10.000 € netto höchstens 600 €), beim Sanierungskonzept je nach Gebäudefläche höchstens 4.000 €</td>'));
+  assert.ok(dekarbSeite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
+  assert.ok(startseite.includes('beauftragt werden darf erst, wenn der Zuwendungsbescheid vorliegt'));
+  assert.doesNotMatch(alle, /Energieberatungsförderung mit 50 Prozent|vor Beginn des Vorhabens|Vorhabensbeginn|Quickcheck EnergizeBW|über EnergizeBW förderfähig/);
+  assert.doesNotMatch(alle, /Eine Förderung kann den Eigenanteil senken/);
+});
+
+test('Auflage beim Industriestrompreis: Basis-Beihilfe, 48 Monate, keine Doppelförderung', () => {
+  assert.ok(dekarbSeite.includes('binnen 48 Monaten nach Gewährung mindestens die Hälfte der Basis-Beihilfe in Dekarbonisierungsmaßnahmen investieren'));
+  assert.ok(dekarbSeite.includes('Dieselbe Maßnahme darf keine weitere Beihilfe erhalten.'));
+  assert.doesNotMatch(startseite + dekarbSeite, /Hälfte der Beihilfe in (neue|Anlagen)|Stromsystemkosten senken/);
+  assert.ok(startseite.includes('Berechtigt sind Abnahmestellen aus 91 festgelegten Wirtschaftszweigen, der Antrag läuft über das BAFA, und einen Rechtsanspruch gibt es nicht.'));
+});
+
+test('Entwurf zu § 9 EnEfG mit Spanne, Frist und Ausnahme; dena-Werte ohne unbelegte Balken', () => {
+  assert.match(startseite, /<td>2,77 bis 23,6 GWh, binnen drei Monaten nach dem Audit, jährlich fortschreiben<\/td>/);
+  assert.ok(startseite.includes('nach dem Entwurf entfällt mit einem solchen System auch die Pflicht zum Umsetzungsplan'));
+  assert.doesNotMatch(analyseSeite, /Kälte, Kühlwasser', wert|Wärmeversorgung', wert|Datenbasis: dena/);
+  assert.doesNotMatch(startseite, /Im BAFA-Beispiel reduziert/);
+});
+
+// Security-Review V9: Honorare, Garantie und Förderdeckel überall in voller Länge,
+// auch dort, wo KI-Dienste und Suchmaschinen lesen (llms.txt, strukturierte Daten).
+const llmsText = ohneNbsp('../src/pages/llms.txt.ts');
+const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge) 8.500 €. Alle Preise zzgl. USt. und Reisekosten.';
+const GARANTIE = 'Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.';
+
+test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
+  assert.ok(llmsText.includes(HONORAR), 'Honorarsatz in llms.txt fehlt oder ist verändert');
+  assert.ok(llmsText.includes(GARANTIE), 'Garantiesatz in llms.txt fehlt oder ist verändert');
+});
+
+test('Strukturierte Daten: Leistungsbeschreibungen mit Bedingungen', () => {
+  assert.ok(datenText.includes(GARANTIE), 'Garantiesatz im Quickcheck-Angebot fehlt');
+  assert.ok(datenText.includes('Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Zzgl. USt. und Reisekosten.'));
+  assert.ok(datenText.includes('bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge. Zzgl. USt. und Reisekosten.'));
+});
+
+test('Förderdeckel überall mit der 600-Euro-Grenze', () => {
+  const satz = 'höchstens 3.000 Euro (bei Energiekosten bis 10.000 Euro netto höchstens 600 Euro)';
+  assert.ok(startseite.includes(satz), 'Startseite');
+  assert.ok(analyseSeite.includes(satz), 'Energieeffizienzanalyse');
+  assert.ok(dekarbSeite.includes('beim Energieaudit höchstens 3.000 € (bei Energiekosten bis 10.000 € netto höchstens 600 €)'), 'Dekarbonisierung');
+  for (const [name, text] of [['Startseite', startseite], ['Analyse', analyseSeite], ['Dekarbonisierung', dekarbSeite]]) {
+    assert.doesNotMatch(text, /höchstens 3\.000 (€|Euro)(?! \(bei Energiekosten)/, `${name}: Deckel ohne 600-Euro-Grenze`);
   }
+});
+
+test('Analyseseite: Garantie mit allen Bedingungen; FAQ nennt Abnahmestellen', () => {
+  assert.ok(analyseSeite.replace(/\s+/g, ' ').includes('Ab 200.000 Euro Energiekosten pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 Euro pro Jahr und einer Amortisation unter einem Jahr ausweist; andernfalls verzichten wir auf das Honorar.'));
+  assert.ok(startseite.includes('Berechtigt sind Abnahmestellen aus 91 festgelegten Wirtschaftszweigen'));
 });

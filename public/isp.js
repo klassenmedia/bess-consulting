@@ -8,6 +8,7 @@ const KWH_JE_GWH = 1e6;
 const REGLER_DEKADE = 100; // 100 Reglerschritte je Zehnerpotenz
 const TREFFER_MAX = 8;
 const KURVE = { xMin: 4, xMax: 20, yMax: 10 };
+const MS_JE_TAG = 86400000;
 
 const el = (id) => document.getElementById(id);
 const zahl = (wert, stellen = 0) =>
@@ -270,5 +271,16 @@ function starteSektorsuche() {
   });
 }
 
+// Tage bis zum Stichtag: Der Build schreibt einen Stand, das Skript hält ihn aktuell.
+function aktualisiereFristen() {
+  document.querySelectorAll('[data-frist]').forEach((ziel) => {
+    const stichtag = Date.parse(`${ziel.dataset.frist}T23:59:59+02:00`);
+    if (!Number.isFinite(stichtag)) return;
+    const tage = Math.ceil((stichtag - Date.now()) / MS_JE_TAG);
+    ziel.textContent = tage > 0 ? zahl(tage) : '0';
+  });
+}
+
 starteRechner();
 starteSektorsuche();
+aktualisiereFristen();

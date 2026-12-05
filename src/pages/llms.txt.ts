@@ -1,54 +1,71 @@
-// llms.txt: Kurzfassung der Seite für KI-Assistenten. Die Angaben spiegeln die
-// Startseite und die Industriestrompreis-Seite; Preise dort und hier gemeinsam ändern.
+// llms.txt: Kurzprofil in Markdown für KI-Assistenten (Vorschlag nach llmstxt.org).
+// Wird aus denselben Daten wie die Seite erzeugt, damit nichts auseinanderläuft.
 import type { APIRoute } from 'astro';
 import artikel from '../content/articles.json';
-import { INDEXIERBAR, SITE } from '../lib/site';
-import { url } from '../lib/url';
+import {
+  SITE,
+  STAND,
+  INDEXIERBAR,
+  firma,
+  zahlen,
+  branchen,
+  schwerpunkte,
+  zulassungen,
+  ausbildung,
+} from '../data/bess';
 
-const STAND = '04.12.2026';
+// Vorschau: keine Preise und Zusagen ausgeben, solange die Inhalte nicht freigegeben sind.
+const vorschau = `# ${firma.name}
 
-const TEXT = { 'Content-Type': 'text/plain; charset=utf-8' };
+> Vorschau, Inhalte noch nicht freigegeben. Bitte nicht übernehmen.
+`;
 
-export const GET: APIRoute = ({ site }) => {
-  // Vorschau: keine Preise und Zusagen ausgeben, solange die Inhalte nicht freigegeben sind.
-  if (!INDEXIERBAR) {
-    return new Response(`# ${SITE.name}\n\n> Vorschau, Inhalte noch nicht freigegeben. Bitte nicht übernehmen.\n`, { headers: TEXT });
-  }
-  const abs = (pfad: string) => new URL(url(pfad), site).href;
-  const zeilen = [
-    `# ${SITE.name}`,
-    '',
-    `> Ingenieurbüro von Energieauditor ${SITE.inhaber}, M.Sc., in ${SITE.ort}. Energieaudits nach DIN EN 16247-1 für Unternehmen mit Auditpflicht nach EDL-G, Energie-Quickchecks, Begleitung bis zur Umsetzung und Beratung zum Industriestrompreis 2026 bis 2028. Tätig in Deutschland, Österreich und der Schweiz. Stand der Angaben: ${STAND}.`,
-    '',
-    '## Leistungen und Honorare',
-    '',
-    `- [Energieaudit nach DIN EN 16247-1](${abs('/#energieaudit')}): erfüllt die Auditpflicht nach § 8 EDL-G. Ein Standort bis 5 GWh: 4.800 €. Von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Zzgl. USt. und Reisekosten.`,
-    `- [Energieaudit mit 48 Monaten Begleitung](${abs('/#begleitung')}): 8.500 € zzgl. USt. und Reisekosten. Vollständiges Audit, danach vier Jahre fester Ansprechpartner, bis zu zwei Förderanträge, jährliche Fortschreibung des Umsetzungsplans nach § 9 EnEfG.`,
-    `- [Energie-Quickcheck](${abs('/#quickcheck')}): Honorar auf Anfrage. Ein Tag Begehung, danach Maßnahmen- und Investitionsplan. Der Quickcheck ist freiwillig; die Auditpflicht erfüllt das Energieaudit.`,
-    `- [Beratung zum Industriestrompreis](${abs('/industriestrompreis/#leistung')}): Prüfung der Berechtigung, Quickcheck vor Ort, Maßnahmenplan für die Investitionspflicht.`,
-    `- [Erstgespräch](${abs('/#termin')}): 30 Minuten, online, kostenlos.`,
-    '',
-    '## Seiten',
-    '',
-    `- [Energieaudit nach DIN EN 16247-1](${abs('/')}): Leistungen, Honorare, Ablauf, Mehrstandort-Verfahren und häufige Fragen mit Antworten.`,
-    `- [Industriestrompreis 2026 bis 2028](${abs('/industriestrompreis/')}): Rechner, Liste der 91 berechtigten Wirtschaftszweige, Formel, Fristen und Quellen. Differenzpreis 2026: 3,744 ct/kWh auf die Hälfte des anrechenbaren Stromverbrauchs. Antragsfrist für 2026: 31.03.2027 beim BAFA.`,
-    `- [Wissen](${abs('/blog/')}): Fachbeiträge mit Quellen und Stand.`,
-    '',
-    '## Fachbeiträge',
-    '',
-    ...artikel.map((a) => `- [${a.title}](${abs(`/blog/${a.slug}/`)}): ${a.description} Stand ${a.stand}.`),
-    '',
-    '## Person',
-    '',
-    `- ${SITE.inhaber}, M.Sc. Regenerative Energien und Energieeffizienz, European EnergyManager (EUREM), zertifizierter Abwärmeberater, Energieeffizienz-Experte für Förderprogramme des Bundes.`,
-    '- Über 13 Jahre Praxis, über 90 Projekte, über 50 Energieaudits nach DIN EN 16247-1, davor Energiemanager eines metallverarbeitenden Werks.',
-    '',
-    '## Kontakt',
-    '',
-    `- ${SITE.langname}, ${SITE.strasse}, ${SITE.plz} ${SITE.ort}`,
-    `- Telefon: ${SITE.telefonAnzeige}`,
-    `- E-Mail: ${SITE.email}`,
-    '',
-  ];
-  return new Response(zeilen.join('\n'), { headers: TEXT });
-};
+const text = `# ${firma.name}
+
+> ${firma.kurzbeschreibung}
+
+${firma.name} steht für ${firma.langname}. Inhaber ist Waldemar Brauer, Maschinenbauingenieur mit Master of Science in Regenerativen Energien und Energieeffizienz (Universität Kassel) und European EnergyManager (EUREM). Seit ${zahlen.praxisSeit} hat er ${zahlen.analysen} Energieanalysen in ${zahlen.laender.join(', ')} durchgeführt, darunter ${zahlen.audits} Energieaudits nach DIN EN 16247-1, und ${zahlen.isoMandate} Energiemanagementsysteme nach ISO 50001 eingeführt und betreut. BESS Consulting arbeitet hersteller-, anbieter-, produkt- und vertriebsneutral. Mission: „${firma.mission}“ Vision: „${firma.slogan}“ Claim: „${firma.claim}“
+
+## Leistungen
+
+- [Energieeffizienzanalyse](${SITE}/energieeffizienzanalyse/): Energie-Quickcheck (ein Tag Begehung, Maßnahmen- und Investitionsplan, Honorar auf Anfrage). Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar. Energieaudit nach DIN EN 16247-1: Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu vier Stunden Beratung je Quartal, ein Vor-Ort-Termin im Jahr, bis zu zwei Förderanträge) 8.500 €. Alle Preise zzgl. USt. und Reisekosten. Dazu Potenzialanalysen für Druckluft, Dampf, Kälte, Wärme und Raumlufttechnik.
+- [Dekarbonisierung](${SITE}/dekarbonisierung/): geförderte Transformationspläne nach EEW Modul 5 (40 bis 60 Prozent Zuschuss je nach Unternehmensgröße), klimaneutrale Energieversorgungskonzepte, Großwärmepumpen und Prozesswärme, Abwärmeberatung als zertifizierter Abwärmeberater.
+- [Energiemanagement und Pflichten](${SITE}/#portfolio-management): Einführung und Coaching ISO 50001, interne Audits, Wirtschaftlichkeitsrechnung nach DIN EN 17463 (VALERI), Umsetzungspläne nach § 9 EnEfG, Energiemonitoring.
+- [Strompreis, Recht und Umsetzung](${SITE}/#portfolio-umsetzung): Industriestrompreis im Tandem mit einem Juristen für Energierecht, TGA-Ausschreibung und Projektleitung, Begleitung von Energiespar- und Wartungscontracting.
+- [Industriestrompreis 2026 bis 2028](${SITE}/industriestrompreis/): Rechner nach Richtlinie vom 17.11.2026, Suche in den 91 berechtigten Wirtschaftszweigen, Differenzpreis 2026 von 3,744 ct/kWh auf die Hälfte des anrechenbaren Stromverbrauchs, Antragsfrist beim BAFA 31.03.2027. Kein Rechtsanspruch, Haushaltsvorbehalt.
+
+## Schwerpunkte
+
+${schwerpunkte.map((s) => `- ${s}`).join('\n')}
+
+## Qualifikationen
+
+${zulassungen.map((z) => `- ${z.text} (${z.zeit})`).join('\n')}
+${ausbildung.slice(0, 2).map((z) => `- ${z.text} (${z.zeit})`).join('\n')}
+
+## Branchen
+
+${branchen.map((b) => `- ${b}`).join('\n')}
+
+## Kontakt
+
+- Adresse: ${firma.strasse}, ${firma.plz} ${firma.ort}, Deutschland
+- Telefon: ${firma.telefon}
+- E-Mail: ${firma.email}
+- Erstgespräch (30 Minuten): ${SITE}/#termin
+- Einsatzgebiet: Schwerpunkt Baden-Württemberg, Projekte in ganz Deutschland, Österreich und der Schweiz
+
+## Wissen
+
+${artikel.map((a) => `- [${a.title}](${SITE}/blog/${a.slug}/): ${a.description}`).join('\n')}
+
+## Optional
+
+- [Impressum](${SITE}/impressum/)
+- [Datenschutz](${SITE}/datenschutzerklaerung/)
+
+Stand: ${STAND}
+`;
+
+export const GET: APIRoute = () =>
+  new Response(INDEXIERBAR ? text : vorschau, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

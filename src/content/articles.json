@@ -3,7 +3,8 @@
   "slug": "industriestrompreis-2026",
   "category": "Stromkosten",
   "title": "Industriestrompreis 2026: Was die 5 Cent für Ihren Betrieb bedeuten",
-  "description": "Die 5 Cent sind der Zielpreis in der Formel. Für 2026 ergibt die Richtlinie rund 1,87 ct/kWh Entlastung auf den gesamten anrechenbaren Stromverbrauch. Antrag bis 31.03.2027.",
+  "seoTitel": "Industriestrompreis 2026: Was die 5 Cent bedeuten",
+  "description": "Die 5 Cent sind der Zielpreis. Für 2026 ergibt die Richtlinie rund 1,87 ct/kWh auf den gesamten anrechenbaren Stromverbrauch. Antrag bis 31.03.2027.",
   "intro": "Der Industriestrompreis entlastet berechtigte Betriebe für 2026 um rund 1,87 Cent je Kilowattstunde, gerechnet auf den gesamten anrechenbaren Stromverbrauch. Die 5 Cent aus den Schlagzeilen sind der Zielpreis in der Formel. Hier lesen Sie, was die Richtlinie vom 17. November 2026 festlegt und was Sie bis zur Antragsfrist am 31. März 2027 klären.",
   "sections": [
    [
@@ -43,8 +44,9 @@
   "slug": "energieauditpflicht-enefg",
   "category": "Pflichten verstehen",
   "title": "Energieaudit oder Energiemanagement: Was muss Ihr Unternehmen prüfen?",
-  "description": "EDL-G und EnEfG im Überblick: welche Schwellen heute gelten, was die geplante Novelle 2026 daran ändern soll und welche Unterlagen für die Einordnung nötig sind.",
-  "intro": "Ob ein Energieaudit ansteht, lässt sich nicht allein am Stromverbrauch ablesen. Unternehmensstatus, gesamter Energieverbrauch und vorhandene Managementsysteme gehören zusammen betrachtet. Hinzu kommt: Eine Novelle von EnEfG und EDL-G ist im Gesetzgebungsverfahren. Sie soll genau diese Schwellen verschieben.",
+  "seoTitel": "Energieaudit oder Energiemanagement: Was gilt für Sie?",
+  "description": "EDL-G und EnEfG im Überblick: welche Schwellen heute gelten, was die geplante Novelle 2026 ändern soll und welche Unterlagen Sie zur Einordnung brauchen.",
+  "intro": "Ob ein Energieaudit ansteht, lässt sich nicht allein am Stromverbrauch ablesen. Unternehmensstatus, gesamter Energieverbrauch und vorhandene Managementsysteme gehören zusammen betrachtet. Hinzu kommt: Eine Novelle von EnEfG und EDL-G ist im Gesetzgebungsverfahren — sie soll genau diese Schwellen verschieben.",
   "sections": [
    [
     "Wo beginnt die Prüfung?",
@@ -52,11 +54,11 @@
    ],
    [
     "Was ändert sich durch die Novelle 2026?",
-    "<p>Das Bundeskabinett hat am 24. Juni 2026 einen Regierungsentwurf zur beschleunigten Umsetzung der EU-Energieeffizienzrichtlinie (EED 2023/1791) beschlossen. Am 24. September 2026 wurde er in erster Lesung im Bundestag beraten (Drucksache 21/8027). Ein Termin für die Schlussabstimmung steht noch nicht fest; Bundestag und Bundesrat haben noch nicht zugestimmt. <strong>Bis zur Verkündung im Bundesgesetzblatt gelten die bisherigen Regelungen fort.</strong></p><p>Der Entwurf sieht vor, die Schwelle für Energiemanagementsysteme nach § 8 EnEfG von 7,5 GWh auf rund 23,6 Gigawattstunden anzuheben. Für Umsetzungspläne nach § 9 EnEfG ist eine Schwelle von rund 2,77 Gigawattstunden vorgesehen, bei deutlich verkürzter Frist. Die Auditpflicht nach EDL-G soll sich künftig nicht mehr an der Unternehmensgröße orientieren, sondern am durchschnittlichen Energieverbrauch der vorangegangenen drei Jahre.</p><p>Für die Praxis bedeutet das: Betriebe, die heute als KMU außerhalb der Pflicht stehen, können künftig betroffen sein, und umgekehrt. Wer jetzt plant, sollte beide Stände kennen. Den endgültigen Wortlaut liefert erst die verkündete Fassung. <a href=\"https://www.gesetze-im-internet.de/enefg/\" rel=\"noopener noreferrer\">Quelle: EnEfG bei gesetze-im-internet.de</a>.</p>"
+    "<p>Das Bundeskabinett hat am 24. Juni 2026 einen Regierungsentwurf zur beschleunigten Umsetzung der EU-Energieeffizienzrichtlinie (EED 2023/1791) beschlossen. Am 24. September 2026 wurde er in erster Lesung im Bundestag beraten (Drucksache 21/8027). Die Schlussabstimmung steht nach unserem Stand vom 5. Dezember 2026 noch aus; Bundestag und Bundesrat haben noch nicht zugestimmt. <strong>Bis zur Verkündung im Bundesgesetzblatt gelten die bisherigen Regelungen fort.</strong></p><p>Der Entwurf sieht vor, die Schwelle für Energiemanagementsysteme nach § 8 EnEfG von 7,5 GWh auf rund 23,6 Gigawattstunden anzuheben. Für Umsetzungspläne nach § 9 EnEfG ist eine Schwelle von rund 2,77 Gigawattstunden vorgesehen, bei deutlich verkürzter Frist. Die Auditpflicht nach EDL-G soll sich künftig nicht mehr an der Unternehmensgröße orientieren, sondern am durchschnittlichen Energieverbrauch der vorangegangenen drei Jahre.</p><p>Für die Praxis bedeutet das: Betriebe, die heute als KMU außerhalb der Pflicht stehen, können künftig betroffen sein — und umgekehrt. Wer jetzt plant, sollte beide Stände kennen. Den endgültigen Wortlaut liefert erst die verkündete Fassung. <a href=\"https://www.gesetze-im-internet.de/enefg/\" rel=\"noopener noreferrer\">Quelle: EnEfG bei gesetze-im-internet.de</a>.</p>"
    ],
    [
     "Was regelt das EDL-G?",
-    "<p>Für Unternehmen im Anwendungsbereich sieht § 8 EDL-G grundsätzlich wiederkehrende Energieaudits in Abständen von höchstens vier Jahren vor. Wer in den Anwendungsbereich fällt, richtet sich derzeit nach der Unternehmensdefinition des Gesetzes. Nach dem vorliegenden Regierungsentwurf soll stattdessen der Energieverbrauch entscheiden.</p><p>Anerkannte Energie- oder Umweltmanagementsysteme können eine Freistellung begründen. Bei höchstens 500.000 Kilowattstunden Gesamtenergieverbrauch pro Jahr genügt nach § 8 Absatz 4 statt eines vollständigen Audits eine Meldung an das BAFA nach § 8c: Angaben zum Unternehmen, zum Gesamtendenergieverbrauch und zu den Energiekosten je Energieträger. Das bedeutet nicht automatisch, dass keinerlei Pflichten bestehen. <a href=\"https://www.gesetze-im-internet.de/edl-g/__8.html\" rel=\"noopener noreferrer\">Quelle: § 8 EDL-G</a>.</p><p>Welcher Fall auf Ihre Unternehmensstruktur zutrifft, muss vor der Terminplanung geklärt werden. Ein früheres Auditdatum allein beantwortet diese Frage nicht.</p>"
+    "<p>Für Unternehmen im Anwendungsbereich sieht § 8 EDL-G grundsätzlich wiederkehrende Energieaudits in Abständen von höchstens vier Jahren vor. Wer in den Anwendungsbereich fällt, richtet sich derzeit nach der Unternehmensdefinition des Gesetzes — nach dem vorliegenden Regierungsentwurf soll stattdessen der Energieverbrauch maßgeblich sein.</p><p>Anerkannte Energie- oder Umweltmanagementsysteme können eine Freistellung begründen. Bei höchstens 500.000 Kilowattstunden Gesamtenergieverbrauch pro Jahr genügt nach § 8 Absatz 4 statt eines vollständigen Audits eine Meldung an das BAFA nach § 8c: Angaben zum Unternehmen, zum Gesamtendenergieverbrauch und zu den Energiekosten je Energieträger. Das bedeutet nicht automatisch, dass keinerlei Pflichten bestehen. <a href=\"https://www.gesetze-im-internet.de/edl-g/__8.html\" rel=\"noopener noreferrer\">Quelle: § 8 EDL-G</a>.</p><p>Welcher Fall auf Ihre Unternehmensstruktur zutrifft, muss vor der Terminplanung geklärt werden. Ein früheres Auditdatum allein beantwortet diese Frage nicht.</p>"
    ],
    [
     "Was kommt durch das EnEfG hinzu?",
@@ -75,14 +77,15 @@
     "<p>Ein freiwilliges Audit kann bei Investitionsentscheidungen helfen. Ob es zugleich eine konkrete gesetzliche Pflicht erfüllt, hängt von Anwendungsbereich und Anforderungen ab. Stimmen Sie deshalb den Anlass ausdrücklich ab: Geht es um eine Pflicht, eine wirtschaftliche Analyse oder beides?</p>"
    ]
   ],
-  "stand": "16.10.2026"
+  "stand": "05.12.2026"
  },
  {
   "slug": "energieaudit-kosten-foerderung-vorbereitung",
   "category": "Audit planen",
   "title": "Energieaudit planen: Kosten, Förderung und Unterlagen vor dem Start",
+  "seoTitel": "Energieaudit planen: Kosten, Förderung, Unterlagen",
   "description": "Woran sich der Aufwand eines Energieaudits bemisst, welche Unterlagen helfen und welche gesetzlichen Mindestanforderungen ein Angebot erfüllen muss.",
-  "intro": "Die erste sinnvolle Frage ist nicht nur „Was kostet das Audit?“. Entscheidend ist, welche Standorte, Anlagen und Ergebnisse das Angebot abdeckt und was Ihr Unternehmen dafür bereitstellen muss.",
+  "intro": "Die erste sinnvolle Frage ist nicht nur „Was kostet das Audit?“. Entscheidend ist, welche Standorte, Anlagen und Ergebnisse das Angebot abdeckt – und was Ihr Unternehmen dafür bereitstellen muss.",
   "sections": [
    [
     "Wovon hängt der Aufwand ab?",
@@ -90,7 +93,7 @@
    ],
    [
     "Was sollten Sie zur Förderung fragen?",
-    "<p>Prüfen Sie vor der Beauftragung, ob ein aktuelles Programm für Ihr Unternehmen und den konkreten Beratungsanlass infrage kommt. Fragen Sie ausdrücklich nach Antragstellung, zulässigem Vorhabenbeginn, Anforderungen an die Beratung und erforderlichen Nachweisen.</p><p>Eine amtliche Anlaufstelle ist die <a href=\"https://www.bafa.de/DE/Energie/Energieberatung/Nichtwohngebaeude_Anlagen_Systeme/Modul1_Energieaudit/modul1_energieaudit.html\" rel=\"noopener noreferrer\">BAFA-Seite zum Modul Energieaudit</a>. Hier wird bewusst keine Förderquote oder maximale Fördersumme genannt: Die aktuellen Bedingungen konnten bei der Recherche nicht vollständig abgerufen werden. Prüfen Sie sie vor einer Entscheidung direkt beim BAFA.</p>"
+    "<p>Prüfen Sie vor der Beauftragung, ob ein aktuelles Programm für Ihr Unternehmen und den konkreten Beratungsanlass infrage kommt. Fragen Sie ausdrücklich nach Antragstellung, zulässigem Vorhabenbeginn, Anforderungen an die Beratung und erforderlichen Nachweisen.</p><p>Eine amtliche Anlaufstelle ist die <a href=\"https://www.bafa.de/DE/Energie/Energieberatung/Nichtwohngebaeude_Anlagen_Systeme/Modul1_Energieaudit/modul1_energieaudit.html\" rel=\"noopener noreferrer\">BAFA-Seite zum Modul Energieaudit</a>. Für ein freiwilliges Energieaudit von KMU zahlt das BAFA 50 Prozent Zuschuss, höchstens 3.000 Euro, bei Energiekosten bis 10.000 Euro netto höchstens 600 Euro. Gesetzlich vorgeschriebene Audits werden nicht gefördert. Beauftragt werden darf erst nach der Bewilligung. Stand 05.12.2026; prüfen Sie die Bedingungen vor einer Entscheidung beim BAFA.</p>"
    ],
    [
     "Welche Unterlagen können Sie vorbereiten?",
@@ -102,9 +105,9 @@
    ],
    [
     "Was sollten Sie im Angebot wiederfinden?",
-    "<p>Prüfen Sie, ob Ihr Anlass, die einbezogenen Standorte, die erwarteten Ergebnisse und die Aufgaben beider Seiten verständlich beschrieben sind. Lassen Sie offene Fragen vor der Beauftragung klären. So können Sie Angebote anhand ihres tatsächlichen Umfangs vergleichen.</p><p>Bei einem Pflichtaudit gibt § 8a EDL-G einen belastbaren Vergleichsmaßstab vor: Das Audit hat der DIN EN 16247-1 in der Ausgabe November 2022 zu entsprechen, muss auf belegbaren Betriebsdaten beruhen und <strong>mindestens 90 Prozent des Gesamtenergieverbrauchs</strong> untersuchen. Die Wirtschaftlichkeit ist mindestens nach der Kapitalwertmethode zu bewerten. Ein Angebot, das deutlich darunter bleibt, erfüllt die gesetzlichen Anforderungen möglicherweise nicht, auch wenn der Preis attraktiv wirkt. <a href=\"https://www.gesetze-im-internet.de/edl-g/__8a.html\" rel=\"noopener noreferrer\">Quelle: § 8a EDL-G</a>.</p>"
+    "<p>Prüfen Sie, ob Ihr Anlass, die einbezogenen Standorte, die erwarteten Ergebnisse und die Aufgaben beider Seiten verständlich beschrieben sind. Lassen Sie offene Fragen vor der Beauftragung klären. So können Sie Angebote anhand ihres tatsächlichen Umfangs vergleichen.</p><p>Bei einem Pflichtaudit gibt § 8a EDL-G einen belastbaren Vergleichsmaßstab vor: Das Audit hat der DIN EN 16247-1 in der Ausgabe November 2022 zu entsprechen, muss auf belegbaren Betriebsdaten beruhen und <strong>mindestens 90 Prozent des Gesamtenergieverbrauchs</strong> untersuchen. Die Wirtschaftlichkeit ist mindestens nach der Kapitalwertmethode zu bewerten. Ein Angebot, das deutlich darunter bleibt, erfüllt die gesetzlichen Anforderungen möglicherweise nicht — auch wenn der Preis attraktiv wirkt. <a href=\"https://www.gesetze-im-internet.de/edl-g/__8a.html\" rel=\"noopener noreferrer\">Quelle: § 8a EDL-G</a>.</p>"
    ]
   ],
-  "stand": "10.09.2026"
+  "stand": "05.12.2026"
  }
 ]

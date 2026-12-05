@@ -1,0 +1,329 @@
+---
+// Themenseite für die Suche nach „Energieeffizienzanalyse“: Antwort zuerst,
+// Vergleich als echte Tabelle, Tiefe in aufklappbaren Rubriken.
+import { url } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import {
+  SITE,
+  STAND,
+  STAND_ISO,
+  firma,
+  ORG_ID,
+  WEBSITE_ID,
+  organisationSchema,
+  personSchema,
+  websiteSchema,
+  faqSchema,
+  breadcrumbSchema,
+} from '../../data/bess';
+
+const pfad = '/energieeffizienzanalyse/';
+const seitenUrl = `${SITE}${pfad}`;
+
+const definition =
+  'Eine Energieeffizienzanalyse untersucht systematisch, wie viel Energie ein Betrieb wofür einsetzt, wo Verluste entstehen und welche Maßnahmen sich wirtschaftlich lohnen. Das Ergebnis ist eine priorisierte Maßnahmenliste mit Investition, Einsparung, Kapitalwert und passenden Förderprogrammen.';
+
+const querschnitt = [
+  'Produktionsprozesse und -anlagen',
+  'Wärmeerzeugung und -verteilung',
+  'Warmwasser',
+  'Abwärme',
+  'Raumlufttechnik',
+  'Klima- und Kälteanlagen',
+  'Druckluft',
+  'Dampf',
+  'Elektrische Antriebe und Pumpen',
+  'Beleuchtung',
+  'Informations- und Kommunikationstechnik',
+  'Fuhrpark und Transport',
+  'Eigenstromerzeugung',
+];
+
+// Häufig erreichbare Einsparpotenziale nach der dena-Broschüre „Energieeffizienz in kleinen und
+// mittleren Unternehmen“ (Stand 12/2013). Kälte/Kühlwasser steht dort nicht und ist deshalb entfallen.
+const potenziale = [
+  { name: 'Beleuchtung', wert: 70 },
+  { name: 'Druckluft', wert: 50 },
+  { name: 'Prozesswärme', wert: 30 },
+  { name: 'Pumpensysteme', wert: 30 },
+  { name: 'Lüftung', wert: 25 },
+];
+
+const auditSchritte = [
+  ['Einleitender Kontakt', 'Anlass, Rahmen und Umfang festlegen.'],
+  ['Auftaktbesprechung', 'Ziele, Methoden, Zeitplan und Ansprechpartner abstimmen.'],
+  ['Datenerhebung', 'Energiedaten zusammentragen – die Hauptarbeit übernehmen wir.'],
+  ['Vor-Ort-Begehung', 'Anlagen und Abläufe im Betrieb aufnehmen und mit den Daten abgleichen.'],
+  ['Analyse', 'Kennzahlen bilden, Potenziale bewerten, Maßnahmen nach Kapitalwert rechnen.'],
+  ['Energiebericht', 'Ergebnisse, Datengrundlage und Angaben für die BAFA-Meldung aufbereiten.'],
+  ['Abschlussbesprechung', 'Bericht übergeben und mit Geschäftsführung und Technik durchgehen, auf Wunsch online.'],
+];
+
+const quickcheckSchritte = [
+  ['Online-Abstimmung', 'Vorgehen, Zeitplan, Schwerpunkte der Begehung und Sichtung vorhandener Verbräuche.'],
+  ['Ein Tag vor Ort', 'Begehung von Liegenschaft und Technik mit erster ingenieurmäßiger Bewertung.'],
+  ['Konzept', 'Maßnahmen zu Effizienz, Elektrifizierung, Abwärme, Eigenstrom und Lastflexibilität, technisch-wirtschaftlich abgeschätzt und priorisiert.'],
+  ['Ergebnispräsentation', 'Online mit Geschäftsführung, Technik und Finanzen: Quick-Wins, Rangfolge, Investitionsplan.'],
+];
+
+const fragen = [
+  { q: 'Was ist eine Energieeffizienzanalyse?', a: definition },
+  {
+    q: 'Worin unterscheiden sich Energieeffizienzanalyse und Energieaudit?',
+    a: 'Das Energieaudit ist die genormte und gesetzlich geregelte Form der Energieeffizienzanalyse. Es folgt der DIN EN 16247-1, muss nach § 8a EDL-G mindestens 90 Prozent des Gesamtenergieverbrauchs untersuchen und Maßnahmen mindestens nach der Kapitalwertmethode bewerten. Nur ein solches Audit erfüllt die Pflicht nach EDL-G. Ein Energie-Quickcheck oder eine Potenzialanalyse ist schneller und gezielter, ersetzt aber kein Pflichtaudit.',
+  },
+  {
+    q: 'Wie viel lässt sich durch eine Energieeffizienzanalyse einsparen?',
+    a: 'Erfahrungsgemäß senken umgesetzte Maßnahmen die Energiekosten um etwa 5 bis 30 Prozent, in Einzelfällen mehr. Der Energie-Quickcheck zielt auf mindestens 20.000 Euro Einsparpotenzial pro Jahr. Ab 200.000 Euro Energiekosten pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 Euro pro Jahr und einer Amortisation unter einem Jahr ausweist; andernfalls verzichten wir auf das Honorar. Ein Beispiel aus der Praxis: In einem Stahlrohrwerk sank die Druckluft-Leckagerate von 30 auf nachhaltig 19 Prozent.',
+  },
+  {
+    q: 'Welche Daten brauchen wir für die Analyse?',
+    a: 'Hilfreich sind Energieabrechnungen der letzten drei Jahre, Lastgänge, eine Übersicht der wesentlichen Anlagen und die Betriebszeiten. Fehlende Werte sind kein Hindernis: Welche Daten sich ergänzen lassen und wo gemessen werden sollte, klären wir zu Beginn – die Hauptarbeit bei der Datenbeschaffung nehmen wir Ihnen ab.',
+  },
+  {
+    q: 'Wird eine Energieeffizienzanalyse gefördert?',
+    a: 'Ein freiwilliges Energieaudit nach DIN EN 16247-1 fördert das BAFA bei KMU mit 50 Prozent, höchstens 3.000 Euro (bei Energiekosten bis 10.000 Euro netto höchstens 600 Euro). Für gesetzlich vorgeschriebene Energieaudits gibt es grundsätzlich keine Förderung. Quickcheck und Potenzialanalysen fallen nicht unter dieses Programm. Beauftragt werden darf erst nach der Bewilligung; wir prüfen das vorab und unterstützen beim Antrag.',
+  },
+  {
+    q: 'Wie läuft ein Energie-Quickcheck ab?',
+    a: 'In vier Schritten: Online-Abstimmung, ein Tag Begehung vor Ort, Konzepterarbeitung mit priorisierten Maßnahmen und eine Online-Ergebnispräsentation mit Geschäftsführung, Technik und Finanzen.',
+  },
+  {
+    q: 'Für welche Unternehmen lohnt sich eine Energieeffizienzanalyse?',
+    a: 'Für alle Betriebe mit nennenswerten Energiekosten – besonders in Industrie und produzierendem Gewerbe, Krankenhäusern, Lebensmittelbetrieben, Schwimmbädern, Kommunen und Bürogebäuden. Je höher die Energiekosten und je älter die Anlagentechnik, desto größer ist erfahrungsgemäß das Potenzial.',
+  },
+];
+
+const schema = [
+  websiteSchema(),
+  organisationSchema(),
+  personSchema(),
+  {
+    '@type': 'WebPage',
+    '@id': `${seitenUrl}#webseite`,
+    url: seitenUrl,
+    name: 'Energieeffizienzanalyse für Industrie und Gewerbe',
+    description: definition,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': `${seitenUrl}#leistung` },
+    inLanguage: 'de-DE',
+    dateModified: STAND_ISO,
+    author: { '@id': `${SITE}/#waldemar-brauer` },
+  },
+  {
+    '@type': 'Service',
+    '@id': `${seitenUrl}#leistung`,
+    name: 'Energieeffizienzanalyse',
+    alternateName: ['Energie-Quickcheck', 'Energieaudit nach DIN EN 16247-1', 'Potenzialanalyse'],
+    serviceType: 'Energieeffizienzanalyse und Energieaudit',
+    description: definition,
+    provider: { '@id': ORG_ID },
+    areaServed: [
+      { '@type': 'State', name: 'Baden-Württemberg' },
+      { '@type': 'Country', name: 'Deutschland' },
+    ],
+    audience: { '@type': 'BusinessAudience', name: 'Industrie, Gewerbe, Gesundheitswesen und Kommunen' },
+  },
+  breadcrumbSchema([
+    { name: 'Startseite', pfad: '/' },
+    { name: 'Energieeffizienzanalyse', pfad },
+  ]),
+  faqSchema(fragen, seitenUrl),
+];
+---
+
+<Base
+  title="Energieeffizienzanalyse für Unternehmen | BESS Consulting"
+  description="Energieeffizienzanalyse vom Ingenieur: Energie-Quickcheck, Energieaudit nach DIN EN 16247-1 ab 4.800 €, Potenzialanalysen für Druckluft, Dampf und Wärme."
+  pfad={pfad}
+  schema={schema}
+>
+  <section class="thema-hero">
+    <div class="shell">
+      <nav class="brotkrumen" aria-label="Brotkrumen">
+        <ol>
+          <li><a href={url('/')}>Startseite</a></li>
+          <li aria-current="page">Energieeffizienzanalyse</li>
+        </ol>
+      </nav>
+      <div class="thema-hero-inner">
+        <div>
+          <p class="kicker">Portfolio · Energieeffizienz analysieren</p>
+          <h1>Energieeffizienz&shy;analyse für Industrie und <span class="hl">Gewerbe</span></h1>
+          <p class="lead">
+            Wir finden die Verluste in Ihrem Betrieb und ordnen jede Maßnahme nach Wirtschaftlichkeit –
+            als schneller Quickcheck, als vollständiges Energieaudit nach DIN EN 16247-1, der europäischen
+            Norm für Energieaudits, oder als gezielte Analyse einer Anlage.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href={url('/#kontakt')}>Erstgespräch vereinbaren</a>
+            <a class="textlink" href="#vergleich">Drei Tiefen vergleichen</a>
+          </div>
+        </div>
+        <aside class="kurz-erklaert" aria-labelledby="kurz-titel">
+          <h2 id="kurz-titel">Kurz erklärt</h2>
+          <p>{definition}</p>
+          <p>Bei {firma.name} beginnt jede Analyse im Betrieb, nicht am Schreibtisch.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="thema-block shell" id="vergleich" aria-labelledby="vergleich-titel">
+    <div class="thema-kopf">
+      <h2 id="vergleich-titel">Drei Tiefen, ein Ziel: weniger <span class="hl">Verluste</span></h2>
+      <p class="lead">Welche Tiefe passt, hängt vom Anlass ab: Kosten senken, Pflicht erfüllen oder ein einzelnes System prüfen.</p>
+    </div>
+    <div class="vergleich-rahmen">
+      <table class="vergleich">
+        <caption class="sr-only">Vergleich von Energie-Quickcheck, Energieaudit und Potenzialanalyse</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Merkmal</span></th>
+            <th scope="col">Energie-Quickcheck</th>
+            <th scope="col">Energieaudit DIN EN 16247-1</th>
+            <th scope="col">Potenzialanalyse</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Wofür</th>
+            <td>Energiekosten schnell senken</td>
+            <td>Pflicht nach EDL-G erfüllen oder umfassende Entscheidungsgrundlage schaffen</td>
+            <td>Ein System steht im Verdacht</td>
+          </tr>
+          <tr>
+            <th scope="row">Umfang</th>
+            <td>Online-Abstimmung, ein Tag Begehung, Konzept, Ergebnispräsentation</td>
+            <td>Mindestens 90 Prozent des Gesamtenergieverbrauchs, sieben Schritte nach Norm</td>
+            <td>Druckluft, Dampf, Kälte, Wärme oder Raumlufttechnik, mit Messung</td>
+          </tr>
+          <tr>
+            <th scope="row">Ergebnis</th>
+            <td>Maßnahmen- und Investitionsplan mit Rangfolge, Quick-Wins zuerst</td>
+            <td>Auditbericht, Datengrundlage, Angaben für die BAFA-Meldung, Maßnahmen nach Kapitalwert</td>
+            <td>Maßnahmenvorschlag mit Wirtschaftlichkeit</td>
+          </tr>
+          <tr>
+            <th scope="row">Erfüllt die Auditpflicht</th>
+            <td>Nein</td>
+            <td><strong>Ja</strong></td>
+            <td>Nein</td>
+          </tr>
+          <tr>
+            <th scope="row">Preis</th>
+            <td>Auf Anfrage, mit Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr</td>
+            <td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 8.500 €</td>
+            <td>Nach Umfang</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>
+  </section>
+
+  <section class="thema-block shell" aria-labelledby="potenzial-titel">
+    <div class="thema-kopf">
+      <h2 id="potenzial-titel">Typische <span class="hl">Einspar­potenziale</span></h2>
+      <p class="lead">So viel Energie lässt sich je nach Anlage typischerweise einsparen. Wo Ihr Betrieb liegt, zeigt die Analyse.</p>
+    </div>
+    <div class="balken" role="img" aria-label={`Typische Einsparpotenziale: ${potenziale.map((p) => `${p.name} ${p.wert} Prozent`).join(', ')}. Quelle: dena, 2013`}>
+      {
+        potenziale.map((p) => (
+          <div class="balken-zeile" aria-hidden="true">
+            <span>{p.name}</span>
+            <div class="balken-spur"><div class="balken-fuellung" style={`--w:${p.wert}%`}>−{p.wert} %</div></div>
+          </div>
+        ))
+      }
+      <p class="pf-quelle">Häufig erreichbare Einsparpotenziale, jeweils bis zu; Quelle: dena, Energieeffizienz in KMU (2013)</p>
+    </div>
+  </section>
+
+  <section class="thema-block is-grau" aria-labelledby="felder-titel">
+    <div class="shell">
+      <div class="thema-kopf">
+        <h2 id="felder-titel">Was wir untersuchen</h2>
+        <p class="lead">Alle Energieträger und alle Querschnittstechnologien – die Schwerpunkte legen wir im Auftaktgespräch fest.</p>
+      </div>
+      <ul class="chips">{querschnitt.map((q) => <li>{q}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="thema-block shell" aria-labelledby="praxis-titel">
+    <div class="thema-kopf">
+      <h2 id="praxis-titel">Aus der Praxis</h2>
+      <p class="lead">
+        Energiemanagement in einem Stahlrohrwerk (Benteler Steel/Tube, 2012–2014): Was eine systematische
+        Analyse in einem Werk sichtbar macht.
+      </p>
+    </div>
+    <div class="kennzahlen">
+      <div class="kennzahl"><strong>30 → 19 %</strong><span>Druckluft-Leckagerate des Werks, nachhaltig gesenkt</span></div>
+      <div class="kennzahl"><strong>&gt; 250.000 €</strong><span>Einsparpotenzial pro Jahr beim Erdgas der Warmrohrherstellung, ermittelt</span></div>
+      <div class="kennzahl"><strong>&gt; 1.000 t</strong><span>CO₂e Emissionsminderung pro Jahr aus derselben Analyse</span></div>
+    </div>
+  </section>
+
+  <section class="thema-block is-grau" aria-labelledby="ablauf-titel">
+    <div class="shell"><div class="thema-akkordeon">
+      <div class="thema-kopf">
+        <h2 id="ablauf-titel">Ablauf und Förderung</h2>
+        <p class="lead">Aufklappen, was Sie interessiert.</p>
+      </div>
+      <details>
+        <summary>Energie-Quickcheck in vier Schritten</summary>
+        <ol>{quickcheckSchritte.map(([t, c]) => <li><strong>{t}:</strong> {c}</li>)}</ol>
+      </details>
+      <details>
+        <summary>Energieaudit nach DIN EN 16247-1 in sieben Schritten</summary>
+        <ol>{auditSchritte.map(([t, c]) => <li><strong>{t}:</strong> {c}</li>)}</ol>
+      </details>
+      <details>
+        <summary>Förderung der Energieeffizienzanalyse</summary>
+        <p>{fragen[4].a}</p>
+      </details>
+      <details>
+        <summary>Pflicht zum Energieaudit nach EDL-G und EnEfG</summary>
+        <p>
+          Nach geltendem Recht müssen Unternehmen, die keine KMU sind, alle vier Jahre ein Energieaudit
+          durchführen, sofern kein anerkanntes Energie- oder Umweltmanagementsystem besteht. Nach dem
+          Regierungsentwurf soll die Pflicht künftig ab rund 2,77 GWh Gesamtendenergieverbrauch gelten,
+          unabhängig von der Unternehmensgröße. Stand {STAND}: Die Schlussabstimmung steht aus.
+          <a href={url('/blog/energieauditpflicht-enefg/')}>Zur Einordnung der Pflichten</a>
+        </p>
+      </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="thema-block shell" aria-labelledby="faq-titel">
+    <div class="thema-akkordeon">
+      <div class="thema-kopf">
+        <h2 id="faq-titel">Häufige Fragen zur Energieeffizienz­analyse</h2>
+      </div>
+      {
+        fragen.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="thema-block shell">
+    <div class="thema-cta">
+      <div>
+        <h2>Wo verliert Ihr Betrieb Energie?</h2>
+        <p>30 Minuten, unverbindlich: Wir klären Anlass, Standorte und welche Tiefe der Analyse sich für Sie lohnt.</p>
+      </div>
+      <div class="thema-cta-aktionen">
+        <a class="btn btn-leaf" href={url('/#termin')}>Termin wählen</a>
+        <a class="btn btn-onDark" href={`tel:${firma.telefonHref}`}>{firma.telefon}</a>
+      </div>
+    </div>
+    <p class="stand-hinweis">Stand {STAND}. Förderbedingungen und Rechtslage ändern sich; vor einer Entscheidung im Einzelfall prüfen.</p>
+  </section>
+</Base>
