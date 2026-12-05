@@ -216,4 +216,5 @@ Stand 05.12.2026: V10 per PR https://github.com/klassenmedia/bess-consulting/pul
 - AVVs (Calendly, ALL-INKL) und Logos besorgt Waldemar noch.
 
 Threat Model wie V10 (nur Inhalte). Worst Case: Preis 10.000 € gilt laut Seite für jede Betriebsgröße.
-Offene Rückfrage: Gilt der Begleitungspreis auch über 5 GWh (Audit allein dort 5.800 €) und bei mehreren Standorten?
+Geklärt (Waldemar): Der Begleitungspreis gilt für einen Standort jeder Betriebsgröße; bei mehreren
+Standorten individuelles Angebot. Überall so formuliert und getestet.

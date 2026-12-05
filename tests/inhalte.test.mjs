@@ -106,8 +106,8 @@ test('Honorarzeilen der Startseite vollständig', () => {
     "'Einsetzbar für Umsetzung, Förderanträge und die jährliche Fortschreibung Ihres Umsetzungsplans (nach dem Regierungsentwurf künftig Pflicht)'",
     "price: 'ab 2.900 €'",
     "priceNote: 'zzgl. USt. und Reisekosten · Den genauen Preis stimmen wir nach Größe und Aufbau Ihres Betriebs im Vorgespräch ab.'",
-    'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, das Audit eingeschlossen.',
-    "priceNote: 'zzgl. USt. und Reisekosten · Vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Pflichtaudits fördert das BAFA nur in Ausnahmefällen. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
+    'Ein Energieaudit nach DIN EN 16247-1 kostet bei BESS Consulting für einen Standort bis 5 GWh Jahresverbrauch 4.800 €, von 5 bis 20 GWh 5.800 €, jeweils zuzüglich Umsatzsteuer und Reisekosten. Für größere Verbräuche und mehrere Standorte erstellen wir ein individuelles Angebot. Das Audit mit 48 Monaten Umsetzungsbegleitung kostet für einen Standort, unabhängig vom Verbrauch, 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, das Audit eingeschlossen. Bei mehreren Standorten erstellen wir ein individuelles Angebot.',
+    "priceNote: 'zzgl. USt. und Reisekosten · Ein Standort, jede Betriebsgröße: vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Mehrere Standorte: individuelles Angebot. Pflichtaudits fördert das BAFA nur in Ausnahmefällen. Ob für Sie eine Förderung infrage kommt, prüfen wir vor der Beauftragung.'",
   ]) {
     assert.ok(startseite.includes(zeile), `Zeile fehlt oder wurde verändert: ${zeile.slice(0, 90)}`);
   }
@@ -125,7 +125,7 @@ test('Garantietext mit allen Bedingungen', () => {
 
 test('Preise auf der Seite Energieeffizienzanalyse vollständig', () => {
   for (const zeile of [
-    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (insgesamt 10.000 €, Audit enthalten)</td>',
+    '<td><strong>Ab 4.800 €</strong> (ein Standort bis 5 GWh), 5.800 € bis 20 GWh; mit 48 Monaten Begleitung 2.500 € pro Jahr (ein Standort, insgesamt 10.000 €, Audit enthalten)</td>',
     '<td><strong>Ab 2.900 €</strong>, individuell nach Betrieb; Einsparpotenzialgarantie ab 200.000 € Energiekosten pro Jahr (Bedingungen unten)</td>',
     '<p class="stand-hinweis">Preise zuzüglich Umsatzsteuer und Reisekosten. Größere Verbräuche und mehrere Standorte: individuelles Angebot.</p>',
   ]) {
@@ -170,7 +170,7 @@ test('Entwurf zu § 9 EnEfG mit Spanne, Frist und Ausnahme; dena-Werte ohne unbe
 // Security-Review V9: Honorare, Garantie und Förderdeckel überall in voller Länge,
 // auch dort, wo KI-Dienste und Suchmaschinen lesen (llms.txt, strukturierte Daten).
 const llmsText = ohneNbsp('../src/pages/llms.txt.ts');
-const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu 16 Stunden Serviceleistung pro Jahr) 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Alle Preise zzgl. USt. und Reisekosten.';
+const HONORAR = 'Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Mit 48 Monaten Umsetzungsbegleitung (bis zu 16 Stunden Serviceleistung pro Jahr) für einen Standort jeder Größe 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, Energieaudit enthalten; bei mehreren Standorten individuelles Angebot. Alle Preise zzgl. USt. und Reisekosten.';
 const GARANTIE = 'Bei Energiekosten ab 200.000 € pro Jahr garantieren wir, dass der Quickcheck nicht- oder geringinvestive Maßnahmen mit einem rechnerischen Einsparpotenzial von mindestens 20.000 € pro Jahr und einer Amortisation unter einem Jahr ausweist. Andernfalls verzichten wir auf das Honorar.';
 
 test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
@@ -181,7 +181,7 @@ test('llms.txt: Honorare und Garantie mit allen Bedingungen', () => {
 test('Strukturierte Daten: Leistungsbeschreibungen mit Bedingungen', () => {
   assert.ok(datenText.includes(GARANTIE), 'Garantiesatz im Quickcheck-Angebot fehlt');
   assert.ok(datenText.includes('Ein Standort bis 5 GWh: 4.800 €, von 5 bis 20 GWh: 5.800 €. Darüber und bei mehreren Standorten individuelles Angebot. Zzgl. USt. und Reisekosten.'));
-  assert.ok(datenText.includes('Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderung und Umsetzungsplan, bis zu 16 Stunden Serviceleistung pro Jahr. 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Zzgl. USt. und Reisekosten.'));
+  assert.ok(datenText.includes('Energieaudit plus vier Jahre Begleitung bei Umsetzung, Förderung und Umsetzungsplan, bis zu 16 Stunden Serviceleistung pro Jahr. Ein Standort, jede Betriebsgröße: 2.500 € pro Jahr über vier Jahre, insgesamt 10.000 €, Energieaudit enthalten. Mehrere Standorte: individuelles Angebot. Zzgl. USt. und Reisekosten.'));
 });
 
 test('Förderdeckel überall mit der 600-Euro-Grenze', () => {
