@@ -1,97 +1,27 @@
 ---
-import Base from '../../layouts/Base.astro';
-import artikel from '../../content/articles.json';
 import { url } from '../../lib/url';
-import { isoDatum } from '../../lib/site';
-import { buero, person, website, seite } from '../../lib/schema';
+import Knowledge from '../../layouts/Knowledge.astro';
+import articles from '../../content/articles.json';
+import { SITE, WEBSITE_ID, organisationSchema, personSchema, websiteSchema, breadcrumbSchema } from '../../data/bess';
 
-const PFAD = '/blog/';
-const titel = 'Wissen zu Energieaudit, Auditpflicht und Industriestrompreis | BESS Consulting';
-const beschreibung =
-  'Fachbeiträge von Energieauditor Waldemar Brauer zu Auditpflicht, Kosten eines Energieaudits und Industriestrompreis. Jeder Beitrag mit Quellen und Stand.';
-const neuesterStand = artikel.map((a) => isoDatum(a.stand)).sort().at(-1);
+const pfad = '/blog/';
+const schema = [
+  websiteSchema(),
+  organisationSchema(),
+  personSchema(),
+  {
+    '@type': 'CollectionPage',
+    '@id': `${SITE}${pfad}#webseite`,
+    url: `${SITE}${pfad}`,
+    name: 'Wissen zu Energieeffizienz, Energieaudit und Stromkosten',
+    isPartOf: { '@id': WEBSITE_ID },
+    inLanguage: 'de-DE',
+    hasPart: articles.map((a) => ({ '@type': 'BlogPosting', '@id': `${SITE}/blog/${a.slug}/#artikel`, headline: a.title, url: `${SITE}/blog/${a.slug}/` })),
+  },
+  breadcrumbSchema([
+    { name: 'Startseite', pfad: '/' },
+    { name: 'Wissen', pfad },
+  ]),
+];
 ---
-
-<Base
-  titel={titel}
-  beschreibung={beschreibung}
-  pfad={PFAD}
-  schema={(abs) => [
-    buero(abs),
-    person(abs),
-    website(abs),
-    ...seite(abs, {
-      pfad: PFAD,
-      titel,
-      beschreibung,
-      geaendert: neuesterStand,
-      pfadkette: [
-        ['Energieaudit', '/'],
-        ['Wissen', PFAD],
-      ],
-    }),
-    {
-      '@type': 'ItemList',
-      '@id': abs(PFAD) + '#beitraege',
-      itemListElement: artikel.map((a, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: a.title,
-        url: abs(`/blog/${a.slug}/`),
-      })),
-    },
-  ]}
->
-  <section class="unterkopf shell">
-    <h1>Energiefragen für Ihren Betrieb, <span class="hl">verständlich</span> erklärt</h1>
-    <p class="antwort">
-      Was betrifft Ihr Unternehmen, was bereiten Sie vor und welche Zahl trägt die Entscheidung? Die Beiträge
-      stammen von Energieauditor Waldemar Brauer. Jeder nennt seine Quellen und den Stand der Recherche.
-    </p>
-  </section>
-
-  <section class="section shell" aria-label="Alle Beiträge">
-    <ul class="verzeichnis ist-ausfuehrlich">
-      <li>
-        <a href={url('/industriestrompreis/')}>
-          <span>Rechner</span>
-          <div class="vz-text">
-            <strong>Industriestrompreis 2026 bis 2028: Berechtigung prüfen, Entlastung berechnen</strong>
-            <p>
-              Wirtschaftszweig gegen die Liste der 91 berechtigten Branchen prüfen und Beihilfe, Bonus und
-              Investitionspflicht für Ihren Stromverbrauch ausrechnen.
-            </p>
-          </div>
-          <span class="stand-klein">Stand 04.12.2026</span>
-        </a>
-      </li>
-      {
-        artikel.map((a) => (
-          <li>
-            <a href={url(`/blog/${a.slug}/`)}>
-              <span>{a.category}</span>
-              <div class="vz-text">
-                <strong>{a.title}</strong>
-                <p>{a.description}</p>
-              </div>
-              <time class="stand-klein" datetime={isoDatum(a.stand)}>
-                Stand {a.stand}
-              </time>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="beitrag-schluss">
-      <div>
-        <h2>Ihre Frage steht hier noch offen?</h2>
-        <p>
-          Im Erstgespräch klären wir in 30 Minuten, welche Pflicht für Ihr Unternehmen gilt und welcher Umfang
-          dazu passt.
-        </p>
-      </div>
-      <a class="btn btn-primary" href={url('/#termin')}>Erstgespräch vereinbaren</a>
-    </div>
-  </section>
-</Base>
+<Knowledge title="Wissen zu Energieeffizienz, Energieaudit und Stromkosten" description="Energieaudit, betriebliche Pflichten, Dekarbonisierung und Industriestrompreis verständlich eingeordnet. Fachartikel für Unternehmen, die ihre Energiekosten senken wollen." pfad={pfad} schema={schema}><section class="knowledge-hero shell"><h1>Energiefragen für Ihren Betrieb, <span class="hl">verständlich</span> erklärt</h1><p class="knowledge-lead">Was betrifft uns? Was müssen wir vorbereiten? Und welche Zahl hilft bei der Entscheidung? Hier finden Sie einen Einstieg in Energieeffizienz, Pflichten und Energiekosten. Mehr zu unseren Leistungen: <a class="textlink" href={url('/energieeffizienzanalyse/')}>Energieeffizienzanalyse</a> und <a class="textlink" href={url('/dekarbonisierung/')}>Dekarbonisierung</a>.</p></section><section class="shell knowledge-list" aria-label="Alle Artikel">{articles.map((a,i)=><article class:list={['knowledge-card',{'featured':i===0}]}><div class="editorial-mark" aria-hidden="true">{i===0?'5 ct?':i===1?'Pflicht?':'Startklar?'}</div><div><p class="meta">{a.category} · Stand {a.stand}</p><h2><a href={url('/blog/'+a.slug+'/')}>{a.title}</a></h2><p>{a.description}</p><a class="subtle-link" href={url('/blog/'+a.slug+'/')}>Artikel lesen<span class="sr-only">: {a.title}</span></a></div></article>)}</section></Knowledge>

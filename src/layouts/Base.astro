@@ -1,46 +1,45 @@
 ---
+// Gemeinsames Gerüst für Startseite, Themenseiten und Wissensbereich:
+// Kopf mit Meta- und Social-Tags, strukturierte Daten als ein @graph,
+// Hauptnavigation und Fußzeile. Rechtstexte nutzen weiter Legal.astro.
 import { url } from '../lib/url';
-import { INDEXIERBAR } from '../lib/site';
-import { alsJsonLd } from '../lib/schema';
-import Kopf from '../components/Kopf.astro';
-import Fuss from '../components/Fuss.astro';
+import { SITE, STAND, firma } from '../data/bess';
 import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/500.css';
 import '@fontsource/barlow/600.css';
 import '@fontsource/barlow-semi-condensed/600.css';
 import '@fontsource/barlow-semi-condensed/700.css';
 import '../styles/global.css';
-import '../styles/blatt.css';
 
 interface Props {
-  titel: string;
-  beschreibung: string;
+  title: string;
+  description: string;
   pfad: string;
-  schema?: (abs: (pfad: string) => string) => Record<string, unknown>[];
+  schema?: object[];
   ogTitel?: string;
-  ogBild?: string;
-  typ?: 'website' | 'article';
-  kopf?: 'start' | 'isp' | 'unterseite';
-  indexierbar?: boolean;
-  skripte?: string[];
+  ogBeschreibung?: string;
+  ogTyp?: 'website' | 'article';
 }
 
-const {
-  titel,
-  beschreibung,
-  pfad,
-  schema,
-  ogTitel = titel,
-  ogBild = '/assets/og-start.png',
-  typ = 'website',
-  kopf = 'unterseite',
-  indexierbar = true,
-  skripte = [],
-} = Astro.props;
+const { title, description, pfad, schema = [], ogTitel, ogBeschreibung, ogTyp = 'website' } = Astro.props;
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
+const kanonisch = new URL(pfad, SITE).href;
+const ogBild = `${SITE}/assets/og-bess-consulting.jpg`;
 
-// Absolute Adressen folgen dem Ziel des Builds: Vorschau oder eigene Domain.
-const abs = (ziel: string) => new URL(url(ziel), Astro.site).href;
-const darfInIndex = INDEXIERBAR && indexierbar;
+// JSON-LD ist reines Datenformat und fällt nicht unter script-src der CSP.
+// "<" maskieren, damit kein Inhalt das Script-Element vorzeitig schließen kann.
+const jsonLd = schema.length
+  ? JSON.stringify({ '@context': 'https://schema.org', '@graph': schema })
+      .replace(/\u00a0/g, ' ')
+      .replace(/</g, '\\u003c')
+  : '';
+
+const nav = [
+  { href: url('/#portfolio'), label: 'Portfolio' },
+  { href: url('/#ablauf'), label: 'Ablauf' },
+  { href: url('/#ueber-uns'), label: 'Über uns' },
+  { href: url('/blog/'), label: 'Wissen' },
+];
 ---
 
 <!doctype html>
@@ -48,38 +47,76 @@ const darfInIndex = INDEXIERBAR && indexierbar;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{titel}</title>
-    <meta name="description" content={beschreibung} />
-    <meta name="robots" content={darfInIndex ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow'} />
-    {darfInIndex && <link rel="canonical" href={abs(pfad)} />}
-    <meta name="author" content="Waldemar Brauer, BESS Consulting" />
-    <meta name="theme-color" content="#0e2a33" />
-    <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
-    <link rel="icon" href={url('/assets/icon-192.png')} type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href={url('/assets/apple-touch-icon.png')} />
-
-    <meta property="og:type" content={typ} />
-    <meta property="og:locale" content="de_DE" />
-    <meta property="og:site_name" content="BESS Consulting" />
-    <meta property="og:title" content={ogTitel} />
-    <meta property="og:description" content={beschreibung} />
-    <meta property="og:url" content={abs(pfad)} />
-    <meta property="og:image" content={abs(ogBild)} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={indexable ? 'index,follow,max-snippet:-1,max-image-preview:large' : 'noindex,follow'} />
+    {indexable && <link rel="canonical" href={kanonisch} />}
+    <meta name="author" content="Waldemar Brauer" />
+    <meta property="og:title" content={ogTitel ?? title} />
+    <meta property="og:description" content={ogBeschreibung ?? description} />
+    <meta property="og:type" content={ogTyp} />
+    <meta property="og:url" content={kanonisch} />
+    <meta property="og:image" content={ogBild} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BESS Consulting – Energieeffizienz analysieren, wirtschaftlich dekarbonisieren" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content={firma.name} />
     <meta name="twitter:card" content="summary_large_image" />
-
-    {schema && <script type="application/ld+json" set:html={alsJsonLd(schema(abs))} />}
+    <meta name="theme-color" content="#0e2a33" />
+    <link rel="icon" href={url('/favicon.png')} type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <script src={url('/site.js')} defer></script>
-    {skripte.map((quelle) => <script type="module" src={url(quelle)}></script>)}
   </head>
 
   <body>
     <a class="skip" href="#main">Zum Inhalt</a>
-    <Kopf variante={kopf} />
+
+    <header class="site-nav">
+      <div class="shell nav">
+        <a href={url('/')} aria-label="BESS Consulting, zur Startseite">
+          <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" />
+        </a>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="navlinks">Menü</button>
+        <nav class="navlinks" id="navlinks" aria-label="Hauptnavigation">
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+          <a class="btn btn-primary" href={url('/#termin')}>Termin buchen</a>
+        </nav>
+      </div>
+    </header>
+
     <main id="main">
       <slot />
     </main>
-    <Fuss />
+
+    <footer class="footer">
+      <div class="shell">
+        <div class="footer-top">
+          <img class="original-logo" src={url('/assets/bess-logo.webp')} alt="BESS Consulting" width="138" height="54" loading="lazy" />
+          <nav class="footer-themen" aria-label="Themen">
+            <a href={url('/energieeffizienzanalyse/')}>Energieeffizienzanalyse</a>
+            <a href={url('/dekarbonisierung/')}>Dekarbonisierung</a>
+            <a href={url('/#portfolio')}>Portfolio</a>
+            <a href={url('/blog/')}>Wissen</a>
+          </nav>
+          <address>
+            {firma.name} · {firma.inhaber}<br />
+            {firma.strasse} · {firma.plz} {firma.ort}<br />
+            <a href={`tel:${firma.telefonHref}`}>{firma.telefon}</a> · <a href={`mailto:${firma.email}`}>{firma.email}</a>
+          </address>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 {firma.name} · {firma.zusatz}</span>
+          <div>
+            <a href={url('/impressum/')}>Impressum</a>
+            <a href={url('/datenschutzerklaerung/')}>Datenschutz</a>
+          </div>
+        </div>
+        <p class="preview-badge">
+          Konzeptentwurf · Stand {STAND} · Inhalte und Rechtstexte vor Veröffentlichung freigeben.
+        </p>
+      </div>
+    </footer>
   </body>
 </html>

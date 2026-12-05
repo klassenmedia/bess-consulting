@@ -1,0 +1,9 @@
+---
+// Wissensbereich: nutzt das gemeinsame Gerüst, damit Navigation, Fußzeile
+// und strukturierte Daten überall gleich sind.
+import Base from './Base.astro';
+const { title, description, pfad, schema = [], ogTyp = 'website' } = Astro.props;
+---
+<Base title={`${title} | BESS Consulting`} description={description} pfad={pfad} schema={schema} ogTyp={ogTyp}>
+  <slot />
+</Base>

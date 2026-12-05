@@ -1,26 +1,30 @@
+// Sitemap ohne Zusatzpaket: alle indexierbaren Seiten mit Änderungsdatum.
+// Rechtstexte stehen dauerhaft auf noindex und fehlen deshalb bewusst.
 import type { APIRoute } from 'astro';
 import artikel from '../content/articles.json';
-import { INDEXIERBAR, isoDatum } from '../lib/site';
-import { url } from '../lib/url';
+import { SITE, STAND_ISO, isoDatum } from '../data/bess';
 
-// Stand der handgepflegten Seiten; bei inhaltlichen Änderungen mitziehen.
-const SEITEN: [string, string][] = [
-  ['/', '2026-12-04'],
-  ['/industriestrompreis/', '2026-12-04'],
-  ['/blog/', '2026-12-04'],
+const seiten = [
+  { pfad: '/', lastmod: STAND_ISO, prioritaet: '1.0' },
+  { pfad: '/energieeffizienzanalyse/', lastmod: STAND_ISO, prioritaet: '0.9' },
+  { pfad: '/dekarbonisierung/', lastmod: STAND_ISO, prioritaet: '0.9' },
+  { pfad: '/blog/', lastmod: STAND_ISO, prioritaet: '0.6' },
+  ...artikel.map((a) => ({ pfad: `/blog/${a.slug}/`, lastmod: isoDatum(a.stand), prioritaet: '0.6' })),
 ];
 
-export const GET: APIRoute = ({ site }) => {
-  // Vorschau: leere Sitemap, damit keine unfreigegebene Seite gemeldet wird.
-  const eintraege = INDEXIERBAR
-    ? [...SEITEN, ...artikel.map((a): [string, string] => [`/blog/${a.slug}/`, isoDatum(a.stand)])]
-    : [];
-  const xml =
-    '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    eintraege
-      .map(([pfad, stand]) => `  <url><loc>${new URL(url(pfad), site).href}</loc><lastmod>${stand}</lastmod></url>`)
-      .join('\n') +
-    '\n</urlset>\n';
+export const GET: APIRoute = () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${seiten
+  .map(
+    (s) => `  <url>
+    <loc>${SITE}${s.pfad}</loc>
+    <lastmod>${s.lastmod}</lastmod>
+    <priority>${s.prioritaet}</priority>
+  </url>`,
+  )
+  .join('\n')}
+</urlset>
+`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 };

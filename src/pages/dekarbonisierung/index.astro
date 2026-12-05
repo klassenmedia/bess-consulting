@@ -1,0 +1,287 @@
+---
+// Themenseite für die Suche nach „Dekarbonisierung“: Antwort zuerst,
+// die Reihenfolge als einprägsames Prinzip, Förderung als Tabelle.
+import { url } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import {
+  SITE,
+  STAND,
+  STAND_ISO,
+  firma,
+  ORG_ID,
+  WEBSITE_ID,
+  organisationSchema,
+  personSchema,
+  websiteSchema,
+  faqSchema,
+  breadcrumbSchema,
+} from '../../data/bess';
+
+const pfad = '/dekarbonisierung/';
+const seitenUrl = `${SITE}${pfad}`;
+
+const definition =
+  'Dekarbonisierung heißt für ein Unternehmen, den Ausstoß von Treibhausgasen schrittweise auf null zu senken – vor allem, indem Erdgas, Heizöl und andere fossile Brennstoffe durch effiziente, strombasierte und erneuerbare Lösungen ersetzt werden. Wirtschaftlich gelingt das, wenn zuerst Verluste vermieden, dann Abwärme genutzt und erst danach neue Erzeuger dimensioniert werden.';
+
+const reihe = [
+  {
+    t: 'Verluste vermeiden',
+    c: 'Effizienz zuerst. Jede vermiedene Kilowattstunde muss nicht ersetzt werden – und die neue Anlage wird kleiner und günstiger.',
+  },
+  {
+    t: 'Abwärme nutzen',
+    c: 'Kompressoren, Kälteanlagen, Öfen und Prozesse geben Wärme ab. Genutzt wird sie zur Wärmequelle, statt über Dach zu gehen.',
+  },
+  {
+    t: 'Elektrifizieren',
+    c: 'Großwärmepumpen und Hochtemperatur-Anwendungen ersetzen Erdgas und Heizöl – ausgelegt auf den Bedarf, der nach den ersten beiden Schritten übrig bleibt.',
+  },
+  {
+    t: 'Erneuerbar versorgen',
+    c: 'Eigenstrom, Lastflexibilität und passende Strombezugsverträge senken Kosten und Emissionen zugleich.',
+  },
+];
+
+const leistungen = [
+  {
+    t: 'Geförderter Transformationsplan',
+    c: 'Ist-Analyse mit CO₂-Bilanz, Minderungsziel, Maßnahmenplan mit Investitionen und Reduktionspfad nach EEW Modul 5 – je nach Unternehmensgröße 40 bis 60 Prozent gefördert.',
+  },
+  {
+    t: 'Klimaneutrale Energieversorgungskonzepte',
+    c: 'Wärme- und Kälteversorgung für Industrie, Gewerbe, Immobilien und Gesundheitseinrichtungen, auch im laufenden Betrieb.',
+  },
+  {
+    t: 'Großwärmepumpen und Prozesswärme',
+    c: 'Wärmequellen erschließen, Temperaturniveaus senken, Wärmepumpen auslegen und wirtschaftlich bewerten.',
+  },
+  {
+    t: 'Abwärmeberatung',
+    c: 'Abwärme vermeiden, reduzieren und nutzen – als zertifizierter Abwärmeberater, bis zum Abwärme- und Energiekonzept mit Kosten-Nutzen-Analyse.',
+  },
+  {
+    t: 'Umsetzung und Contracting',
+    c: 'TGA-Ausschreibung, Projektleitung und Koordination der Realisierung, auf Wunsch als Energiespar-Contracting.',
+  },
+  {
+    t: 'Industriestrompreis',
+    c: 'Die Auflage, mindestens die Hälfte der Beihilfe zu investieren, lässt sich mit Dekarbonisierungsmaßnahmen erfüllen – geprüft im Tandem mit einem Juristen für Energierecht.',
+  },
+];
+
+const fragen = [
+  { q: 'Was bedeutet Dekarbonisierung für ein Unternehmen?', a: definition },
+  {
+    q: 'Womit sollte ein Unternehmen bei der Dekarbonisierung anfangen?',
+    a: 'Mit einer Energieeffizienzanalyse. Sie zeigt, wie viel Energie wofür eingesetzt wird und wo Verluste und Abwärme anfallen. Erst danach lässt sich ein neuer Wärmeerzeuger wie eine Großwärmepumpe richtig dimensionieren. Wer zuerst Verluste vermeidet und Abwärme nutzt, braucht kleinere Anlagen und investiert weniger.',
+  },
+  {
+    q: 'Was ist ein Transformationsplan?',
+    a: 'Ein Transformationsplan ist der betriebliche Fahrplan zur Treibhausgasneutralität: Er erfasst den Ist-Zustand mit CO₂-Bilanz, legt ein Minderungsziel fest und beschreibt die Maßnahmen mit Investitionen und Zeitplan bis hin zum Reduktionspfad. Gefördert wird er über Modul 5 der Bundesförderung für Energie- und Ressourceneffizienz in der Wirtschaft (EEW).',
+  },
+  {
+    q: 'Wie hoch ist die Förderung für einen Transformationsplan?',
+    a: 'Der Zuschuss nach EEW Modul 5 beträgt 40 Prozent der förderfähigen Kosten für große, 50 Prozent für mittlere und 60 Prozent für kleine Unternehmen, höchstens 60.000 Euro je Vorhaben. Teilnehmer an Energieeffizienz- und Klimaschutz-Netzwerken erhalten einen Aufschlag. Beantragt wird beim Projektträger VDI/VDE-IT vor Beginn des Vorhabens.',
+  },
+  {
+    q: 'Lohnt sich eine Großwärmepumpe in der Industrie?',
+    a: 'Oft ja, wenn Temperaturniveau und Wärmequelle passen. Industrielle Wärmepumpen erreichen je nach Bauart Temperaturen über 100 °C und nutzen Abwärme, Abwasser oder Umgebungswärme. Entscheidend sind Temperaturhub, Betriebsstunden, das Verhältnis von Strom- zu Gaspreis und die Förderung. Wir bewerten das nach Kapitalwert und mit realistischen Preisszenarien.',
+  },
+  {
+    q: 'Welche Pflichten gibt es zur Abwärme?',
+    a: 'Nach dem Energieeffizienzgesetz müssen Unternehmen mit mehr als 2,5 GWh Gesamtendenergieverbrauch Abwärme nach dem Stand der Technik vermeiden und, soweit möglich und zumutbar, wiederverwenden sowie Angaben zu ihren Abwärmepotenzialen melden. Der Regierungsentwurf zur Novelle sieht hier Erleichterungen vor; bis zur Verkündung gilt das bisherige Recht.',
+  },
+  {
+    q: 'Was hat der Industriestrompreis mit Dekarbonisierung zu tun?',
+    a: 'Begünstigte Unternehmen müssen mindestens die Hälfte der Beihilfe in neue oder modernisierte Anlagen investieren, die Stromsystemkosten senken, ohne den Einsatz fossiler Brennstoffe zu erhöhen. Effizienz- und Dekarbonisierungsmaßnahmen aus einem Transformationsplan sind dafür ein naheliegender Weg.',
+  },
+];
+
+const schema = [
+  websiteSchema(),
+  organisationSchema(),
+  personSchema(),
+  {
+    '@type': 'WebPage',
+    '@id': `${seitenUrl}#webseite`,
+    url: seitenUrl,
+    name: 'Dekarbonisierung für Unternehmen',
+    description: definition,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': `${seitenUrl}#leistung` },
+    inLanguage: 'de-DE',
+    dateModified: STAND_ISO,
+    author: { '@id': `${SITE}/#waldemar-brauer` },
+  },
+  {
+    '@type': 'Service',
+    '@id': `${seitenUrl}#leistung`,
+    name: 'Dekarbonisierung für Unternehmen',
+    alternateName: ['Transformationsplan', 'Klimaneutrale Energieversorgungskonzepte', 'Abwärmeberatung', 'Großwärmepumpen-Konzept'],
+    serviceType: 'Dekarbonisierungsberatung',
+    description: definition,
+    provider: { '@id': ORG_ID },
+    areaServed: [
+      { '@type': 'State', name: 'Baden-Württemberg' },
+      { '@type': 'Country', name: 'Deutschland' },
+    ],
+    audience: { '@type': 'BusinessAudience', name: 'Industrie, Gewerbe, Gesundheitswesen, Kommunen und Immobilien' },
+  },
+  breadcrumbSchema([
+    { name: 'Startseite', pfad: '/' },
+    { name: 'Dekarbonisierung', pfad },
+  ]),
+  faqSchema(fragen, seitenUrl),
+];
+---
+
+<Base
+  title="Dekarbonisierung für Unternehmen: Transformationsplan | BESS Consulting"
+  description="Wirtschaftlich dekarbonisieren: geförderte Transformationspläne (bis 60 %), Großwärmepumpen, Abwärmenutzung und klimaneutrale Energieversorgungskonzepte."
+  pfad={pfad}
+  schema={schema}
+>
+  <section class="thema-hero">
+    <div class="shell">
+      <nav class="brotkrumen" aria-label="Brotkrumen">
+        <ol>
+          <li><a href={url('/')}>Startseite</a></li>
+          <li aria-current="page">Dekarbonisierung</li>
+        </ol>
+      </nav>
+      <div class="thema-hero-inner">
+        <div>
+          <p class="kicker">Portfolio · Wirtschaftlich dekarbonisieren</p>
+          <h1>Dekarbonisierung, die sich <span class="hl">rechnet</span></h1>
+          <p class="lead">
+            Unser Schwerpunkt sind innovative Energieversorgungskonzepte zur wirtschaftlichen
+            Dekarbonisierung: erst Verluste vermeiden, dann Abwärme nutzen, dann elektrifizieren – mit
+            Förderung und bis zur Umsetzung.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href={url('/#kontakt')}>Erstgespräch vereinbaren</a>
+            <a class="textlink" href="#foerderung">Förderung ansehen</a>
+          </div>
+        </div>
+        <aside class="kurz-erklaert" aria-labelledby="kurz-titel">
+          <h2 id="kurz-titel">Kurz erklärt</h2>
+          <p>{definition}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="thema-block shell" aria-labelledby="reihe-titel">
+    <div class="thema-kopf">
+      <h2 id="reihe-titel">Die Reihenfolge, die <span class="hl">Geld spart</span></h2>
+      <p class="lead">Wer mit der neuen Anlage beginnt, kauft sie zu groß. Wer mit den Verlusten beginnt, investiert weniger und senkt die Betriebskosten dauerhaft.</p>
+    </div>
+    <ol class="pf-reihe is-gross">
+      {reihe.map((r, i) => <li><span>{i + 1}</span><strong>{r.t}</strong><small>{r.c}</small></li>)}
+    </ol>
+  </section>
+
+  <section class="thema-block is-grau" aria-labelledby="leistungen-titel">
+    <div class="shell">
+      <div class="thema-kopf">
+        <h2 id="leistungen-titel">Leistungen</h2>
+        <p class="lead">Von der ersten Bilanz bis zur fertigen Anlage – aus einer Hand oder in den Schritten, die Sie brauchen.</p>
+      </div>
+      <div class="pf-drei">
+        {leistungen.map((l) => <div><h3 class="pf-drei-titel">{l.t}</h3><p>{l.c}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="thema-block shell" id="foerderung" aria-labelledby="foerderung-titel">
+    <div class="thema-kopf">
+      <h2 id="foerderung-titel">Förderung im Überblick</h2>
+      <p class="lead">Welche Programme greifen, prüfen wir vor der Beauftragung. Anträge sind vor Vorhabensbeginn zu stellen.</p>
+    </div>
+    <div class="vergleich-rahmen">
+      <table class="vergleich">
+        <caption class="sr-only">Förderprogramme für Dekarbonisierung in Unternehmen</caption>
+        <thead>
+          <tr><th scope="col">Programm</th><th scope="col">Wofür</th><th scope="col">Förderung</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">EEW Modul 5</th>
+            <td>Transformationsplan zur Treibhausgasneutralität</td>
+            <td><strong>40 / 50 / 60 Prozent</strong> für große, mittlere und kleine Unternehmen, höchstens 60.000 €; Aufschlag für Netzwerkteilnehmer</td>
+          </tr>
+          <tr>
+            <th scope="row">EEW Module 1 bis 4</th>
+            <td>Investitionen: Querschnittstechnologien, Prozesswärme aus erneuerbaren Energien, Mess- und Regeltechnik, Anlagen- und Prozessoptimierung</td>
+            <td>Zuschuss oder Kredit mit Tilgungszuschuss, Quote je nach Modul und Unternehmensgröße</td>
+          </tr>
+          <tr>
+            <th scope="row">Energieberatung für Nichtwohngebäude, Anlagen und Systeme</th>
+            <td>Freiwillige Energieberatung, etwa Energieaudit oder Sanierungskonzept</td>
+            <td><strong>50 Prozent</strong>, Höchstbetrag abhängig von den Energiekosten</td>
+          </tr>
+          <tr>
+            <th scope="row">EnergizeBW</th>
+            <td>Energiefahrpläne für Standorte in Baden-Württemberg</td>
+            <td>Zuschuss für Beratungsleistungen; bei der Antragstellung unterstützen wir kostenlos</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="stand-hinweis">Stand {STAND}. Förderbedingungen ändern sich; maßgeblich sind die jeweils gültigen Richtlinien.</p>
+  </section>
+
+  <section class="thema-block is-grau" aria-labelledby="praxis-titel">
+    <div class="shell">
+      <div class="thema-kopf">
+        <h2 id="praxis-titel">Aus der Praxis</h2>
+        <p class="lead">Projekte und Veröffentlichungen von Waldemar Brauer.</p>
+      </div>
+      <div class="pf-drei">
+        <div>
+          <h3 class="pf-drei-titel">ISAR Klinikum München</h3>
+          <p>Konzept für eine innovative Wärme- und Kälteversorgung im laufenden Klinikbetrieb, gemeinsam mit APESS (2025).</p>
+          <a class="textlink" href="https://www.apess.com/apess/wie-moderne-krankenhaeuser-im-laufenden-betrieb-nachhaltig-auf-neue-energiezentralen-umgestellt-werden-koennen/" rel="noopener noreferrer">Beitrag bei APESS</a>
+        </div>
+        <div>
+          <h3 class="pf-drei-titel">Transformationspläne im Gesundheitswesen</h3>
+          <p>Geförderte Transformationspläne für Einrichtungen in München und Leverkusen (2024–2025). Dazu 2026 ein Wärmepumpen-Konzept für ein Frei- und Hallenbad in Baden-Württemberg.</p>
+        </div>
+        <div>
+          <h3 class="pf-drei-titel">Fachbeitrag zur Abwärmenutzung</h3>
+          <p>„Gesetzliche Anforderungen an die Abwärmenutzung nachhaltig und gewinnbringend umsetzen“ im Werk Praxis Energiemanagement (TÜV Media) – mit einem Praxisbeispiel einer Fabrik samt Bürogebäude ganz ohne fossile Brennstoffe.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="thema-block shell" aria-labelledby="faq-titel">
+    <div class="thema-akkordeon">
+      <div class="thema-kopf">
+        <h2 id="faq-titel">Häufige Fragen zur Dekarboni­sierung</h2>
+      </div>
+      {
+        fragen.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="thema-block shell">
+    <div class="thema-cta">
+      <div>
+        <h2>Wie weit ist Ihr Betrieb von null entfernt?</h2>
+        <p>Im Erstgespräch klären wir Ausgangslage, Förderfähigkeit und den sinnvollsten ersten Schritt.</p>
+      </div>
+      <div class="thema-cta-aktionen">
+        <a class="btn btn-leaf" href={url('/#termin')}>Termin wählen</a>
+        <a class="btn btn-onDark" href={`tel:${firma.telefonHref}`}>{firma.telefon}</a>
+      </div>
+    </div>
+    <p class="stand-hinweis">Stand {STAND}. Angaben zu Förderung und Recht ohne Gewähr; vor einer Entscheidung im Einzelfall prüfen.</p>
+  </section>
+</Base>
