@@ -88,8 +88,16 @@ Stand 04.12.2026, Branch `v8-design-seo-geo`.
 
 Andreas hat am 04.12.2026 eine zweite Fassung mit weniger Text gewünscht. Sie kürzt
 beide Seiten um rund ein Viertel des sichtbaren Textes, Zahlen und Zusagen bleiben.
-Ob sie die ausführliche Fassung ersetzt, entscheidet Andreas. Stand dazu am Ende
-dieses Abschnitts.
+Ob sie die ausführliche Fassung ersetzt, entscheidet Andreas.
+
+Stand 05.12.2026: Die Kurzfassung liegt als Zweig `v8-kurzfassung` (ein Commit auf
+`v8-design-seo-geo`, hochgeladen, ohne Pull Request). Sie ändert nur `index.astro`,
+`industriestrompreis/index.astro` und `blatt.css`. Tests und Build laufen durch.
+Ein Security-Review dieser Fassung steht noch aus und ist Pflicht, bevor sie in den
+Pull Request kommt (voller Umfang, weil Texte mit Zahlen und Zusagen berührt sind).
+Sichtbare Wörter: Startseite rund 1.975 → 1.490, Industriestrompreis rund 1.960 → 1.530.
+Auf der Industriestrompreis-Seite entfallen Absatz und Quellenzeile zum BDEW.
+Entscheidung von Andreas offen: ausführlich, Kurzfassung oder noch stärker gekürzt.
 
 ### Offen aus dem Security-Review (nicht blockierend, vor Livegang abarbeiten)
 
