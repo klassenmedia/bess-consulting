@@ -22,6 +22,13 @@ von April 2026.
 
 ## Zahlen (alle belegt)
 
+**Stand 05.12.2026 (Waldemar im Gespräch mit Andreas):** über 105 Energieanalysen, darunter über 60
+Energieaudits (nicht 165); 10 eingeführte bzw. betreute ISO-50001-Systeme (Anzahl, nicht Jahre);
+Energiemanagement-Beauftragter: Zertifikat von TÜV Nord; 5–30 % Energiekostensenkung sind eigene
+Erfahrungswerte; Kälte/Kühlwasser bis 30 % aus dena-Publikationen und eigener Erfahrung.
+Werdegang ergänzt: ehemaliger Bosch-Ingenieur, Projektentwickler für Energie- und Ressourceneffizienz
+(Zeitraum noch offen). Die älteren Zahlen unten (> 90, > 50) sind damit überholt.
+
 - **>13 Jahre** Praxiserfahrung Energie & Nachhaltigkeit
 - **>90 erfolgreich abgeschlossene Projekte** in Deutschland, Österreich,
   der Schweiz und Mazedonien
