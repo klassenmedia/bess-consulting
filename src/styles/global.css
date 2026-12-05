@@ -607,6 +607,7 @@ h3 { font-size: 23px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 .fluss-texte { transform: translateZ(60px); overflow: visible; }
 .fluss-texte text { fill: #fff; font-family: var(--font-kopf); font-size: 24px; font-weight: 600; }
 .fluss-texte text.is-verlust { fill: #f0b86a; }
+.fluss-texte text.ist-kurz { display: none; }
 .fluss-hinweis {
   margin: var(--s3) 0 0; text-align: right;
   font-family: var(--font-kopf); font-size: 12px; color: rgba(255, 255, 255, .5);
@@ -1455,8 +1456,12 @@ details .pf-novelle,
   .trustbar-grid, .anchor-fields, .branchen ul { grid-template-columns: 1fr; }
   .garantie-zahl { grid-template-columns: 1fr; gap: 4px; padding: 14px 16px; }
   .booking-skizze { display: none; }
-  .fluss-texte text { font-size: 30px; }
-  .fluss-texte text.is-verlust { font-size: 25px; }
+  .fluss-texte text { font-size: 42px; }
+  .fluss-texte text.is-verlust { font-size: 32px; }
+  .fluss-texte text.ist-lang { display: none; }
+  .fluss-texte text.ist-kurz { display: inline; }
+  /* Ohne Tiefenversatz, sonst rutscht die größere Schrift auf die Bänder */
+  .fluss-texte { transform: none; }
   .portrait-panel { min-height: 380px; padding: var(--s3); }
   .qualifikation { grid-template-columns: 1fr; gap: var(--s2); text-align: left; }
   .portrait-panel .name { font-size: 25px; }

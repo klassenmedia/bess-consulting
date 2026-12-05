@@ -19,11 +19,11 @@ const quellen = [
 // Nutzbare Ströme: Abschnitt am Quellblock und am Zielbalken.
 // Die Bänder steigen oder laufen waagerecht, damit nichts die Verluste kreuzt.
 const nutzung = [
-  { name: 'Raum- & Prozesswärme', quelle: [155, 320], ziel: [60, 225] },
-  { name: 'Produktion & Anlagen', quelle: [320, 415], ziel: [244, 339] },
+  { name: 'Raum- & Prozesswärme', quelle: [155, 320], ziel: [60, 225], kurz: 'Wärme' },
+  { name: 'Produktion & Anlagen', quelle: [320, 415], ziel: [244, 339], kurz: 'Produktion' },
   { name: 'Druckluft', quelle: [415, 460], ziel: [358, 403] },
   { name: 'Kälte', quelle: [460, 500], ziel: [422, 462] },
-  { name: 'Antriebe & Pumpen', quelle: [500, 550], ziel: [481, 531] },
+  { name: 'Antriebe & Pumpen', quelle: [500, 550], ziel: [481, 531], kurz: 'Antriebe' },
   { name: 'Beleuchtung', quelle: [550, 575], ziel: [550, 575] },
 ];
 
@@ -120,7 +120,11 @@ const verlustPfade = [...obenPfade, ...untenPfade];
         <text x={QUELLE_X - 36} y={mitte([q.von, q.bis]) + 7} text-anchor="end">{q.name}</text>
       ))}
       {nutzung.map((n) => (
-        <text x={ZIEL_X + 26} y={mitte(n.ziel) + 7}>{n.name}</text>
+        <text class:list={[{ 'ist-lang': n.kurz }]} x={ZIEL_X + 26} y={mitte(n.ziel) + 7}>{n.name}</text>
+      ))}
+      {/* Am Handy wird das Bild klein: kurze Namen, damit die größere Schrift ins Bild passt */}
+      {nutzung.filter((n) => n.kurz).map((n) => (
+        <text class="ist-kurz" x={ZIEL_X + 26} y={mitte(n.ziel) + 9}>{n.kurz}</text>
       ))}
       {verlusteOben.map((v) => (
         <text class="is-verlust" x={v.x} y={VERLUST_OBEN_Y - 22} text-anchor="middle">{v.name}</text>
